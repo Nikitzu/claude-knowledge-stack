@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Commit and push your Knowledge vault to its git remote
 model: sonnet
 ---

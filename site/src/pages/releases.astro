@@ -9,6 +9,13 @@ const description = 'Release notes and changelog for metalmind - one entry per t
 // Highlights of the most recent releases. Full CHANGELOG lives on GitHub.
 const releases = [
   {
+    tag: '0.31.0',
+    date: '2026-12-01',
+    headline: 'Synod retired, rules trimmed',
+    summary: "The metalmind synod command and the synod skill are removed from every host, and init and stamp delete an installed copy. The api-design rule is gone and security-boundaries keeps only the ask-first list, four never-do items and the dependency audit. /sync now runs only when you type it. A full install is recognised by its subagents instead of the synod skill.",
+    tag_kind: 'changed',
+  },
+  {
     tag: '0.30.1',
     date: '2026-09-30',
     headline: 'The watcher stays under a gigabyte',

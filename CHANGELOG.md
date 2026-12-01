@@ -6,6 +6,20 @@ The single source of truth for a release is the git tag and the published [npm p
 
 ---
 
+## 0.31.0 - 2026-12-01
+
+### Removed
+
+- **synod.** The `metalmind synod` command and the synod skill are gone from every host (Claude Code, Codex, Cursor, Antigravity). `init` and `stamp` delete an installed `synod` skill directory so existing installs converge, and uninstall removes a leftover one. A full install is now recognised by its subagents rather than by the synod skill, both when the install shape is inferred and in the `doctor --deep` install-manifest check.
+- **The `api-design` rule.** Its guidance is general practice the model already follows; `init` and `stamp` remove `~/.claude/rules/api-design.md`.
+
+### Changed
+
+- **The `security-boundaries` rule keeps only what the model does not already know:** the ask-first list, four never-do items, and the dependency audit.
+- **`/sync` runs only when you type it.** The command carries `disable-model-invocation: true`, so Claude Code no longer commits and pushes the vault on its own initiative.
+
+---
+
 ## 0.30.1 - 2026-09-30
 
 ### Fixed

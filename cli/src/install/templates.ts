@@ -6,6 +6,7 @@ import {
   mkdir,
   readdir,
   readFile,
+  rm,
   unlink,
   writeFile,
 } from 'node:fs/promises';
@@ -83,7 +84,20 @@ export interface CopyClaudeTemplatesResult {
  * old installs converge on the current template set. Safe by construction -
  * only files metalmind itself shipped are listed here.
  */
-export const LEGACY_RULES_FILES = ['tool-philosophy.md'];
+export const LEGACY_RULES_FILES = ['tool-philosophy.md', 'api-design.md'];
+
+export const LEGACY_SKILLS = ['synod'];
+
+export async function removeLegacySkills(skillsRoot: string): Promise<string[]> {
+  const removed: string[] = [];
+  for (const name of LEGACY_SKILLS) {
+    const target = join(skillsRoot, name);
+    if (!existsSync(target)) continue;
+    await rm(target, { recursive: true, force: true });
+    removed.push(name);
+  }
+  return removed;
+}
 
 async function removeLegacyRules(claudeDir: string): Promise<string[]> {
   const removed: string[] = [];
@@ -311,7 +325,10 @@ export async function copyClaudeTemplates(
     backupDir,
     backedUp,
   );
-  const removedLegacy = await removeLegacyRules(claudeDir);
+  const removedLegacy = [
+    ...(await removeLegacyRules(claudeDir)),
+    ...(await removeLegacySkills(join(claudeDir, 'skills'))).map((n) => `skills/${n}`),
+  ];
   // --core narrows defaults; it does not veto an explicit --teams. The team
   // commands dispatch subagents, so asking for teams has to bring the agents
   // with it or the commands land looking installed and fail on use.

@@ -403,8 +403,9 @@ describe('config v3 → v4 install manifest migration', () => {
     return import('./config.js');
   }
 
-  it('a full+teams machine is inferred from synod and team commands on disk', async () => {
-    await mkdir(join(tmp, '.claude', 'skills', 'synod'), { recursive: true });
+  it('a full+teams machine is inferred from subagents and team commands on disk', async () => {
+    await mkdir(join(tmp, '.claude', 'agents'), { recursive: true });
+    await writeFile(join(tmp, '.claude', 'agents', 'architect.md'), 'x', 'utf8');
     await mkdir(join(tmp, '.claude', 'commands'), { recursive: true });
     await writeFile(join(tmp, '.claude', 'commands', 'team-debug.md'), 'x', 'utf8');
     await mkdir(join(tmp, '.metalmind'), { recursive: true });

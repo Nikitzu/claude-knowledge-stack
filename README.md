@@ -5,13 +5,13 @@
 
 **The missing standard library for your coding agent - memory, vault sync, code intelligence, daily workflow, deliberation. Local, integrated, zero standing MCP-schema tax. Works with Claude Code, Codex CLI, and Cursor. Your agent never meets you cold again.**
 
-Every `claude` invocation is a first meeting. Yesterday's architectural call, the reason you rejected that library, the 40-minute debug you just finished - gone by tomorrow. **Memory** is metalmind's headline. **Vault sync** (guarded git push), **code intelligence** (cross-repo graphs, symbol nav, coordinated rename), **daily workflow** (action-item carry-forward, EOD routines), and **deliberation** (a 7-persona synod for hard calls) ship with it - every module integrated through one vault, one CLI, one stamped `CLAUDE.md` rule.
+Every `claude` invocation is a first meeting. Yesterday's architectural call, the reason you rejected that library, the 40-minute debug you just finished - gone by tomorrow. **Memory** is metalmind's headline. **Vault sync** (guarded git push), **code intelligence** (cross-repo graphs, symbol nav, coordinated rename), and **daily workflow** (action-item carry-forward, EOD routines) ship with it - every module integrated through one vault, one CLI, one stamped `CLAUDE.md` rule.
 
 Website: **[metalmind.mzyx.dev](https://metalmind.mzyx.dev)**
 
 ## What's in the standard library
 
-Seven modules. Each closes a gap Claude Code itself doesn't fill. All share state through your vault. None register an MCP tool schema.
+Six modules. Each closes a gap Claude Code itself doesn't fill. All share state through your vault. None register an MCP tool schema.
 
 | Module | Surface | What it owns |
 |---|---|---|
@@ -19,7 +19,6 @@ Seven modules. Each closes a gap Claude Code itself doesn't fill. All share stat
 | **Code intelligence** | `forge` / `burn iron\|steel` | Cross-repo graph (HTTP-route and symbol-name edges with provenance), coordinated rename through Serena's LSP. Within a single repo, use [codegraph](https://github.com/colbymchenry/codegraph). |
 | **Vault sync** | `duralumin` / `sync` | Commit and push the vault in one command, refusing change sets that look like note loss. |
 | **Daily workflow** | `atium` / `gold` / `routine install eod` | Daily-note action items with `--from` carry-forward, one-shot archive, launchd-backed Mon-Fri EOD carry-and-archive. |
-| **Deliberation** | `synod` | 7-persona deliberative council for the questions that affect the next 6 months - spawned as parallel subagents, synthesised into a structured verdict. |
 | **Desktop integration** | `flare` | macOS banner / dialog / sticky notifications wired into the EOD routine and `/save`. |
 | **Health** | `pulse` / `doctor --recall-audit` | Install verification + the first memory tool that tells you when recall is failing you. |
 
@@ -94,7 +93,6 @@ Temporal supersedes keeps the semantic layer honest (old truths re-rank below th
 
 ### Deliberation
 
-- **Convene the synod.** `metalmind synod "<question>"` spawns a 7-persona deliberative council in parallel subagents (Adversary, Strategist, Scientist, Visionary, Engineer, Philosopher, Humanist - or Kelsier's crew under Scadrial flavor) and synthesises a structured verdict (position, confidence %, 3 critical risks, 5 next steps, minority report). For decisions that affect the next 6 months, not the next 60 minutes.
 
 ### Desktop integration (macOS)
 
@@ -208,7 +206,7 @@ npm install -g metalmind
 metalmind init
 ```
 
-Published at [npmjs.com/package/metalmind](https://www.npmjs.com/package/metalmind) · current release `v0.30.1`.
+Published at [npmjs.com/package/metalmind](https://www.npmjs.com/package/metalmind) · current release `v0.31.0`.
 
 **From source (for hacking on metalmind itself):**
 
@@ -233,7 +231,7 @@ metalmind init --host codex --with-mcp   # Codex + opt-in MCP server
 
 The wizard walks five steps: prereq check (Python + uv + git + at least one supported host), vault scaffold, Python engines via `uv tool install` (sqlite-vec + fastembed bundled), watcher service (launchd on macOS, systemd on Linux), then per-host stamping. See the [install-flow diagram](https://metalmind.mzyx.dev/#demo) for what each step does.
 
-**Just want to try the memory thesis?** `metalmind init --core` installs the memory surface only - recall, `scribe`, the stamped `CLAUDE.md` block, the rules, and `uninstall`. It skips Serena, the 15 subagents, the team commands, and `synod`: 10 files instead of 40, and it stops asking about the workflow layer. `--core` narrows the defaults, it does not override you - pass `--teams` or `--serena` alongside it and you get those. Re-run `metalmind init` without `--core` whenever you want the rest; nothing is lost by starting small.
+**Just want to try the memory thesis?** `metalmind init --core` installs the memory surface only - recall, `scribe`, the stamped `CLAUDE.md` block, the rules, and `uninstall`. It skips Serena, the 15 subagents, and the team commands, and it stops asking about the workflow layer. `--core` narrows the defaults, it does not override you - pass `--teams` or `--serena` alongside it and you get those. Re-run `metalmind init` without `--core` whenever you want the rest; nothing is lost by starting small.
 
 ## Requirements
 

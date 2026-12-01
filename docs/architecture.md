@@ -1,10 +1,10 @@
 # Architecture
 
-metalmind is seven modules sharing four pieces of state. This page is the architectural overview - what each module owns, how they wire together, and why the integration is the moat.
+metalmind is six modules sharing four pieces of state. This page is the architectural overview - what each module owns, how they wire together, and why the integration is the moat.
 
 For module-level user docs see the repo root [`README.md`](../README.md). For per-feature reference run `metalmind --help`. For "how to use this well" see [`cookbook.md`](cookbook.md).
 
-## The seven modules
+## The six modules
 
 | Module | Verbs | What it owns |
 |---|---|---|
@@ -12,7 +12,6 @@ For module-level user docs see the repo root [`README.md`](../README.md). For pe
 | **Vault sync** | `duralumin` / `sync` | Commit and push the vault with note-loss guards |
 | **Code intelligence** | `forge` / `burn iron\|steel\|zinc` | Cross-repo graph, rename, debug-team dispatch. Within-repo graph work belongs to [codegraph](https://github.com/colbymchenry/codegraph). |
 | **Daily workflow** | `atium` / `routine` | Daily-note action items + EOD launchd routine |
-| **Deliberation** | `synod` | 7-persona deliberative council (CLI shells out to `claude -p`) |
 | **Desktop integration** | `flare` | macOS banner / dialog / sticky notifications |
 | **Health** | `pulse` / `doctor --recall-audit` | Install verification + recall-quality self-audit |
 
@@ -106,7 +105,6 @@ The Node ↔ Python boundary is **loopback HTTP only** - never imports. Protocol
                                                       │  • scribe ...        │
                                                       │  • forge ...         │
                                                       │  • atium ...         │
-                                                      │  • synod ...         │
                                                       │  • flare ...         │
                                                       │  • pulse / doctor    │
                                                       │  • judge (opt-in)    │
@@ -156,10 +154,6 @@ Within a single repo, metalmind defers to [codegraph](https://github.com/colbymc
 - `atium new --date <date>` - seed a daily note for `today | tomorrow | next-workday | YYYY-MM-DD`. `--from <prev>` carries unchecked items forward.
 - `atium add "<item>" --date <date>` - append a checkbox bullet under `## Action Items`.
 - `routine install eod` - register a launchd Mon-Fri 17:30 carry-and-archive routine. `routine remove eod` reverses it.
-
-### Deliberation
-
-- `synod "<question>"` - shells out to `claude -p` with the `synod` skill prompt. The skill spawns 7 personas as parallel subagents (Adversary / Strategist / Scientist / Visionary / Engineer / Philosopher / Humanist - or Kelsier's crew under Scadrial flavor), debates, and synthesises a structured verdict. The CLI shell-out keeps the deliberation inside a real Claude Code session so subagent orchestration works.
 
 ### Desktop integration (macOS)
 

@@ -136,7 +136,7 @@ export function checkInstallManifest(
     return {
       name: 'install-manifest',
       ok: false,
-      detail: 'config records a full install but the synod skill is missing on disk',
+      detail: 'config records a full install but the metalmind subagents are missing on disk',
       remediation:
         'Re-run `metalmind init` to restore the full surface, or `metalmind init --core` to record core.',
     };
@@ -368,7 +368,7 @@ export async function checkCodexInstall(
   // differs from the live ~/.agents/skills/ copy.
   const agentsSkillsDir = join(homeDirPath, '.agents', 'skills');
   const mirrorIssues: string[] = [];
-  for (const skill of ['writing-vault-notes', 'synod']) {
+  for (const skill of ['writing-vault-notes']) {
     const mirrorPath = join(agentsSkillsDir, skill, 'SKILL.md');
     const cclPath = join(homeDirPath, '.claude', 'skills', skill, 'SKILL.md');
     if (!existsSync(mirrorPath) || !existsSync(cclPath)) continue;

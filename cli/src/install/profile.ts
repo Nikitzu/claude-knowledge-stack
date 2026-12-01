@@ -8,7 +8,7 @@ export interface InstallShape {
 }
 
 export function inferInstallShape(claudeDir: string = DEFAULT_CLAUDE_DIR): InstallShape {
-  const full = existsSync(join(claudeDir, 'skills', 'synod'));
+  const full = existsSync(join(claudeDir, 'agents', 'architect.md'));
   let teams = false;
   try {
     teams = readdirSync(join(claudeDir, 'commands')).some(

@@ -34,7 +34,7 @@ describe('core install', () => {
     expect(skills).toContain('writing-vault-notes');
   });
 
-  it('skips the workflow layer: subagents, team commands, and synod', async () => {
+  it('skips the workflow layer: subagents and team commands', async () => {
     await copyClaudeTemplates({ claudeDir, core: true });
 
     expect(await ls(join(claudeDir, 'agents'))).toEqual([]);
@@ -42,7 +42,6 @@ describe('core install', () => {
       [],
     );
     const skills = await ls(join(claudeDir, 'skills'));
-    expect(skills).not.toContain('synod');
     expect(skills).not.toContain('using-teams');
   });
 
@@ -61,7 +60,7 @@ describe('core install', () => {
 
     expect((await ls(join(claudeDir, 'agents'))).length).toBeGreaterThan(0);
     expect((await ls(join(claudeDir, 'commands'))).some((c) => c.startsWith('team-'))).toBe(true);
-    expect(await ls(join(claudeDir, 'skills'))).toContain('synod');
+    expect(await ls(join(claudeDir, 'agents'))).toContain('architect.md');
   });
 
   it('core installs strictly fewer files than full', async () => {

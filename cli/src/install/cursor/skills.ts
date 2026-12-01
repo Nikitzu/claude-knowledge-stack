@@ -17,13 +17,17 @@ import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getTemplatesDir } from '../../util/paths.js';
-import { renderFlavorSentinels, renderSkillSentinels, resolvePartials } from '../templates.js';
+import {
+  removeLegacySkills,
+  renderFlavorSentinels,
+  renderSkillSentinels,
+  resolvePartials,
+} from '../templates.js';
 import { DEFAULT_CURSOR_DIR, recallCommand } from './shared.js';
 
 export const METALMIND_CURSOR_SKILLS = [
   'metalmind-recall',
   'writing-vault-notes',
-  'synod',
   'save',
   'sync',
   'save-sync',
@@ -36,7 +40,6 @@ export type MetalmindCursorSkill = (typeof METALMIND_CURSOR_SKILLS)[number];
 const CURSOR_SKILL_SOURCE: Record<MetalmindCursorSkill, '.shared' | 'codex' | 'cursor'> = {
   'metalmind-recall': 'cursor',
   'writing-vault-notes': '.shared',
-  synod: '.shared',
   save: 'codex',
   sync: 'codex',
   'save-sync': 'codex',
@@ -92,6 +95,7 @@ export async function copyCursorSkills(
   const eodHook = opts.eodHook ?? true;
   const notifications = opts.notifications ?? true;
   await mkdir(skillsRoot, { recursive: true });
+  await removeLegacySkills(skillsRoot);
 
   const recall = recallCommand(opts.flavor);
   const render: AsyncRenderer = async (raw) => {
@@ -122,6 +126,7 @@ export async function removeCursorSkills(
   const cursorDir = opts.cursorDir ?? DEFAULT_CURSOR_DIR;
   const skillsRoot = join(cursorDir, 'skills');
   if (!existsSync(skillsRoot)) return [];
+  await removeLegacySkills(skillsRoot);
   const removed: MetalmindCursorSkill[] = [];
   for (const skill of METALMIND_CURSOR_SKILLS) {
     const path = join(skillsRoot, skill);

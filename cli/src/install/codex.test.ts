@@ -575,40 +575,22 @@ describe('copyCodexSkills', () => {
     await rm(codexDir, { recursive: true, force: true });
   });
 
-  it('copies writing-vault-notes, synod, and save skill bundles', async () => {
+  it('copies writing-vault-notes and save skill bundles', async () => {
     const result = await copyCodexSkills({
       flavor: 'classic',
       templatesDir: TEMPLATES_DIR,
       codexDir,
     });
-    expect(result.copied).toEqual(['writing-vault-notes', 'synod', 'save', 'sync', 'save-sync']);
+    expect(result.copied).toEqual(['writing-vault-notes', 'save', 'sync', 'save-sync']);
     expect(existsSync(join(codexDir, 'skills', 'writing-vault-notes', 'SKILL.md'))).toBe(true);
-    expect(existsSync(join(codexDir, 'skills', 'synod', 'SKILL.md'))).toBe(true);
     expect(existsSync(join(codexDir, 'skills', 'save', 'SKILL.md'))).toBe(true);
   });
 
-  it('strips synod flavor sentinels per chosen flavor (no flavor leak on disk)', async () => {
+  it('removes a retired synod bundle left by an older install', async () => {
+    await mkdir(join(codexDir, 'skills', 'synod'), { recursive: true });
+    await writeFile(join(codexDir, 'skills', 'synod', 'SKILL.md'), 'old', 'utf8');
     await copyCodexSkills({ flavor: 'classic', templatesDir: TEMPLATES_DIR, codexDir });
-    const persona = await readFile(
-      join(codexDir, 'skills', 'synod', 'personas', 'scientist.md'),
-      'utf8',
-    );
-    // Classic flavor → "The Scientist" kept, "Sazed" stripped.
-    expect(persona).toContain('The Scientist');
-    expect(persona).not.toContain('Sazed');
-    // Sentinel comments themselves are stripped by renderFlavorSentinels.
-    expect(persona).not.toContain('metalmind:flavor-');
-  });
-
-  it('strips synod flavor sentinels for scadrial flavor', async () => {
-    await copyCodexSkills({ flavor: 'scadrial', templatesDir: TEMPLATES_DIR, codexDir });
-    const persona = await readFile(
-      join(codexDir, 'skills', 'synod', 'personas', 'scientist.md'),
-      'utf8',
-    );
-    expect(persona).toContain('Sazed');
-    expect(persona).not.toContain('The Scientist');
-    expect(persona).not.toContain('metalmind:flavor-');
+    expect(existsSync(join(codexDir, 'skills', 'synod'))).toBe(false);
   });
 
   it('save SKILL.md resolves the shared partial with full body', async () => {
@@ -729,7 +711,7 @@ describe('removeCodexSkills', () => {
     await writeFile(join(userSkillDir, 'SKILL.md'), '---\nname: my-custom\n---\n', 'utf8');
     await copyCodexSkills({ flavor: 'classic', templatesDir: TEMPLATES_DIR, codexDir });
     const removed = await removeCodexSkills({ codexDir });
-    expect(removed.sort()).toEqual(['save', 'save-sync', 'sync', 'synod', 'writing-vault-notes']);
+    expect(removed.sort()).toEqual(['save', 'save-sync', 'sync', 'writing-vault-notes']);
     expect(existsSync(join(codexDir, 'skills', 'writing-vault-notes'))).toBe(false);
     expect(existsSync(join(codexDir, 'skills', 'synod'))).toBe(false);
     expect(existsSync(join(codexDir, 'skills', 'save'))).toBe(false);

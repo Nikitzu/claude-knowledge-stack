@@ -68,7 +68,6 @@ import {
 import { stamp } from './commands/stamp.js';
 import { type StoreOptions, store } from './commands/store.js';
 import { type SyncCmdOptions, syncCmd } from './commands/sync.js';
-import { synod } from './commands/synod.js';
 import { type TapOptions, tap } from './commands/tap.js';
 import { uninstall } from './commands/uninstall.js';
 import { runAutoStamp } from './install/auto-stamp.js';
@@ -106,7 +105,7 @@ program
   .option('--no-auto-install-uv', 'Never run the uv installer; bail if uv missing')
   .option(
     '--core',
-    'Memory surface only: recall, scribe, the stamped block, and uninstall. Skips Serena, subagents, team commands, and synod.',
+    'Memory surface only: recall, scribe, the stamped block, and uninstall. Skips Serena, subagents, and team commands.',
   )
   .option(
     '--full',
@@ -718,13 +717,6 @@ program
   .command('debug <bug>')
   .description('Classic alias: dispatch team-debug via Claude Code')
   .action(burnZinc);
-
-program
-  .command('synod <question>')
-  .description(
-    "Convene the synod - 7 personas debate a decision, return a structured verdict (Classic) or summon Kelsier's crew (Scadrial). Spawns Claude Code with the synod skill.",
-  )
-  .action((question: string) => synod(question));
 
 program
   .command('verbose')

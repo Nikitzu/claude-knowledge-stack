@@ -14,8 +14,9 @@ describe('inferInstallShape', () => {
     await rm(claudeDir, { recursive: true, force: true });
   });
 
-  it('reads synod as full and team-* commands as teams', async () => {
-    await mkdir(join(claudeDir, 'skills', 'synod'), { recursive: true });
+  it('reads metalmind subagents as full and team-* commands as teams', async () => {
+    await mkdir(join(claudeDir, 'agents'), { recursive: true });
+    await writeFile(join(claudeDir, 'agents', 'architect.md'), 'x');
     await mkdir(join(claudeDir, 'commands'), { recursive: true });
     await writeFile(join(claudeDir, 'commands', 'team-debug.md'), 'x');
 

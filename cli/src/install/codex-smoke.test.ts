@@ -52,7 +52,6 @@ describe('codex install end-to-end smoke', () => {
       'save',
       'save-sync',
       'sync',
-      'synod',
       'writing-vault-notes',
     ]);
     expect(installResult.mcp).toBe('skipped');
@@ -74,7 +73,6 @@ describe('codex install end-to-end smoke', () => {
       'save',
       'save-sync',
       'sync',
-      'synod',
       'writing-vault-notes',
     ]);
 
@@ -127,7 +125,7 @@ describe('codex install end-to-end smoke', () => {
     expect(second.hooksJson).toBe('unchanged');
     expect(second.networkAccess).toBe('unchanged');
     expect(second.prefixRules).toBe('unchanged');
-    expect(second.skills).toHaveLength(5);
+    expect(second.skills).toHaveLength(4);
   });
 
   it('install preserves user content alongside ours', async () => {
@@ -209,27 +207,27 @@ describe('checkCodexInstall - agents-mirror divergence detection', () => {
   });
 
   it('reports stale when mirror diverges from ~/.claude/skills/', async () => {
-    const ccPath = join(homeDir, '.claude', 'skills', 'synod');
-    const mirrorPath = join(homeDir, '.agents', 'skills', 'synod');
+    const ccPath = join(homeDir, '.claude', 'skills', 'writing-vault-notes');
+    const mirrorPath = join(homeDir, '.agents', 'skills', 'writing-vault-notes');
     await mkdir(ccPath, { recursive: true });
     await mkdir(mirrorPath, { recursive: true });
     await writeFile(
       join(ccPath, 'SKILL.md'),
-      '---\nname: synod\ndescription: fixed\n---\n',
+      '---\nname: writing-vault-notes\ndescription: fixed\n---\n',
       'utf8',
     );
     await writeFile(
       join(mirrorPath, 'SKILL.md'),
-      '---\nname: synod\ndescription: STALE BROKEN VERSION\n---\n',
+      '---\nname: writing-vault-notes\ndescription: STALE BROKEN VERSION\n---\n',
       'utf8',
     );
 
     const checks = await checkCodexInstall({ codexDir: join(homeDir, '.codex'), homeDir });
     const mirror = checks.find((c) => c.name === 'codex-agents-mirror');
     expect(mirror?.ok).toBe(false);
-    expect(mirror?.detail).toContain('synod');
+    expect(mirror?.detail).toContain('writing-vault-notes');
     expect(mirror?.detail).toContain('stale');
     expect(mirror?.remediation).toContain('rm -rf');
-    expect(mirror?.remediation).toContain('synod');
+    expect(mirror?.remediation).toContain('writing-vault-notes');
   });
 });

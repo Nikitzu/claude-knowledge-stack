@@ -469,15 +469,16 @@ describe('checkInstallManifest', () => {
     };
   }
 
-  it('flags a recorded full install whose synod skill is gone from disk', async () => {
+  it('flags a recorded full install whose subagents are gone from disk', async () => {
     const { checkInstallManifest } = await import('./doctor.js');
     const res = checkInstallManifest(cfgWith({ profile: 'full', teams: false }), claudeDir);
     expect(res.ok).toBe(false);
-    expect(res.detail).toContain('synod');
+    expect(res.detail).toContain('subagents');
   });
 
   it('flags recorded teams with no team commands on disk', async () => {
-    await mkdir(join(claudeDir, 'skills', 'synod'), { recursive: true });
+    await mkdir(join(claudeDir, 'agents'), { recursive: true });
+    await writeFile(join(claudeDir, 'agents', 'architect.md'), 'x', 'utf8');
     const { checkInstallManifest } = await import('./doctor.js');
     const res = checkInstallManifest(cfgWith({ profile: 'full', teams: true }), claudeDir);
     expect(res.ok).toBe(false);
@@ -485,7 +486,8 @@ describe('checkInstallManifest', () => {
   });
 
   it('passes when record and disk agree, including core on a fuller disk', async () => {
-    await mkdir(join(claudeDir, 'skills', 'synod'), { recursive: true });
+    await mkdir(join(claudeDir, 'agents'), { recursive: true });
+    await writeFile(join(claudeDir, 'agents', 'architect.md'), 'x', 'utf8');
     const { checkInstallManifest } = await import('./doctor.js');
     expect(checkInstallManifest(cfgWith({ profile: 'full', teams: false }), claudeDir).ok).toBe(
       true,

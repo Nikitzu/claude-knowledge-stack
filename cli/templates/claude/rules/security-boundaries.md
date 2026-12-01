@@ -1,21 +1,7 @@
 # Security Boundaries
 
-> **Scope**: Three-tier action classification for security-sensitive work
-> **Priority**: Always apply. Supplements the Security Limitations in CLAUDE.md.
-
-## Always Do
-
-- Validate and sanitize all external input (user input, API responses, URL params)
-- Parameterize database queries - never concatenate user input into SQL
-- Encode output to prevent XSS (use framework defaults, don't bypass)
-- Use HTTPS for all external communication
-- Hash passwords with bcrypt/argon2 - never store plaintext
-- Set security headers (CSP, X-Frame-Options, HSTS)
-- Use httpOnly + secure cookies for auth tokens
-- Audit dependencies with the project's package-manager audit command when adding new dependencies
-
-### JS / TS specifics
-- Run `pnpm audit` (or `npm audit` / `yarn audit` per the project's lockfile) when adding new dependencies
+> **Scope**: Security-sensitive work. The model already knows the standard practices (parameterized queries, output encoding, hashing, secure cookies); this file holds only the user's own decisions.
+> **Priority**: Always apply.
 
 ## Ask First
 
@@ -33,8 +19,7 @@ Before proceeding with any of these, confirm the approach with the user:
 
 - Commit secrets, tokens, or credentials to git
 - Log PII or authentication tokens
-- Trust client-side validation as the only check
-- Disable security headers for convenience
 - Use dynamic code execution or raw HTML injection without explicit approval
 - Store auth tokens in localStorage (use httpOnly cookies)
-- Expose stack traces or internal error details to end users
+
+Run the project's package-manager audit (`pnpm audit`, `npm audit`, `yarn audit`) when adding a dependency.

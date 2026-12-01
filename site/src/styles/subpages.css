@@ -99,90 +99,6 @@
 .prov-tag { font-size: 13px; color: var(--ink); margin-bottom: var(--space-2); }
 .prov-card p { margin: 0; font-size: 14px; color: var(--ink-mute); }
 
-/* synod */
-.synod-table {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-3);
-}
-.synod-seat {
-  display: grid;
-  grid-template-columns: 36px 140px 1fr;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-.synod-num { color: var(--ink-faint); font-size: 12px; }
-.synod-name { font-size: 22px; }
-.synod-role {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  grid-column: 2;
-  grid-row: 2;
-  margin-top: -8px;
-}
-.synod-line {
-  grid-column: 3;
-  grid-row: 1 / 3;
-  color: var(--ink-mute);
-  font-size: 14.5px;
-  font-style: italic;
-}
-
-.verdict-card {
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-.verdict-head {
-  padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--line);
-  background: var(--bg-elev-2);
-}
-.verdict-q { font-size: 13.5px; color: var(--ink); margin-bottom: 4px; }
-.verdict-meta { font-size: 11px; color: var(--ink-faint); letter-spacing: 0.05em; }
-.verdict-body { padding: var(--space-2) 0; }
-.verdict-row {
-  display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-5);
-  border-top: 1px solid var(--line-soft);
-}
-.verdict-row:first-child { border-top: 0; }
-.verdict-k {
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  padding-top: 3px;
-}
-.verdict-v { font-size: 14.5px; color: var(--ink); }
-.verdict-v ul, .verdict-v ol { margin: 0; padding-left: 18px; }
-.verdict-v li { margin-bottom: 4px; color: var(--ink-mute); }
-.conf-bar {
-  display: inline-block;
-  width: 200px;
-  height: 8px;
-  background: var(--bg-elev-2);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  vertical-align: middle;
-  margin-right: 10px;
-  overflow: hidden;
-}
-.conf-bar > span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent), color-mix(in oklch, var(--accent) 60%, white));
-}
-
 /* daily - week grid */
 .week-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-3); }
 .week-cell {
@@ -399,9 +315,7 @@
 .page-cta .hero-ctas { justify-content: center; }
 
 @media (max-width: 980px) {
-  .feat-grid, .prov-grid, .synod-table { grid-template-columns: 1fr; }
+  .feat-grid, .prov-grid { grid-template-columns: 1fr; }
   .week-grid { grid-template-columns: repeat(2, 1fr); }
   .brass-grid { grid-template-columns: 1fr; }
-  .synod-seat { grid-template-columns: 28px 110px 1fr; }
-  .verdict-row { grid-template-columns: 1fr; gap: 6px; }
 }

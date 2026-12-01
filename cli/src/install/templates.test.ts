@@ -89,6 +89,22 @@ describe('templates', () => {
       expect(existsSync(join(claudeDir, 'rules', 'tool-philosophy.md'))).toBe(false);
     });
 
+    it('removes the retired api-design rule and synod skill', async () => {
+      await mkdir(join(claudeDir, 'rules'), { recursive: true });
+      await writeFile(join(claudeDir, 'rules', 'api-design.md'), '# api\n', 'utf8');
+      await mkdir(join(claudeDir, 'skills', 'synod', 'personas'), { recursive: true });
+      await writeFile(join(claudeDir, 'skills', 'synod', 'SKILL.md'), '# synod\n', 'utf8');
+
+      const { copyClaudeTemplates } = await import('./templates.js');
+      const result = await copyClaudeTemplates({ templatesDir, claudeDir });
+
+      expect(result.removed).toEqual(
+        expect.arrayContaining(['rules/api-design.md', 'skills/synod']),
+      );
+      expect(existsSync(join(claudeDir, 'rules', 'api-design.md'))).toBe(false);
+      expect(existsSync(join(claudeDir, 'skills', 'synod'))).toBe(false);
+    });
+
     it('includes team commands when withTeams=true', async () => {
       const { copyClaudeTemplates } = await import('./templates.js');
       const result = await copyClaudeTemplates({ templatesDir, claudeDir, withTeams: true });
@@ -418,14 +434,14 @@ describe('copyClaudeTemplates skill bundles', () => {
     await mkdir(join(claudeSrc, 'commands'), { recursive: true });
     await writeFile(join(claudeSrc, 'commands', 'save.md'), '# save\n', 'utf8');
     // The skill bundle under test
-    await mkdir(join(claudeSrc, 'skills', 'synod', 'personas'), { recursive: true });
+    await mkdir(join(claudeSrc, 'skills', 'council', 'personas'), { recursive: true });
     await writeFile(
-      join(claudeSrc, 'skills', 'synod', 'SKILL.md'),
-      '# synod\n\nrecall via {{RECALL_CMD}}\n',
+      join(claudeSrc, 'skills', 'council', 'SKILL.md'),
+      '# council\n\nrecall via {{RECALL_CMD}}\n',
       'utf8',
     );
     await writeFile(
-      join(claudeSrc, 'skills', 'synod', 'personas', 'adversary.md'),
+      join(claudeSrc, 'skills', 'council', 'personas', 'adversary.md'),
       [
         '<!-- metalmind:flavor-classic:start -->',
         '# The Adversary',
@@ -449,7 +465,7 @@ describe('copyClaudeTemplates skill bundles', () => {
     const { copyClaudeTemplates } = await import('./templates.js');
     await copyClaudeTemplates({ templatesDir, claudeDir, flavor: 'scadrial' });
 
-    const personaPath = join(claudeDir, 'skills', 'synod', 'personas', 'adversary.md');
+    const personaPath = join(claudeDir, 'skills', 'council', 'personas', 'adversary.md');
     const onDisk = await readFile(personaPath, 'utf8');
     expect(onDisk).toContain('# Kelsier');
     expect(onDisk).not.toContain('# The Adversary');
@@ -460,7 +476,7 @@ describe('copyClaudeTemplates skill bundles', () => {
     const { copyClaudeTemplates } = await import('./templates.js');
     await copyClaudeTemplates({ templatesDir, claudeDir, flavor: 'classic' });
 
-    const personaPath = join(claudeDir, 'skills', 'synod', 'personas', 'adversary.md');
+    const personaPath = join(claudeDir, 'skills', 'council', 'personas', 'adversary.md');
     const onDisk = await readFile(personaPath, 'utf8');
     expect(onDisk).toContain('# The Adversary');
     expect(onDisk).not.toContain('# Kelsier');
@@ -471,7 +487,7 @@ describe('copyClaudeTemplates skill bundles', () => {
     const { copyClaudeTemplates } = await import('./templates.js');
     await copyClaudeTemplates({ templatesDir, claudeDir, flavor: 'classic' });
 
-    const skillPath = join(claudeDir, 'skills', 'synod', 'SKILL.md');
+    const skillPath = join(claudeDir, 'skills', 'council', 'SKILL.md');
     const onDisk = await readFile(skillPath, 'utf8');
     expect(onDisk).toContain('metalmind recall');
     expect(onDisk).not.toContain('{{RECALL_CMD}}');

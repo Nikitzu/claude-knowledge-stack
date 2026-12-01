@@ -7,13 +7,17 @@ import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getTemplatesDir } from '../../util/paths.js';
-import { renderFlavorSentinels, renderSkillSentinels, resolvePartials } from '../templates.js';
+import {
+  removeLegacySkills,
+  renderFlavorSentinels,
+  renderSkillSentinels,
+  resolvePartials,
+} from '../templates.js';
 import { DEFAULT_GEMINI_DIR, recallCommand } from './shared.js';
 
 export const METALMIND_ANTIGRAVITY_SKILLS = [
   'metalmind-recall',
   'writing-vault-notes',
-  'synod',
   'save',
   'sync',
   'save-sync',
@@ -23,7 +27,6 @@ export type MetalmindAntigravitySkill = (typeof METALMIND_ANTIGRAVITY_SKILLS)[nu
 const SOURCE: Record<MetalmindAntigravitySkill, '.shared' | 'codex' | 'cursor'> = {
   'metalmind-recall': 'cursor',
   'writing-vault-notes': '.shared',
-  synod: '.shared',
   save: 'codex',
   sync: 'codex',
   'save-sync': 'codex',
@@ -59,6 +62,7 @@ export async function copyAntigravitySkills(opts: {
   const templatesDir = opts.templatesDir ?? getTemplatesDir();
   const root = antigravitySkillsRoot(opts.geminiDir);
   await mkdir(root, { recursive: true });
+  await removeLegacySkills(root);
   const recall = recallCommand(opts.flavor);
   const render = async (raw: string) =>
     renderSkillSentinels(
@@ -81,6 +85,7 @@ export async function removeAntigravitySkills(
 ): Promise<MetalmindAntigravitySkill[]> {
   const root = antigravitySkillsRoot(opts.geminiDir);
   if (!existsSync(root)) return [];
+  await removeLegacySkills(root);
   const removed: MetalmindAntigravitySkill[] = [];
   for (const skill of METALMIND_ANTIGRAVITY_SKILLS) {
     const path = join(root, skill);

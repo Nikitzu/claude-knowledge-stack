@@ -14,7 +14,6 @@
 | `~/.codex/config.toml` (`[sandbox_workspace_write] network_access = true`, sentinel block) | Allows the model's shell tool to reach the local watcher at `127.0.0.1:17317` |
 | `~/.codex/rules/metalmind.rules` | Pre-approves the `metalmind` command surface so the first recall doesn't ask for permission |
 | `~/.codex/skills/writing-vault-notes/` | OFM + scribe conventions skill |
-| `~/.codex/skills/synod/` | 7-persona deliberation skill |
 | `~/.codex/skills/save/` | The `/save` workflow as a description-triggered skill (CC keeps the slash-command surface) |
 
 All of these are sentinel-bounded or live in their own `metalmind`-named files so `metalmind uninstall --host codex` round-trips cleanly.

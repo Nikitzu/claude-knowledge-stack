@@ -16,16 +16,15 @@ import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getTemplatesDir } from '../../util/paths.js';
-import { renderFlavorSentinels, renderSkillSentinels, resolvePartials } from '../templates.js';
+import {
+  removeLegacySkills,
+  renderFlavorSentinels,
+  renderSkillSentinels,
+  resolvePartials,
+} from '../templates.js';
 import { DEFAULT_CODEX_DIR, recallCommand } from './shared.js';
 
-export const METALMIND_CODEX_SKILLS = [
-  'writing-vault-notes',
-  'synod',
-  'save',
-  'sync',
-  'save-sync',
-] as const;
+export const METALMIND_CODEX_SKILLS = ['writing-vault-notes', 'save', 'sync', 'save-sync'] as const;
 export type MetalmindCodexSkill = (typeof METALMIND_CODEX_SKILLS)[number];
 
 // Per-skill source-tree mapping. Most skills live under
@@ -35,7 +34,6 @@ export type MetalmindCodexSkill = (typeof METALMIND_CODEX_SKILLS)[number];
 // command.
 const CODEX_SKILL_SOURCE: Record<MetalmindCodexSkill, '.shared' | 'codex'> = {
   'writing-vault-notes': '.shared',
-  synod: '.shared',
   save: 'codex',
   sync: 'codex',
   'save-sync': 'codex',
@@ -94,6 +92,7 @@ export async function copyCodexSkills(
   const eodHook = opts.eodHook ?? true;
   const notifications = opts.notifications ?? true;
   await mkdir(skillsRoot, { recursive: true });
+  await removeLegacySkills(skillsRoot);
 
   const recall = recallCommand(opts.flavor);
   // Render chain (resolvePartials -> flavor sentinels -> skill sentinels ->
@@ -128,6 +127,7 @@ export async function removeCodexSkills(
   const codexDir = opts.codexDir ?? DEFAULT_CODEX_DIR;
   const skillsRoot = join(codexDir, 'skills');
   if (!existsSync(skillsRoot)) return [];
+  await removeLegacySkills(skillsRoot);
   const removed: MetalmindCodexSkill[] = [];
   for (const skill of METALMIND_CODEX_SKILLS) {
     const path = join(skillsRoot, skill);
