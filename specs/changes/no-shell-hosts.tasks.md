@@ -43,7 +43,7 @@ Checkpoint: full CLI suite green, diff is moves only.
 
 ## Phase 2: the server
 
-- [ ] **2. `metalmind mcp` with the read tools**
+- [x] **2. `metalmind mcp` with the read tools**
   - Covers: Stdio server command, Server instructions, Recall tool, Read note tool, List notes tool, Tool annotations, Errors as tool results, Watcher down
   - Acceptance: an SDK `Client` over `InMemoryTransport` lists recall, read_note, list_notes with readOnlyHint; recall against a fake HTTP endpoint returns the `tap --compact` text; with the endpoint down it reports the stdio fallback; a missing note returns isError and the next call still works; `instructions` first 512 chars name recall and create_note.
   - Verify: `cd cli && pnpm test src/mcp && pnpm typecheck`

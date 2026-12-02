@@ -2,6 +2,7 @@ import { log } from '@clack/prompts';
 import { Command } from 'commander';
 import pkg from '../package.json' with { type: 'json' };
 import { atiumAddCmd, atiumNewCmd } from './commands/atium.js';
+import { mcpCmd } from './commands/mcp.js';
 import type { MetalmindHost } from './config.js';
 
 function parseHostFlag(value: string | undefined): MetalmindHost[] | undefined {
@@ -754,6 +755,13 @@ program
       });
     },
   );
+
+program
+  .command('mcp')
+  .description(
+    'Serve recall and vault writes over MCP stdio, for hosts with no shell (Claude Desktop, the ChatGPT desktop app)',
+  )
+  .action(mcpCmd);
 
 program.hook('preAction', async (_program, actionCommand) => {
   const commands: string[] = [];
