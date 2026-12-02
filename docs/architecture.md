@@ -73,6 +73,8 @@ A single Python process (`metalmind-vault-rag-watcher`) under launchd (macOS) or
 
 `tap copper` hits the HTTP endpoint first; falls back to stdio MCP if the watcher is down. Both transports return the same JSON shape - pinned by `recall.test.ts`.
 
+`metalmind mcp` is the MCP face of the same CLI, for hosts with no shell (Claude Desktop, the ChatGPT desktop app). Its tools call the same recall path and the same `scribe` and `atium` code, so a note written from Desktop is stamped exactly like one written from the terminal. The build also bundles it into `dist/metalmind.mcpb`, a Claude Desktop extension that runs on Desktop's own Node.
+
 ### 4. The CLI surface (Node + commander)
 
 The Node CLI is the only public entry point. It's the package on npm, the binary on PATH, the thing every module ships through. `cli/src/commands/` is verb implementations; `cli/src/install/` is per-concern installers; `cli/src/scribe/` and `cli/src/forge/` are domain logic.
@@ -168,7 +170,7 @@ Within a single repo, metalmind defers to [codegraph](https://github.com/colbymc
 
 Every module clears all four. If a proposed module fails any one, it doesn't ship.
 
-1. **Zero standing MCP-schema tax in Claude Code.** No tool schema injected into every session. Recall is a Bash call to a CLI. The stdio MCP fallback is opt-in and only active when the watcher's HTTP server is down.
+1. **Zero standing MCP-schema tax in Claude Code.** No tool schema injected into every session. Recall is a Bash call to a CLI. The stdio MCP fallback is opt-in and only active when the watcher's HTTP server is down. `metalmind mcp` is for hosts without a shell and is never registered for Claude Code.
 2. **Reversible to zero.** `metalmind uninstall` strips every sentinel, unloads the watcher, removes the alias file, restores prior output style. **Never touches the vault.**
 3. **No accounts, no cloud, no third-party services.** Embeddings, indexing, recall, code graphs - all local. The only network calls metalmind makes are the ones you were already making to Claude Code's own API.
 4. **Closes a gap Claude Code itself doesn't fill.** No duplication of host primitives. The bar refuses, by construction, anything that would make metalmind a chat assistant, a cloud-sync product, or a hosted memory service.

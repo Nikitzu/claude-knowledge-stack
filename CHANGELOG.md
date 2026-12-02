@@ -6,6 +6,20 @@ The single source of truth for a release is the git tag and the published [npm p
 
 ---
 
+## Unreleased
+
+### Added
+
+- **`metalmind mcp`, the vault for hosts with no shell.** A stdio MCP server with 12 tools: recall (with Jev judging when enabled), read_note, list_notes, every `scribe` write (create with the overlap refusal, update, patch, supersede, archive, rename, delete), add_action_item and new_daily_note. Writes take `dry_run` and run the same code as the CLI. Its tool schemas cost about 2,200 tokens, so it is never registered for Claude Code.
+- **Claude Desktop extension.** The build produces `dist/metalmind.mcpb` with the server bundled. `claude-desktop` is a new opt-in host: `stamp --host claude-desktop` opens the bundle when the installed extension's version differs, and adds the host to the saved list instead of replacing it.
+- **`doctor --deep`** reports whether the Desktop extension matches the CLI and spawns the Codex MCP entry to check that it answers.
+
+### Fixed
+
+- **`--with-mcp` for Codex and Cursor registered a server that never existed.** It pointed at `127.0.0.1:17317/mcp`, a route the watcher never served. It now registers `metalmind mcp` over stdio, which also reaches the ChatGPT desktop app through `~/.codex/config.toml`. `stamp` rewrites an existing entry to the current install's paths, so an upgrade does not leave it pointing at a removed version.
+
+---
+
 ## 0.31.0 - 2026-12-01
 
 ### Removed

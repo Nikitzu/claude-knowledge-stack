@@ -93,7 +93,7 @@ Checkpoint: `pnpm test && pnpm typecheck && pnpm biome check .` green.
 
 ## Phase 4: docs and live check
 
-- [ ] **9. Docs and changelog**
+- [x] **9. Docs and changelog**
   - Covers: (documents every requirement above)
   - Acceptance: README host table and `docs/cookbook.md` describe Claude Desktop and the ChatGPT desktop app, marked as schema-tax mode; CHANGELOG has an Unreleased entry; no em dashes.
   - Verify: `rg -n "claude-desktop|metalmind mcp" README.md docs/cookbook.md CHANGELOG.md`

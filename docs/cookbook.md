@@ -289,6 +289,18 @@ From an agent, `/sync` and `/save-sync` wrap the same command.
 
 ---
 
+## Using the vault from Claude Desktop or the ChatGPT app
+
+These apps have no shell, so they use the `metalmind mcp` tools instead of `tap copper`.
+
+- **Claude Desktop:** run `metalmind stamp --host claude-desktop` and confirm the install dialog. After a metalmind upgrade, `stamp` (or the automatic re-stamp) offers the new extension once.
+- **ChatGPT desktop app:** run `metalmind stamp --host codex --with-mcp`. The app reads the same `~/.codex/config.toml` as Codex CLI.
+- **Check it:** `metalmind doctor --deep` reports whether the Desktop extension matches the CLI version and whether the Codex entry starts a server that answers.
+
+In a chat, ask the model to recall before it answers ("check my vault for what we decided about X"). Writes go through the same `scribe` code as the CLI, and every write tool takes `dry_run`. Claude Desktop asks before running a write. delete_note is marked destructive and moves the note to the vault's `.trash` unless `hard` is set.
+
+---
+
 ## See also
 
 - [`architecture.md`](architecture.md) - module overview + how the modules share state.
