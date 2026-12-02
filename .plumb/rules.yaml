@@ -1,0 +1,23 @@
+verifiers:
+  mcp-read-tools:
+    cmd: [pnpm, --dir, cli, exec, vitest, run, src/mcp/server.test.ts]
+    kind: exit-code
+  mcp-write-tools:
+    cmd: [pnpm, --dir, cli, exec, vitest, run, src/mcp/write-tools.test.ts, src/mcp/daily-tools.test.ts]
+    kind: exit-code
+  host-registration:
+    cmd: [pnpm, --dir, cli, exec, vitest, run, src/install/codex.test.ts, src/install/codex-smoke.test.ts, src/install/cursor/mcp.test.ts]
+    kind: exit-code
+  desktop-bundle:
+    cmd: [sh, -c, "pnpm --dir cli build && pnpm --dir cli exec vitest run src/mcp/manifest.test.ts"]
+    kind: exit-code
+  desktop-host:
+    cmd: [pnpm, --dir, cli, exec, vitest, run, src/install/claude-desktop.test.ts, src/install/hosts.test.ts, src/install/host-prompt.test.ts]
+    kind: exit-code
+  doctor-probe:
+    cmd: [pnpm, --dir, cli, exec, vitest, run, src/mcp/probe.test.ts, src/install/claude-desktop.test.ts]
+    kind: exit-code
+  cli-tests:
+    cmd: [pnpm, --dir, cli, test]
+    kind: exit-code
+    timeout: 15m
