@@ -13,10 +13,10 @@ import {
 } from '../coderefs/coderefs.js';
 import { CONFIG_PATH, type Config, readConfig } from '../config.js';
 import { AUTO_STAMP_PATHS, readStampedVersion } from '../install/auto-stamp.js';
+import { type CodexMcpListEntry, startsLaunch } from '../install/codex/mcp.js';
 import {
   DEFAULT_CODEX_DIR,
   DEFAULT_CODEX_MCP_NAME,
-  DEFAULT_METALMIND_HTTP_URL,
   METALMIND_CODEX_HOOK_FILENAME,
   METALMIND_CODEX_SKILLS,
   METALMIND_RULES_FILENAME,
@@ -29,6 +29,7 @@ import { inferInstallShape } from '../install/profile.js';
 import { findGraphifyHooks } from '../install/settings.js';
 import { DEFAULT_CLAUDE_DIR } from '../install/templates.js';
 import { scanForgeIntentSkills } from '../intent/intent.js';
+import { metalmindMcpLaunch } from '../mcp/launch.js';
 import {
   frontmatterString,
   looksLikeNoteStem,
@@ -421,7 +422,7 @@ export async function checkCodexInstall(
         });
       } else {
         try {
-          const list = JSON.parse(res.stdout) as Array<{ name: string; url?: string }>;
+          const list = JSON.parse(res.stdout) as CodexMcpListEntry[];
           const ours = list.find((e) => e.name === DEFAULT_CODEX_MCP_NAME);
           if (ours === undefined) {
             out.push({
@@ -430,16 +431,19 @@ export async function checkCodexInstall(
               detail: 'not registered - opt-in via `metalmind stamp --host codex --with-mcp`',
             });
           } else {
-            const urlMatches = ours.url === DEFAULT_METALMIND_HTTP_URL;
+            const launch = metalmindMcpLaunch();
+            const current = startsLaunch(ours, launch);
+            const t = ours.transport;
+            const shown = t?.url ?? [t?.command, ...(t?.args ?? [])].join(' ');
             out.push({
               name: 'codex-mcp',
-              ok: urlMatches,
-              detail: urlMatches
-                ? `${DEFAULT_CODEX_MCP_NAME} → ${ours.url}`
-                : `${DEFAULT_CODEX_MCP_NAME} registered with unexpected url: ${ours.url ?? '(none)'}`,
-              remediation: urlMatches
+              ok: current,
+              detail: current
+                ? `${DEFAULT_CODEX_MCP_NAME} → ${shown}`
+                : `${DEFAULT_CODEX_MCP_NAME} starts an old or different command: ${shown}`,
+              remediation: current
                 ? undefined
-                : 'Re-run `metalmind stamp --host codex --with-mcp` to refresh the URL.',
+                : 'Run `metalmind stamp --host codex` to point it at this install.',
             });
           }
         } catch {

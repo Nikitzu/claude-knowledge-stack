@@ -37,7 +37,6 @@ export {
   type AddCodexMcpServerResult,
   addCodexMcpServer,
   DEFAULT_CODEX_MCP_NAME,
-  DEFAULT_METALMIND_HTTP_URL,
   type RemoveCodexMcpServerOptions,
   type RemoveCodexMcpServerResult,
   removeCodexMcpServer,

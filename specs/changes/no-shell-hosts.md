@@ -132,6 +132,9 @@ WHEN the user runs `metalmind stamp --host codex --with-mcp` THE SYSTEM SHALL re
 ### Cursor stdio registration
 WHEN the user runs `metalmind stamp --host cursor --with-mcp` THE SYSTEM SHALL write a `metalmind` entry to `~/.cursor/mcp.json` that starts `metalmind mcp` by absolute path, replacing a stale URL entry of the same name.
 
+### Registration refresh
+WHEN `metalmind stamp` runs for Codex or Cursor without `--with-mcp` and a `metalmind` MCP entry already exists THE SYSTEM SHALL rewrite it to the current node and CLI paths, so an upgrade does not leave it pointing at a removed install.
+
 ### Doctor reports no-shell hosts
 WHEN `metalmind doctor --deep` runs THE SYSTEM SHALL report whether the Claude Desktop extension is installed and whether the Codex entry starts a server that answers an MCP initialize.
 

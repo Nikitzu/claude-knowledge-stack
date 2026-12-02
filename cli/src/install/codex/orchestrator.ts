@@ -8,6 +8,7 @@
 // Both return structured results so the caller can render granular per-step
 // status without coupling to the inner functions.
 
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { SentinelUpsertAction } from '../../util/sentinel.js';
 import { clearCodexAgentsMd, stampCodexAgentsMd } from './agents.js';
@@ -17,7 +18,7 @@ import {
   copyCodexHook,
   removeCodexHookScript,
 } from './hooks.js';
-import { addCodexMcpServer, removeCodexMcpServer } from './mcp.js';
+import { addCodexMcpServer, DEFAULT_CODEX_MCP_NAME, removeCodexMcpServer } from './mcp.js';
 import { applyCodexNetworkAccess, clearCodexNetworkAccess } from './network.js';
 import { copyCodexPrefixRules, removeCodexPrefixRules } from './rules.js';
 import { DEFAULT_CODEX_DIR } from './shared.js';
@@ -80,10 +81,12 @@ export async function installCodex(opts: InstallCodexOptions): Promise<InstallCo
     ...sharedOpts,
   });
 
+  const configToml = await readFile(join(codexDir, 'config.toml'), 'utf8').catch(() => '');
+  const registered = configToml.includes(`[mcp_servers.${DEFAULT_CODEX_MCP_NAME}]`);
   let mcp: InstallCodexResult['mcp'] = 'skipped';
-  if (opts.withMcp) {
-    const result = await addCodexMcpServer({ codexBin: opts.codexBin });
-    mcp = result.action;
+  if (opts.withMcp || registered) {
+    const { action } = await addCodexMcpServer({ codexBin: opts.codexBin });
+    if (action !== 'absent') mcp = action;
   }
 
   return {

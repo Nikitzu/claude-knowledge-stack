@@ -41,11 +41,11 @@ export async function installCursor(opts: InstallCursorOptions): Promise<Install
     hookCommand: hookScript.hookCommand,
   });
 
-  let mcp: InstallCursorResult['mcp'] = 'skipped';
-  if (opts.withMcp) {
-    const result = await addCursorMcpServer({ mcpJsonPath: join(cursorDir, 'mcp.json') });
-    mcp = result.action;
-  }
+  const { action } = await addCursorMcpServer({
+    mcpJsonPath: join(cursorDir, 'mcp.json'),
+    onlyIfPresent: !opts.withMcp,
+  });
+  const mcp: InstallCursorResult['mcp'] = action === 'absent' ? 'skipped' : action;
 
   return {
     skills: skills.copied,

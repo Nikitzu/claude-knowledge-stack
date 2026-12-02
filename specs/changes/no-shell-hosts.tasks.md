@@ -65,11 +65,11 @@ Checkpoint: `pnpm build` then `npx @modelcontextprotocol/inspector node cli/dist
 
 ## Phase 3: hosts
 
-- [ ] **5. Codex and Cursor register the stdio command**
-  - Covers: Codex stdio registration, Cursor stdio registration
+- [x] **5. Codex and Cursor register the stdio command**
+  - Covers: Codex stdio registration, Cursor stdio registration, Registration refresh
   - Acceptance: with a stub `codex` binary, `addCodexMcpServer` runs `codex mcp add metalmind -- <node> <cli.js> mcp` and removes a stale `--url` entry first; Cursor's `mcp.json` gets `{command, args}` and a stale `{url}` entry is replaced.
   - Verify: `cd cli && pnpm test src/install`
-  - Files: `cli/src/mcp/launch.ts`, `cli/src/install/codex/mcp.ts`, `cli/src/install/cursor/mcp.ts`, `cli/src/install/codex.test.ts`, `cli/src/install/cursor/mcp.test.ts`
+  - Files: `cli/src/mcp/launch.ts`, `cli/src/install/codex/mcp.ts`, `cli/src/install/cursor/mcp.ts`, `cli/src/install/codex/orchestrator.ts`, `cli/src/install/cursor/orchestrator.ts`, `cli/src/install/codex.ts`, `cli/src/commands/doctor.ts` (Codex entry shape only), `cli/src/install/codex.test.ts`, `cli/src/install/codex-smoke.test.ts`, `cli/src/install/cursor/mcp.test.ts`
 
 - [ ] **6. Desktop extension bundle**
   - Covers: Desktop extension bundle
