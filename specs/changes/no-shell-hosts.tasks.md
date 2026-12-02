@@ -49,11 +49,11 @@ Checkpoint: full CLI suite green, diff is moves only.
   - Verify: `cd cli && pnpm test src/mcp && pnpm typecheck`
   - Files: `cli/package.json` (add `@modelcontextprotocol/sdk`), `cli/src/mcp/server.ts`, `cli/src/mcp/tools.ts`, `cli/src/mcp/tools.test.ts`, `cli/src/commands/mcp.ts`, `cli/src/cli.ts`
 
-- [ ] **3. Note write tools**
+- [x] **3. Note write tools**
   - Covers: Create note tool, Create note overlap refusal, Note edit tools, Dry run on writes, Tool annotations
   - Acceptance: each tool writes the same file the CLI verb writes in a temp vault; create_note refuses when the stubbed gate refuses and force is false; dry_run writes nothing; delete_note carries destructiveHint; a non-today daily target without date returns isError.
   - Verify: `cd cli && pnpm test src/mcp`
-  - Files: `cli/src/mcp/tools.ts`, `cli/src/mcp/write-tools.test.ts`
+  - Files: `cli/src/mcp/write-tools.ts`, `cli/src/mcp/tools.ts`, `cli/src/mcp/server.ts`, `cli/src/mcp/write-tools.test.ts`
 
 - [ ] **4. Daily tools**
   - Covers: Action item tool, Daily note tool, Dry run on writes

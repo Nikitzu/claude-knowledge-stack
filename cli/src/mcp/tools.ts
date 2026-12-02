@@ -5,12 +5,21 @@ import { listRecentNotes } from '../backends/vault-browse.js';
 import type { Config } from '../config.js';
 import { judgeEnabled } from '../judge/client.js';
 import { JUDGED_FETCH_K } from '../judge/rerank.js';
+import type { Draft, GateResult } from '../judge/scribe-gate.js';
 import { makeTapJudgeHook } from '../judge/tap-hook.js';
 import { KIND_DIRS, type ScribeKind, scribeList, scribeShow } from '../scribe/scribe.js';
+
+export type CreateGate = (opts: {
+  draft: Draft;
+  exclude: string[];
+  command: 'scribe-create' | 'scribe-update';
+  forced: boolean;
+}) => Promise<GateResult>;
 
 export interface ToolCtx {
   config: Config;
   recall: typeof recallFn;
+  gate?: CreateGate;
   now?: () => Date;
 }
 
@@ -26,7 +35,7 @@ export interface ToolDef<S extends Shape = Shape> {
 
 const READ_ONLY: ToolAnnotations = { readOnlyHint: true, openWorldHint: false };
 
-const kindSchema = z.enum(Object.keys(KIND_DIRS) as [ScribeKind, ...ScribeKind[]]);
+export const kindSchema = z.enum(Object.keys(KIND_DIRS) as [ScribeKind, ...ScribeKind[]]);
 
 const recallTool: ToolDef<{
   query: z.ZodString;
@@ -110,7 +119,11 @@ const listNotesTool: ToolDef<{
   },
 };
 
-export const TOOLS: ToolDef[] = [recallTool, readNoteTool, listNotesTool] as unknown as ToolDef[];
+export const READ_TOOLS: ToolDef[] = [
+  recallTool,
+  readNoteTool,
+  listNotesTool,
+] as unknown as ToolDef[];
 
 export async function runTool(def: ToolDef, args: unknown, ctx: ToolCtx): Promise<CallToolResult> {
   try {

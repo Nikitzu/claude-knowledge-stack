@@ -3,7 +3,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import pkg from '../../package.json' with { type: 'json' };
 import { recall } from '../backends/recall.js';
 import { readConfig } from '../config.js';
-import { runTool, TOOLS, type ToolCtx } from './tools.js';
+import { READ_TOOLS, runTool, type ToolCtx } from './tools.js';
+import { WRITE_TOOLS } from './write-tools.js';
 
 export const SERVER_INSTRUCTIONS = [
   "metalmind is the user's long-term memory: a markdown vault with semantic recall.",
@@ -18,7 +19,7 @@ export function buildServer(ctx: ToolCtx): McpServer {
     { name: 'metalmind', version: pkg.version },
     { instructions: SERVER_INSTRUCTIONS },
   );
-  for (const def of TOOLS) {
+  for (const def of [...READ_TOOLS, ...WRITE_TOOLS]) {
     server.registerTool(
       def.name,
       { description: def.description, inputSchema: def.inputSchema, annotations: def.annotations },
