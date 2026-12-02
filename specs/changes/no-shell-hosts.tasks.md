@@ -26,20 +26,18 @@ export function metalmindMcpLaunch(): { command: string; args: string[] };
 // cli/src/judge/tap-hook.ts  (moved out of commands/tap.ts, unchanged behaviour)
 export function makeTapJudgeHook(config, query: string, k: number): RecallOptions['judgeHits'];
 
-// cli/src/scribe/create-gate.ts  (moved out of commands/scribe.ts, unchanged behaviour)
-export async function runCreateGate(cfg, draft, force: boolean):
-  Promise<{ refuse?: string; lines: string[]; supersedes: string[] }>;
+// create_note and update_note reuse gateDraft + realGateDeps from cli/src/judge/scribe-gate.ts (already shared)
 ```
 
 Tool names: recall, read_note, list_notes, create_note, update_note, patch_note, supersede_note, archive_note, rename_note, delete_note, add_action_item, new_daily_note.
 
 ## Phase 1: prefactor
 
-- [ ] **1. Move the tap judge hook and the create gate into reusable modules**
+- [x] **1. Move the tap judge hook into a reusable module**
   - Covers: (prefactor for Recall tool, Create note overlap refusal)
-  - Acceptance: `tap` and `scribe create` behave exactly as before; both call the moved functions; no behaviour change.
+  - Acceptance: `tap` behaves exactly as before and calls the moved hook; no behaviour change. (The create gate was already shared in `judge/scribe-gate.ts`, so it does not move.)
   - Verify: `cd cli && pnpm test && pnpm typecheck`
-  - Files: `cli/src/judge/tap-hook.ts`, `cli/src/commands/tap.ts`, `cli/src/scribe/create-gate.ts`, `cli/src/commands/scribe.ts`
+  - Files: `cli/src/judge/tap-hook.ts`, `cli/src/commands/tap.ts`
 
 Checkpoint: full CLI suite green, diff is moves only.
 

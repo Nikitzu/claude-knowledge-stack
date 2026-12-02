@@ -1,12 +1,10 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { log } from '@clack/prompts';
 import { type RecallMode, type RecallTier, recall } from '../backends/recall.js';
 import { listRecentNotes } from '../backends/vault-browse.js';
 import { readConfig } from '../config.js';
-import { judge as judgeCall, judgeEnabled } from '../judge/client.js';
-import { appendJudgeLog, entryFromResult, head } from '../judge/log.js';
-import { formatJudgedTail, JUDGED_FETCH_K, judgeHits } from '../judge/rerank.js';
+import { judgeEnabled } from '../judge/client.js';
+import { JUDGED_FETCH_K } from '../judge/rerank.js';
+import { makeTapJudgeHook } from '../judge/tap-hook.js';
 
 export interface TapOptions {
   deep?: boolean;
@@ -81,63 +79,7 @@ export async function tap(query: string | undefined, opts: TapOptions = {}): Pro
   const showMeta = opts.verbose ?? config.verbose;
   const judged = judgeEnabled(config.judge) && !opts.noJudge && tier !== 'expand';
   const k = opts.k ?? 5;
-  const judgeHook = judged
-    ? async (hits: Array<Record<string, unknown>>) => {
-        const r = await judgeHits({
-          query,
-          hits,
-          k,
-          judge: ({ state, questions }) =>
-            judgeCall({ state, questions, model: config.judge.model }),
-          readNote: (file) => readFile(join(config.vaultPath, file), 'utf8'),
-        });
-        const files = Object.fromEntries(
-          hits.map((h, i) => [`h${i}`, typeof h.file === 'string' ? h.file : undefined]),
-        );
-        const merged = {
-          answers: r.results.some((x) => x.answers)
-            ? Object.assign({}, ...r.results.map((x) => x.answers ?? {}))
-            : null,
-          unjudged: r.results.find((x) => x.unjudged)?.unjudged,
-          status: r.results.find((x) => x.status)?.status,
-          usage: r.results.reduce(
-            (acc, x) =>
-              x.usage
-                ? {
-                    input_tokens: acc.input_tokens + x.usage.input_tokens,
-                    output_tokens: acc.output_tokens + x.usage.output_tokens,
-                  }
-                : acc,
-            { input_tokens: 0, output_tokens: 0 },
-          ),
-        };
-        await appendJudgeLog({
-          ...entryFromResult(
-            {
-              command: 'tap',
-              model: config.judge.model,
-              latency_ms: r.latency_ms,
-              decision: r.judged ? `kept ${r.kept} of ${r.total}` : 'unjudged',
-            },
-            merged,
-            files,
-          ),
-          ...(config.judge.logContent
-            ? {
-                content: {
-                  query,
-                  candidates: hits.map((h, i) => ({
-                    id: `h${i}`,
-                    title: typeof h.file === 'string' ? h.file : '',
-                    head: head(String(h.text ?? '')),
-                  })),
-                },
-              }
-            : {}),
-        });
-        return { hits: r.hits, tail: r.judged ? formatJudgedTail(r) : (r.unjudgedLine ?? '') };
-      }
-    : undefined;
+  const judgeHook = judged ? makeTapJudgeHook(config, query, k) : undefined;
 
   try {
     const result = await recall({
