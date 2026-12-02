@@ -77,11 +77,11 @@ Checkpoint: `pnpm build` then `npx @modelcontextprotocol/inspector node cli/dist
   - Verify: `cd cli && pnpm build && pnpm exec mcpb info dist/metalmind.mcpb`
   - Files: `cli/tsup.config.ts`, `cli/mcpb/manifest.json`, `cli/scripts/pack-mcpb.mjs`, `cli/package.json` (build and prepack scripts, `@anthropic-ai/mcpb` dev dep), `cli/src/mcp/entry.ts`, `cli/src/mcp/manifest.test.ts`
 
-- [ ] **7. `claude-desktop` host**
-  - Covers: Claude Desktop install, Claude Desktop detection
-  - Acceptance: `claude-desktop` is a valid host in config and `--host`; detection keys on `~/Library/Application Support/Claude`; `init` lists it unchecked; `stamp --host claude-desktop` runs `open <dist/metalmind.mcpb>` (stubbed in tests) and prints what to confirm in Desktop.
+- [x] **7. `claude-desktop` host**
+  - Covers: Claude Desktop install, Claude Desktop detection, Opt-in host is additive
+  - Acceptance: `claude-desktop` is a valid host in config and `--host`; detection keys on `~/Library/Application Support/Claude`; `init` lists it unchecked; `stamp --host claude-desktop` opens `dist/metalmind.mcpb` only when the installed extension's version differs (stubbed in tests), and adds the host to the saved list rather than replacing it.
   - Verify: `cd cli && pnpm test src/install src/commands`
-  - Files: `cli/src/config.ts`, `cli/src/install/hosts.ts`, `cli/src/install/host-prompt.ts`, `cli/src/install/claude-desktop.ts`, `cli/src/install/claude-desktop.test.ts`, `cli/src/commands/stamp.ts`, `cli/src/commands/init.ts`
+  - Files: `cli/src/config.ts`, `cli/src/install/hosts.ts`, `cli/src/install/host-prompt.ts`, `cli/src/install/claude-desktop.ts`, `cli/src/install/claude-desktop.test.ts`, `cli/src/install/wizard.ts`, `cli/src/cli.ts`, `cli/src/commands/stamp.ts`, `cli/src/commands/init.ts`, `cli/src/install/hosts.test.ts`, `cli/src/install/host-prompt.test.ts`
 
 - [ ] **8. Doctor and uninstall**
   - Covers: Doctor reports no-shell hosts, Uninstall removes registrations

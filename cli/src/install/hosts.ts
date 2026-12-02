@@ -10,6 +10,7 @@ export interface HostsDetectionResult {
   codex: boolean;
   cursor: boolean;
   antigravity: boolean;
+  'claude-desktop': boolean;
 }
 
 export interface DetectHostsOptions {
@@ -22,6 +23,7 @@ export const HOST_DIRS: Record<MetalmindHost, string> = {
   codex: '.codex',
   cursor: '.cursor',
   antigravity: '.gemini',
+  'claude-desktop': join('Library', 'Application Support', 'Claude'),
 };
 
 export function detectHosts(opts: DetectHostsOptions = {}): HostsDetectionResult {
@@ -31,6 +33,7 @@ export function detectHosts(opts: DetectHostsOptions = {}): HostsDetectionResult
     codex: existsSync(join(home, HOST_DIRS.codex)),
     cursor: existsSync(join(home, HOST_DIRS.cursor)),
     antigravity: existsSync(join(home, HOST_DIRS.antigravity, 'antigravity')),
+    'claude-desktop': existsSync(join(home, HOST_DIRS['claude-desktop'])),
   };
 }
 
@@ -41,5 +44,6 @@ export function detectedAsList(detection: HostsDetectionResult): MetalmindHost[]
   if (detection.codex) out.push('codex');
   if (detection.cursor) out.push('cursor');
   if (detection.antigravity) out.push('antigravity');
+  if (detection['claude-desktop']) out.push('claude-desktop');
   return out;
 }

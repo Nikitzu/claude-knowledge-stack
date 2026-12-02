@@ -121,7 +121,10 @@ IF the loopback watcher is unreachable when recall is called, THEN THE SYSTEM SH
 WHEN the CLI package is built THE SYSTEM SHALL produce `dist/metalmind.mcpb`, a valid MCPB bundle whose Node entry point is the bundled server.
 
 ### Claude Desktop install
-WHEN the user runs `metalmind stamp --host claude-desktop` THE SYSTEM SHALL open `metalmind.mcpb` in Claude Desktop so the user can confirm the install.
+WHEN the user runs `metalmind stamp --host claude-desktop` and the installed extension's version differs from this metalmind THE SYSTEM SHALL open `metalmind.mcpb` in Claude Desktop so the user can confirm the install.
+
+### Opt-in host is additive
+WHEN `--host` names only opt-in hosts such as claude-desktop THE SYSTEM SHALL add them to the saved host list instead of replacing it.
 
 ### Claude Desktop detection
 WHERE Claude Desktop is installed THE SYSTEM SHALL offer claude-desktop in the `metalmind init` host selection, unselected by default.

@@ -16,13 +16,15 @@ function parseHostFlag(value: string | undefined): MetalmindHost[] | undefined {
       return ['cursor'];
     case 'antigravity':
       return ['antigravity'];
+    case 'claude-desktop':
+      return ['claude-desktop'];
     case 'both':
       return ['claude', 'codex'];
     case 'all':
       return ['claude', 'codex', 'cursor', 'antigravity'];
     default:
       throw new Error(
-        `--host must be "claude", "codex", "cursor", "antigravity", "both", or "all"; got "${value}"`,
+        `--host must be "claude", "codex", "cursor", "antigravity", "claude-desktop", "both", or "all"; got "${value}"`,
       );
   }
 }
@@ -115,7 +117,7 @@ program
   .option('--skip-watcher', 'Skip watcher plist/service install (CI / test harness only)')
   .option(
     '--host <host>',
-    '"claude" | "codex" | "cursor" | "antigravity" | "both" | "all" - bypass the host multi-select prompt',
+    '"claude" | "codex" | "cursor" | "antigravity" | "claude-desktop" | "both" | "all" - bypass the host multi-select prompt',
   )
   .option(
     '--with-mcp',
@@ -693,7 +695,7 @@ burnCmd
   .option('--skip-watcher', 'Skip refreshing the watcher unit file')
   .option(
     '--host <host>',
-    '"claude" | "codex" | "cursor" | "antigravity" | "both" | "all" - bypass the host multi-select prompt',
+    '"claude" | "codex" | "cursor" | "antigravity" | "claude-desktop" | "both" | "all" - bypass the host multi-select prompt',
   )
   .option('--no-prompt', 'Use the previously-chosen host set; skip multi-select (CI / scripted)')
   .option('--with-mcp', 'Register metalmind MCP server in Codex (opt-in; off by default)')
@@ -740,7 +742,7 @@ program
   .option('--skip-watcher', 'Skip refreshing the watcher unit file')
   .option(
     '--host <host>',
-    '"claude" | "codex" | "cursor" | "antigravity" | "both" | "all" - bypass the host multi-select prompt',
+    '"claude" | "codex" | "cursor" | "antigravity" | "claude-desktop" | "both" | "all" - bypass the host multi-select prompt',
   )
   .option('--no-prompt', 'Use the previously-chosen host set; skip multi-select (CI / scripted)')
   .option('--with-mcp', 'Register metalmind MCP server in Codex (opt-in; off by default)')

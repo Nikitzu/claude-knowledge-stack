@@ -32,9 +32,28 @@ const HOST_LABELS: Record<MetalmindHost, string> = {
   codex: 'Codex CLI (~/.codex)',
   cursor: 'Cursor (~/.cursor)',
   antigravity: 'Antigravity (~/.gemini/AGENTS.md, ~/.gemini/config/skills)',
+  'claude-desktop': 'Claude Desktop (extension with MCP tools; adds their schemas to every chat)',
 };
 
-const HOST_ORDER: readonly MetalmindHost[] = ['claude', 'codex', 'cursor', 'antigravity'];
+const HOST_ORDER: readonly MetalmindHost[] = [
+  'claude',
+  'codex',
+  'cursor',
+  'antigravity',
+  'claude-desktop',
+];
+const OPT_IN_HOSTS: readonly MetalmindHost[] = ['claude-desktop'];
+
+export function hostsToPersist(
+  previous: MetalmindHost[],
+  chosen: MetalmindHost[],
+  forced: MetalmindHost[] | undefined,
+): MetalmindHost[] {
+  if (forced && forced.length > 0 && forced.every((h) => OPT_IN_HOSTS.includes(h))) {
+    return [...new Set([...previous, ...chosen])];
+  }
+  return chosen;
+}
 
 function intersect(
   candidate: MetalmindHost[] | undefined,
@@ -63,7 +82,9 @@ export async function promptHosts(opts: PromptHostsOptions = {}): Promise<Prompt
     return { hosts: intersect(opts.preChecked, detected), cancelled: false };
   }
 
-  const initial = intersect(opts.preChecked, detected);
+  const initial = opts.preChecked
+    ? intersect(opts.preChecked, detected)
+    : detected.filter((h) => !OPT_IN_HOSTS.includes(h));
   const result = await multiselect({
     message: 'Stamp metalmind into which hosts?',
     options: detected.map((h) => ({ value: h, label: HOST_LABELS[h] })),
