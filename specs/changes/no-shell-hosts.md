@@ -25,7 +25,7 @@ Out of scope: claude.ai web and mobile, ChatGPT web (remote connectors over a pu
 
 ## Commands
 
-- Build: `cd cli && pnpm build` (now also emits `dist/mcp-server.js` and `assets/metalmind.mcpb`)
+- Build: `cd cli && pnpm build` (now also emits `dist/mcp-server.js` and `dist/metalmind.mcpb`)
 - Test: `cd cli && pnpm test`
 - Typecheck: `cd cli && pnpm typecheck`
 - Lint: `pnpm biome check .`
@@ -40,7 +40,7 @@ Out of scope: claude.ai web and mobile, ChatGPT web (remote connectors over a pu
 - `cli/src/mcp/*.test.ts` → handler tests against a temp vault and a stubbed recall endpoint
 - `cli/src/commands/mcp.ts` → `metalmind mcp` command
 - `cli/src/install/claude-desktop.ts` → stamp, detect and remove the desktop extension
-- `cli/mcpb/manifest.json` → MCPB manifest; packed into `cli/assets/metalmind.mcpb`
+- `cli/mcpb/manifest.json` → MCPB manifest; packed into `cli/dist/metalmind.mcpb`
 - `cli/src/install/codex/mcp.ts`, `cli/src/install/cursor/mcp.ts` → register the stdio command instead of the dead URL
 - `cli/src/commands/scribe.ts` → the Jev overlap gate moves into a function the MCP create tool reuses
 
@@ -118,7 +118,7 @@ IF a tool handler fails, THEN THE SYSTEM SHALL return an isError result carrying
 IF the loopback watcher is unreachable when recall is called, THEN THE SYSTEM SHALL fall back to the stdio transport `tap` already uses and say so in the result.
 
 ### Desktop extension bundle
-WHEN the CLI package is built THE SYSTEM SHALL produce `assets/metalmind.mcpb`, a valid MCPB bundle whose Node entry point is the bundled server.
+WHEN the CLI package is built THE SYSTEM SHALL produce `dist/metalmind.mcpb`, a valid MCPB bundle whose Node entry point is the bundled server.
 
 ### Claude Desktop install
 WHEN the user runs `metalmind stamp --host claude-desktop` THE SYSTEM SHALL open `metalmind.mcpb` in Claude Desktop so the user can confirm the install.

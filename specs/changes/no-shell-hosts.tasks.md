@@ -71,15 +71,15 @@ Checkpoint: `pnpm build` then `npx @modelcontextprotocol/inspector node cli/dist
   - Verify: `cd cli && pnpm test src/install`
   - Files: `cli/src/mcp/launch.ts`, `cli/src/install/codex/mcp.ts`, `cli/src/install/cursor/mcp.ts`, `cli/src/install/codex/orchestrator.ts`, `cli/src/install/cursor/orchestrator.ts`, `cli/src/install/codex.ts`, `cli/src/commands/doctor.ts` (Codex entry shape only), `cli/src/install/codex.test.ts`, `cli/src/install/codex-smoke.test.ts`, `cli/src/install/cursor/mcp.test.ts`
 
-- [ ] **6. Desktop extension bundle**
+- [x] **6. Desktop extension bundle**
   - Covers: Desktop extension bundle
-  - Acceptance: `pnpm build` emits `dist/mcp-server.js` (all deps bundled) and `assets/metalmind.mcpb`; `mcpb info assets/metalmind.mcpb` shows server type node and the tools; `files` includes `assets` (already listed).
-  - Verify: `cd cli && pnpm build && pnpm exec mcpb info assets/metalmind.mcpb`
-  - Files: `cli/tsup.config.ts`, `cli/mcpb/manifest.json`, `cli/scripts/pack-mcpb.mjs`, `cli/package.json` (build and prepack scripts, `@anthropic-ai/mcpb` dev dep), `cli/src/mcp/entry.ts`
+  - Acceptance: `pnpm build` emits `dist/mcp-server.js` (all deps bundled) and `dist/metalmind.mcpb`; `mcpb info dist/metalmind.mcpb` shows server type node and the tools; the unpacked bundle's server answers recall with no node_modules beside it.
+  - Verify: `cd cli && pnpm build && pnpm exec mcpb info dist/metalmind.mcpb`
+  - Files: `cli/tsup.config.ts`, `cli/mcpb/manifest.json`, `cli/scripts/pack-mcpb.mjs`, `cli/package.json` (build and prepack scripts, `@anthropic-ai/mcpb` dev dep), `cli/src/mcp/entry.ts`, `cli/src/mcp/manifest.test.ts`
 
 - [ ] **7. `claude-desktop` host**
   - Covers: Claude Desktop install, Claude Desktop detection
-  - Acceptance: `claude-desktop` is a valid host in config and `--host`; detection keys on `~/Library/Application Support/Claude`; `init` lists it unchecked; `stamp --host claude-desktop` runs `open <assets/metalmind.mcpb>` (stubbed in tests) and prints what to confirm in Desktop.
+  - Acceptance: `claude-desktop` is a valid host in config and `--host`; detection keys on `~/Library/Application Support/Claude`; `init` lists it unchecked; `stamp --host claude-desktop` runs `open <dist/metalmind.mcpb>` (stubbed in tests) and prints what to confirm in Desktop.
   - Verify: `cd cli && pnpm test src/install src/commands`
   - Files: `cli/src/config.ts`, `cli/src/install/hosts.ts`, `cli/src/install/host-prompt.ts`, `cli/src/install/claude-desktop.ts`, `cli/src/install/claude-desktop.test.ts`, `cli/src/commands/stamp.ts`, `cli/src/commands/init.ts`
 

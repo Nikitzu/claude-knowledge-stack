@@ -1,0 +1,82 @@
+{
+  "manifest_version": "0.3",
+  "name": "metalmind",
+  "display_name": "metalmind",
+  "version": "0.0.0",
+  "description": "Recall and write your metalmind vault: semantic search, notes and daily action items.",
+  "long_description": "Connects Claude Desktop to the metalmind vault on this computer. Recall runs against the local metalmind watcher; notes are written through the same scribe and atium code as the metalmind CLI. Needs metalmind installed and initialised (npm i -g metalmind, then metalmind init). When Jev judging is enabled in metalmind, recall and note creation send short note excerpts to TypeSafe.",
+  "author": {
+    "name": "Nikitzu",
+    "url": "https://github.com/Nikitzu"
+  },
+  "homepage": "https://metalmind.mzyx.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nikitzu/metalmind"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "recall",
+      "description": "Search the vault by meaning and keywords"
+    },
+    {
+      "name": "read_note",
+      "description": "Return the full text of a note"
+    },
+    {
+      "name": "list_notes",
+      "description": "List notes by kind and project, or the most recent ones"
+    },
+    {
+      "name": "create_note",
+      "description": "Create a note with stamped frontmatter"
+    },
+    {
+      "name": "update_note",
+      "description": "Append to an existing note"
+    },
+    {
+      "name": "patch_note",
+      "description": "Edit a section or replace text in a note"
+    },
+    {
+      "name": "supersede_note",
+      "description": "Mark a note as replaced by a newer one"
+    },
+    {
+      "name": "archive_note",
+      "description": "Move a note under Archive/"
+    },
+    {
+      "name": "rename_note",
+      "description": "Rename a note and rewrite its backlinks"
+    },
+    {
+      "name": "delete_note",
+      "description": "Delete a note (to the vault trash by default)"
+    },
+    {
+      "name": "add_action_item",
+      "description": "Add a task to a daily note"
+    },
+    {
+      "name": "new_daily_note",
+      "description": "Create a daily note, carrying open items forward"
+    }
+  ],
+  "compatibility": {
+    "platforms": ["darwin"],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}
