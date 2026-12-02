@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { judgeEnabled } from '../judge/client.js';
 import { supersedeHint } from '../judge/overlap.js';
 import { gateDraft, realGateDeps } from '../judge/scribe-gate.js';
+import { dailyAdd, dailyNew } from '../scribe/daily.js';
 import { findOverlappingNotes, formatOverlapWarning } from '../scribe/dedup.js';
 import {
   resolveNotePath,
@@ -284,6 +285,48 @@ const deleteNote: ToolDef = {
   },
 };
 
+const addActionItem: ToolDef = {
+  name: 'add_action_item',
+  description:
+    "Add an unchecked task under ## Action Items in a day's daily note (today by default).",
+  inputSchema: {
+    item: z.string().min(1),
+    date: z.string().optional().describe('today, tomorrow, next-workday or YYYY-MM-DD'),
+    dry_run: dryRun,
+  },
+  annotations: { ...WRITE, title: 'Add an action item' },
+  handler: async (args, ctx) => {
+    const res = await dailyAdd(
+      args.item,
+      { date: args.date, dryRun: args.dry_run },
+      scribeCtx(ctx),
+    );
+    if (args.dry_run) return `would add to ${res.relPath}`;
+    return `${res.created ? 'created and added to' : 'added to'} ${res.relPath}`;
+  },
+};
+
+const newDailyNote: ToolDef = {
+  name: 'new_daily_note',
+  description:
+    "Create a day's daily note (today by default), optionally carrying unchecked items from another day's note.",
+  inputSchema: {
+    date: z.string().optional().describe('today, tomorrow, next-workday or YYYY-MM-DD'),
+    from: z.string().optional().describe('Day to carry open items from, same formats as date'),
+    dry_run: dryRun,
+  },
+  annotations: { ...WRITE, title: 'Create a daily note' },
+  handler: async (args, ctx) => {
+    const res = await dailyNew(
+      { date: args.date, from: args.from, dryRun: args.dry_run },
+      scribeCtx(ctx),
+    );
+    const carried =
+      res.carried > 0 ? ` (carried ${res.carried} open item${res.carried === 1 ? '' : 's'})` : '';
+    return `${args.dry_run ? 'would create' : 'created'} ${res.relPath}${carried}`;
+  },
+};
+
 export const WRITE_TOOLS: ToolDef[] = [
   createNote,
   updateNote,
@@ -292,4 +335,6 @@ export const WRITE_TOOLS: ToolDef[] = [
   archiveNote,
   renameNote,
   deleteNote,
+  addActionItem,
+  newDailyNote,
 ];

@@ -55,11 +55,11 @@ Checkpoint: full CLI suite green, diff is moves only.
   - Verify: `cd cli && pnpm test src/mcp`
   - Files: `cli/src/mcp/write-tools.ts`, `cli/src/mcp/tools.ts`, `cli/src/mcp/server.ts`, `cli/src/mcp/write-tools.test.ts`
 
-- [ ] **4. Daily tools**
+- [x] **4. Daily tools**
   - Covers: Action item tool, Daily note tool, Dry run on writes
   - Acceptance: add_action_item appends under `## Action Items` of the dated note; new_daily_note creates the note and carries open items when `from` is given; dry_run writes nothing.
   - Verify: `cd cli && pnpm test src/mcp`
-  - Files: `cli/src/mcp/tools.ts`, `cli/src/mcp/daily-tools.test.ts`
+  - Files: `cli/src/mcp/write-tools.ts`, `cli/src/mcp/daily-tools.test.ts`
 
 Checkpoint: `pnpm build` then `npx @modelcontextprotocol/inspector node cli/dist/cli.js mcp` lists 12 tools and recall returns real hits from the live vault.
 
