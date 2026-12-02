@@ -55,6 +55,22 @@ export async function installClaudeDesktop(opts: {
   return { action: 'opened', installed, bundlePath };
 }
 
+export async function checkClaudeDesktop(
+  version: string,
+  extensionsDir?: string,
+): Promise<{ name: string; ok: boolean; detail: string; remediation?: string }> {
+  const installed = await installedExtensionVersion(extensionsDir);
+  const name = 'claude-desktop-extension';
+  const remediation =
+    'Run `metalmind stamp --host claude-desktop` and confirm the install in Claude Desktop.';
+  if (installed === null)
+    return { name, ok: false, detail: 'metalmind extension not installed', remediation };
+  if (installed !== version) {
+    return { name, ok: false, detail: `extension is ${installed}, CLI is ${version}`, remediation };
+  }
+  return { name, ok: true, detail: `metalmind ${installed} installed` };
+}
+
 export async function stampClaudeDesktop(version: string): Promise<void> {
   log.step('Claude Desktop extension');
   const res = await installClaudeDesktop({ version });

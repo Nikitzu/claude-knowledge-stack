@@ -83,11 +83,11 @@ Checkpoint: `pnpm build` then `npx @modelcontextprotocol/inspector node cli/dist
   - Verify: `cd cli && pnpm test src/install src/commands`
   - Files: `cli/src/config.ts`, `cli/src/install/hosts.ts`, `cli/src/install/host-prompt.ts`, `cli/src/install/claude-desktop.ts`, `cli/src/install/claude-desktop.test.ts`, `cli/src/install/wizard.ts`, `cli/src/cli.ts`, `cli/src/commands/stamp.ts`, `cli/src/commands/init.ts`, `cli/src/install/hosts.test.ts`, `cli/src/install/host-prompt.test.ts`
 
-- [ ] **8. Doctor and uninstall**
+- [x] **8. Doctor and uninstall**
   - Covers: Doctor reports no-shell hosts, Uninstall removes registrations
   - Acceptance: `doctor --deep` reports the Desktop extension as installed or missing (from Desktop's extensions folder) and spawns the Codex entry's command to check it answers initialize; `uninstall` removes the Codex and Cursor entries and prints the Desktop removal path.
   - Verify: `cd cli && pnpm test src/commands`
-  - Files: `cli/src/commands/doctor.ts`, `cli/src/commands/doctor.test.ts`, `cli/src/commands/uninstall.ts`
+  - Files: `cli/src/commands/doctor.ts`, `cli/src/commands/uninstall.ts`, `cli/src/mcp/probe.ts`, `cli/src/mcp/probe.test.ts`, `cli/src/install/claude-desktop.ts`, `cli/src/install/claude-desktop.test.ts`
 
 Checkpoint: `pnpm test && pnpm typecheck && pnpm biome check .` green.
 

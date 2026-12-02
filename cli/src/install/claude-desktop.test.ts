@@ -2,7 +2,11 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { installClaudeDesktop, installedExtensionVersion } from './claude-desktop.js';
+import {
+  checkClaudeDesktop,
+  installClaudeDesktop,
+  installedExtensionVersion,
+} from './claude-desktop.js';
 
 let root: string;
 let extensionsDir: string;
@@ -92,5 +96,24 @@ describe('installClaudeDesktop', () => {
       },
     });
     expect(res.action).toBe('bundle-missing');
+  });
+});
+
+describe('checkClaudeDesktop', () => {
+  it('fails with a remediation when the extension is missing', async () => {
+    const res = await checkClaudeDesktop('0.32.0', extensionsDir);
+    expect(res.ok).toBe(false);
+    expect(res.remediation).toContain('metalmind stamp --host claude-desktop');
+  });
+
+  it('fails when the installed extension is an older version', async () => {
+    await installExtension('local.mcpb.nikitzu.metalmind', 'metalmind', '0.31.0');
+    const res = await checkClaudeDesktop('0.32.0', extensionsDir);
+    expect(res).toMatchObject({ ok: false, detail: expect.stringContaining('0.31.0') });
+  });
+
+  it('passes when the installed extension matches', async () => {
+    await installExtension('local.mcpb.nikitzu.metalmind', 'metalmind', '0.32.0');
+    expect((await checkClaudeDesktop('0.32.0', extensionsDir)).ok).toBe(true);
   });
 });

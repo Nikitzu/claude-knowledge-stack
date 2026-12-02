@@ -13,6 +13,7 @@ import {
 } from '../coderefs/coderefs.js';
 import { CONFIG_PATH, type Config, readConfig } from '../config.js';
 import { AUTO_STAMP_PATHS, readStampedVersion } from '../install/auto-stamp.js';
+import { checkClaudeDesktop } from '../install/claude-desktop.js';
 import { type CodexMcpListEntry, startsLaunch } from '../install/codex/mcp.js';
 import {
   DEFAULT_CODEX_DIR,
@@ -30,6 +31,7 @@ import { findGraphifyHooks } from '../install/settings.js';
 import { DEFAULT_CLAUDE_DIR } from '../install/templates.js';
 import { scanForgeIntentSkills } from '../intent/intent.js';
 import { metalmindMcpLaunch } from '../mcp/launch.js';
+import { probeMcpServer } from '../mcp/probe.js';
 import {
   frontmatterString,
   looksLikeNoteStem,
@@ -435,15 +437,18 @@ export async function checkCodexInstall(
             const current = startsLaunch(ours, launch);
             const t = ours.transport;
             const shown = t?.url ?? [t?.command, ...(t?.args ?? [])].join(' ');
+            const probe = current ? await probeMcpServer(launch) : null;
             out.push({
               name: 'codex-mcp',
-              ok: current,
-              detail: current
-                ? `${DEFAULT_CODEX_MCP_NAME} → ${shown}`
-                : `${DEFAULT_CODEX_MCP_NAME} starts an old or different command: ${shown}`,
-              remediation: current
-                ? undefined
-                : 'Run `metalmind stamp --host codex` to point it at this install.',
+              ok: current && probe?.ok === true,
+              detail: !current
+                ? `${DEFAULT_CODEX_MCP_NAME} starts an old or different command: ${shown}`
+                : `${DEFAULT_CODEX_MCP_NAME} → ${shown}: ${probe?.detail}`,
+              remediation: !current
+                ? 'Run `metalmind stamp --host codex` to point it at this install.'
+                : probe?.ok
+                  ? undefined
+                  : 'Run `metalmind mcp` by hand to see why the server does not start.',
             });
           }
         } catch {
@@ -814,6 +819,9 @@ export async function runDeepChecks(config: Config): Promise<DeepCheck[]> {
   const stamps = installClaude ? await checkClaudeMdSentinel(config) : [];
   const codexChecks = installCodex ? await checkCodexInstall({ checkMcp: true }) : [];
   const cursorChecks = installCursor ? await checkCursorInstall() : [];
+  const desktopChecks = config.hosts.includes('claude-desktop')
+    ? [await checkClaudeDesktop(pkg.version)]
+    : [];
 
   const [watcher, http, recallAuth, supersede, codeRefs, intentSkills, graphifyResidue] =
     await Promise.all([
@@ -839,6 +847,7 @@ export async function runDeepChecks(config: Config): Promise<DeepCheck[]> {
     ...(await checkUpgradeState(config)),
     ...codexChecks,
     ...cursorChecks,
+    ...desktopChecks,
   ];
 }
 
