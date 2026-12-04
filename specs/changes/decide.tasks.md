@@ -28,7 +28,7 @@ export interface Finding { decision: string; title: string; verdict: 'conflict' 
 export interface CheckOutput { status: 'pass' | 'fail' | 'unknown'; summary: string; artifacts: string[]; findings: Finding[] }
 export interface CheckDeps {
   vaultRoot: string;
-  repoName: (repoPath: string) => Promise<string>;                       // basename of git toplevel; throws outside a work tree
+  repoTop: (repoPath: string) => Promise<string>;                        // git toplevel path; the repo name is its basename; throws outside a work tree
   commands: Record<string, string[]>;                                    // config.decide.commands
   runCommand: (argv: string[], cwd: string, stdin: string) => Promise<{ code: number | null; timedOut: boolean }>;
   judge?: (decision: DecisionNote, hunks: CheckInput['diff']) => Promise<number | null>; // noul probability, null = unjudged
@@ -65,7 +65,7 @@ export async function decideSave(input: SaveInput, deps: SaveDeps): Promise<{ sa
   - Verify: `cd cli && pnpm test src/decide/notes.test.ts src/commands/decide.test.ts`
   - Files: `cli/src/decide/notes.ts`, `cli/src/decide/notes.test.ts`, `cli/src/commands/decide.ts`, `cli/src/commands/decide.test.ts`, `cli/src/cli.ts`
 
-- [ ] **3. decide check with regex checks**
+- [x] **3. decide check with regex checks**
   - Covers: Locked decisions gate, Regex check, Overall status, Bad check input
   - Acceptance: only locked, in-force, applying decisions produce findings; a regex hit on an added line of a matching path is a conflict naming the path, no hit is a pass; status is fail, unknown or pass by the rule, and pass with an empty findings list when nothing applies; invalid JSON or a repo outside a git work tree exits 1 with the reason on stderr and nothing on stdout.
   - Verify: `cd cli && pnpm test src/decide/check.test.ts src/commands/decide.test.ts`
