@@ -1,11 +1,12 @@
 import { spawn } from 'node:child_process';
 import { JUDGE_MODEL, readConfig } from '../config.js';
 import { type CheckInput, decideCheck } from '../decide/check.js';
+import { decideDraft, type PlumbExport } from '../decide/draft.js';
 import { makeJudge } from '../decide/judge.js';
 import { listDecisions } from '../decide/notes.js';
 import { runCommand } from '../util/exec.js';
 
-export type DecideSub = 'list' | 'check';
+export type DecideSub = 'list' | 'check' | 'draft';
 
 export interface DecideFlags {
   repo?: string;
@@ -89,6 +90,11 @@ export async function runDecide(
     switch (sub) {
       case 'list':
         return { code: 0, out: JSON.stringify(await listDecisions(io.vaultRoot, flags)), err: '' };
+      case 'draft': {
+        const ex = parseJson(io.stdin) as PlumbExport | null;
+        if (!ex || typeof ex.repo !== 'string') throw new Error('draft input needs repo (string)');
+        return { code: 0, out: JSON.stringify(decideDraft(ex)), err: '' };
+      }
       case 'check': {
         const input = parseCheckInput(io.stdin);
         const out = await decideCheck(input, {

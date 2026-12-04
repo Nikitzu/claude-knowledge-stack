@@ -783,6 +783,11 @@ decide
   .option('--judge', 'Ask the Jev judge about decisions that have no deterministic check')
   .action((o: { judge?: boolean }) => decideCmd('check', o));
 
+decide
+  .command('draft')
+  .description('Draft a decision record from a plumb export on stdin; writes nothing')
+  .action(() => decideCmd('draft', {}));
+
 program.hook('preAction', async (_program, actionCommand) => {
   const commands: string[] = [];
   for (let c: Command | null = actionCommand; c && c !== program; c = c.parent) {

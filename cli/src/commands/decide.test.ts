@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -63,6 +63,24 @@ describe('metalmind decide check with a real command', () => {
     } finally {
       await rm(repo, { recursive: true, force: true });
     }
+  });
+});
+
+describe('metalmind decide draft', () => {
+  it('prints a draft for a plumb export and writes nothing', async () => {
+    const stdin = JSON.stringify({
+      change_id: 'P1',
+      repo: 'plumb',
+      intent: 'Plugins never get a shell.',
+      paths: ['a.go'],
+      claims: [],
+      waivers: [],
+      overrides: [],
+    });
+    const res = await runDecide('draft', {}, { stdin, vaultRoot: vault });
+    expect(res.code).toBe(0);
+    expect(JSON.parse(res.out)).toMatchObject({ title: 'Plugins never get a shell', status: 'draft' });
+    expect(await readdir(join(vault, 'Work', 'Decisions'))).toEqual(['no-shell.md']);
   });
 });
 

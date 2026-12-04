@@ -87,7 +87,7 @@ Checkpoint: `pnpm build`, then pipe a check input shaped like plumb's fixtures i
 
 ## Phase 3: draft and save
 
-- [ ] **6. decide draft**
+- [x] **6. decide draft**
   - Covers: Draft a record, Draft supersedes an override
   - Acceptance: from a plumb export, title is the intent's first sentence capped at 80 characters, statement the intent, why lists waiver reasons, override reasons and verified claims, applies is the repo plus `repo:<prefix>/**` when every path shares a directory prefix, status draft; an override naming decisions sets supersedes to the first; nothing is written.
   - Verify: `cd cli && pnpm test src/decide/draft.test.ts src/commands/decide.test.ts`
