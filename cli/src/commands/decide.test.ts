@@ -79,7 +79,10 @@ describe('metalmind decide draft', () => {
     });
     const res = await runDecide('draft', {}, { stdin, vaultRoot: vault });
     expect(res.code).toBe(0);
-    expect(JSON.parse(res.out)).toMatchObject({ title: 'Plugins never get a shell', status: 'draft' });
+    expect(JSON.parse(res.out)).toMatchObject({
+      title: 'Plugins never get a shell',
+      status: 'draft',
+    });
     expect(await readdir(join(vault, 'Work', 'Decisions'))).toEqual(['no-shell.md']);
   });
 });
@@ -87,11 +90,21 @@ describe('metalmind decide draft', () => {
 describe('metalmind decide save', () => {
   it('creates the note and prints its path', async () => {
     const stdin = JSON.stringify({
-      draft: { title: 'Keep it local', statement: 'S', why: 'W', applies: ['plumb'], status: 'locked' },
+      draft: {
+        title: 'Keep it local',
+        statement: 'S',
+        why: 'W',
+        applies: ['plumb'],
+        status: 'locked',
+      },
       source: 'plumb:plumb:P1',
       mode: 'create',
     });
-    const res = await runDecide('save', {}, { stdin, vaultRoot: vault, duplicateOf: async () => null });
+    const res = await runDecide(
+      'save',
+      {},
+      { stdin, vaultRoot: vault, duplicateOf: async () => null },
+    );
     expect(res.code).toBe(0);
     expect(JSON.parse(res.out)).toEqual({ saved: 'Work/Decisions/keep-it-local.md' });
   });
