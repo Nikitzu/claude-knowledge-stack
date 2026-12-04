@@ -264,6 +264,7 @@ Every themed (Scadrial) verb has a classic alias. Both always resolve - theming 
 | `metalmind forge <…>` | `metalmind group <…>` | Cross-repo graph groups; `forge capture-spec` seeds OpenAPI shelf |
 | `metalmind judge status\|enable\|disable` | | Opt-in Jev judgments: coverage refusal and supersede hint on scribe, judged order on tap |
 | `metalmind scribe <verb>` | `metalmind note <verb>` | Vault CRUD: `create \| update \| patch \| supersede \| delete \| archive \| rename \| list \| show \| backfill-type` |
+| `metalmind decide check \| draft \| save \| list` | | Locked decisions for plumb: checks a change against them and saves review decisions to `Work/Decisions/`, JSON on stdin and stdout |
 | `metalmind atium new \| add` | `metalmind daily new \| add` | Future daily notes - `--date today\|tomorrow\|next-workday\|YYYY-MM-DD`, `--from` carries unchecked items |
 | `metalmind gold <note>` | `metalmind scribe archive <note>` | One-shot archive - move note to `Archive/` |
 | `metalmind duralumin` | `metalmind sync` | Commit and push the vault, refusing change sets that look like note loss |

@@ -2,6 +2,7 @@ import { log } from '@clack/prompts';
 import { Command } from 'commander';
 import pkg from '../package.json' with { type: 'json' };
 import { atiumAddCmd, atiumNewCmd } from './commands/atium.js';
+import { decideCmd } from './commands/decide.js';
 import { mcpCmd } from './commands/mcp.js';
 import type { MetalmindHost } from './config.js';
 
@@ -764,6 +765,33 @@ program
     'Serve recall and vault writes over MCP stdio, for hosts with no shell (Claude Desktop, the ChatGPT desktop app)',
   )
   .action(mcpCmd);
+
+const decide = program
+  .command('decide')
+  .description('Locked decisions for plumb: check, draft, save and list, JSON on stdin and stdout');
+
+decide
+  .command('list')
+  .description('Print decision notes in force as JSON')
+  .option('--repo <name>', 'Only decisions that apply to this repo')
+  .option('--all', 'Include superseded decisions')
+  .action((o: { repo?: string; all?: boolean }) => decideCmd('list', o));
+
+decide
+  .command('check')
+  .description('Check a change (plumb verifier input on stdin) against locked decisions')
+  .option('--judge', 'Ask the Jev judge about decisions that have no deterministic check')
+  .action((o: { judge?: boolean }) => decideCmd('check', o));
+
+decide
+  .command('draft')
+  .description('Draft a decision record from a plumb export on stdin; writes nothing')
+  .action(() => decideCmd('draft', {}));
+
+decide
+  .command('save')
+  .description('Save a decision draft from stdin to the vault (create, update or supersede)')
+  .action(() => decideCmd('save', {}));
 
 program.hook('preAction', async (_program, actionCommand) => {
   const commands: string[] = [];

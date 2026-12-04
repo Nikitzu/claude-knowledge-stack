@@ -4,9 +4,11 @@ Personal markdown vault. Claude persists insights via the `/save` skill and reca
 
 ## Folders
 
-`Plans/` (dated, flat) · `Work/` · `Work/MOCs/` · `Learnings/` · `Daily/` (YYYY-MM-DD.md) · `Inbox/` (triage bucket) · `Memory/` (migrated native memory) · `Personal/` · `Archive/` (stale).
+`Plans/` (dated, flat) · `Work/` · `Work/MOCs/` · `Work/Decisions/` (decision notes) · `Learnings/` · `Daily/` (YYYY-MM-DD.md) · `Inbox/` (triage bucket) · `Memory/` (migrated native memory) · `Personal/` · `Archive/` (stale).
 
 MOCs live at `Work/MOCs/<project>.md` and index all notes on that project. Project affiliation is in the `project:` frontmatter field, not the folder - no per-project subfolders.
+
+Decision notes in `Work/Decisions/` carry `applies:` (a repo, or `repo:glob`), an optional `check:` and `status: draft|locked`. A locked decision makes `metalmind decide check` fail a change that contradicts it. Only the user locks a decision: never set `status: locked` yourself.
 
 ## Note conventions
 

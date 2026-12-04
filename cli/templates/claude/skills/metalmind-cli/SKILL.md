@@ -78,6 +78,7 @@ The `<note>` argument accepts `kind:slug` format:
 | `moc:project` | `Work/MOCs/project.md` | `moc:metalmind` |
 | `memory:item` | `Memory/item.md` | `memory:preferred-stack` |
 | `inbox:thing` | `Inbox/thing.md` | `inbox:rough-idea` |
+| `decision:rule` | `Work/Decisions/rule.md` | `decision:no-shell-in-plugins` |
 
 ### Read-only verbs
 
@@ -153,6 +154,7 @@ metalmind flare sticky "Tests running..."     # Persistent notification
 | `Plans/` | Flat, `YYYY-MM-DD-<topic>.md`. Project from frontmatter. |
 | `Work/` | Active work notes |
 | `Work/MOCs/` | Map-of-content per project |
+| `Work/Decisions/` | Decision notes; locked ones gate changes via `metalmind decide check` |
 | `Learnings/` | Durable insights |
 | `Daily/` | Daily notes (via `atium`) |
 | `Inbox/` | Unsorted captures |

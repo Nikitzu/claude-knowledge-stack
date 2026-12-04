@@ -29,7 +29,8 @@ export type ScribeKind =
   | 'moc'
   | 'inbox'
   | 'memory'
-  | 'personal';
+  | 'personal'
+  | 'decision';
 
 export const KIND_DIRS: Record<ScribeKind, string> = {
   plan: 'Plans',
@@ -40,6 +41,7 @@ export const KIND_DIRS: Record<ScribeKind, string> = {
   inbox: 'Inbox',
   memory: 'Memory',
   personal: 'Personal',
+  decision: 'Work/Decisions',
 };
 
 const LINKED_NOTES_HEADING = '## Linked notes';
@@ -64,6 +66,7 @@ export interface CreateOpts {
   moc?: boolean;
   dryRun?: boolean;
   code?: string[];
+  extra?: Record<string, unknown>;
 }
 
 export interface DailyDateOpts {
@@ -186,6 +189,8 @@ export function buildFrontmatter(fields: Record<string, unknown>): string {
     if (Array.isArray(v)) {
       if (v.length === 0) continue;
       lines.push(`${k}: [${v.map((x) => JSON.stringify(String(x))).join(', ')}]`);
+    } else if (typeof v === 'object') {
+      lines.push(`${k}: ${JSON.stringify(v)}`);
     } else {
       lines.push(`${k}: ${yamlScalar(String(v))}`);
     }
@@ -432,6 +437,7 @@ export async function scribeCreate(
     updated: isoDate(now),
     status: 'active',
     code: opts.code,
+    ...opts.extra,
   });
   const body = opts.body.endsWith('\n') ? opts.body : `${opts.body}\n`;
   const content = `${frontmatter}# ${opts.title}\n\n${body}`;

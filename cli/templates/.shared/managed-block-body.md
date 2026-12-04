@@ -2,7 +2,7 @@
 
 Vault at `{{VAULT_PATH}}`. Recall before any non-trivial task. Run `Bash: {{RECALL_CMD}} "<query>"` before architecture, design, debugging, planning, or `/save`. Add `--deep` for related notes, `--expand` for linked context. Rephrase 2-3× if first query misses - the vault may use different wording.
 
-Save decisions via `/save` skill. Propose path + content before writing. Folders: `Plans/` · `Work/` · `Work/MOCs/` · `Learnings/` · `Daily/` · `Inbox/` · `Memory/` · `Personal/` · `Archive/`.
+Save decisions via `/save` skill. Propose path + content before writing. Folders: `Plans/` · `Work/` · `Work/MOCs/` · `Work/Decisions/` · `Learnings/` · `Daily/` · `Inbox/` · `Memory/` · `Personal/` · `Archive/`.
 
 Command families - use `/metalmind-cli` skill for full reference, flags, and gotchas:
 
@@ -15,6 +15,7 @@ Command families - use `/metalmind-cli` skill for full reference, flags, and got
 | `metalmind forge` | Cross-repo route edges, OpenAPI spec management |
 | `metalmind gold <kind:slug>` | Archive shortcut |
 | `metalmind flare` | macOS notifications (banner, dialog, sticky) |
+| `metalmind decide` | Decision notes a review tool checks changes against: `check`, `draft`, `save`, `list` (JSON on stdin and stdout) |
 
 Write vault notes via metalmind - not raw `Write`/`Edit`. If no command fits, surface the gap.
 
