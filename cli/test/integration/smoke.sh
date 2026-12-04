@@ -48,10 +48,12 @@ assert_contains() {
 
 section() { printf '\n=== %s ===\n' "$1"; }
 
-section "1. init --yes --skip-docker --skip-watcher --no-serena --no-graphify"
+section "1. init --yes --skip-watcher --host claude"
+mkdir -p "$TEST_HOME/.claude"
 "$METALMIND_BIN" init --yes \
     --vault-path "$TEST_HOME/Knowledge" \
-    --skip-docker --skip-watcher --no-serena --no-graphify --no-teams \
+    --skip-watcher --no-serena --no-teams --no-judge --no-git \
+    --no-eod-hook --no-notifications --host claude \
     --flavor classic --memory-routing vault-only \
     > "$TEST_HOME/init.log" 2>&1 || {
         echo "init failed; log:" && cat "$TEST_HOME/init.log" && exit 1
@@ -69,6 +71,10 @@ assert_contains "global CLAUDE.md has starter prefs" \
 assert_contains "classic flavor renders metalmind recall" \
     "$TEST_HOME/.claude/CLAUDE.md" 'metalmind recall'
 assert "expected folders exist" test -d "$TEST_HOME/Knowledge/Inbox"
+assert_contains "global CLAUDE.md lists decision notes" \
+    "$TEST_HOME/.claude/CLAUDE.md" 'Work/Decisions/'
+assert_contains "vault CLAUDE.md leaves locking to the user" \
+    "$TEST_HOME/Knowledge/CLAUDE.md" 'never set `status: locked` yourself'
 assert "save skill copied" test -f "$TEST_HOME/.claude/commands/save.md"
 assert_contains "save skill uses metalmind CLI, not MCP" \
     "$TEST_HOME/.claude/commands/save.md" 'metalmind recall'
