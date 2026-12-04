@@ -17,6 +17,7 @@ export interface DecisionNote {
   check?: DecisionCheck;
   supersededBy?: string;
   source?: string;
+  body?: string;
 }
 
 export interface DecisionListEntry {
@@ -44,7 +45,7 @@ export async function loadDecisions(vaultRoot: string): Promise<DecisionNote[]> 
   for (const name of names.filter((n) => n.endsWith('.md')).sort()) {
     const raw = await readFile(join(vaultRoot, dir, name), 'utf8').catch(() => null);
     if (raw === null) continue;
-    const { fm } = parseFrontmatter(raw);
+    const { fm, bodyStart } = parseFrontmatter(raw);
     const stem = name.slice(0, -3);
     notes.push({
       stem,
@@ -55,6 +56,7 @@ export async function loadDecisions(vaultRoot: string): Promise<DecisionNote[]> 
       check: readCheck(fm.check),
       supersededBy: frontmatterString(fm, 'superseded_by') ?? undefined,
       source: frontmatterString(fm, 'source') ?? undefined,
+      body: raw.slice(bodyStart),
     });
   }
   return notes;

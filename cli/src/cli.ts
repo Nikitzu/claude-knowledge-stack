@@ -777,6 +777,12 @@ decide
   .option('--all', 'Include superseded decisions')
   .action((o: { repo?: string; all?: boolean }) => decideCmd('list', o));
 
+decide
+  .command('check')
+  .description('Check a change (plumb verifier input on stdin) against locked decisions')
+  .option('--judge', 'Ask the Jev judge about decisions that have no deterministic check')
+  .action((o: { judge?: boolean }) => decideCmd('check', o));
+
 program.hook('preAction', async (_program, actionCommand) => {
   const commands: string[] = [];
   for (let c: Command | null = actionCommand; c && c !== program; c = c.parent) {

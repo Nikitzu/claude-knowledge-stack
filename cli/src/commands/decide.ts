@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
-import { readConfig } from '../config.js';
+import { JUDGE_MODEL, readConfig } from '../config.js';
 import { type CheckInput, decideCheck } from '../decide/check.js';
+import { makeJudge } from '../decide/judge.js';
 import { listDecisions } from '../decide/notes.js';
 import { runCommand } from '../util/exec.js';
 
@@ -9,12 +10,14 @@ export type DecideSub = 'list' | 'check';
 export interface DecideFlags {
   repo?: string;
   all?: boolean;
+  judge?: boolean;
 }
 
 export interface DecideIO {
   stdin: string;
   vaultRoot: string;
   commands?: Record<string, string[]>;
+  judgeModel?: string;
 }
 
 function parseJson(stdin: string): unknown {
@@ -93,6 +96,7 @@ export async function runDecide(
           repoTop: gitTop,
           commands: io.commands ?? {},
           runCommand: runCheckCommand,
+          judge: flags.judge ? makeJudge(io.judgeModel ?? JUDGE_MODEL) : undefined,
         });
         return { code: 0, out: JSON.stringify(out), err: '' };
       }
@@ -121,6 +125,7 @@ export async function decideCmd(sub: DecideSub, flags: DecideFlags): Promise<voi
     stdin,
     vaultRoot: config.vaultPath,
     commands: config.decide?.commands,
+    judgeModel: config.judge.model,
   });
   if (res.out) process.stdout.write(`${res.out}\n`);
   if (res.err) process.stderr.write(`metalmind decide ${sub}: ${res.err}\n`);

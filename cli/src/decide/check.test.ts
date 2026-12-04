@@ -180,3 +180,60 @@ describe('decide check: command checks', () => {
     });
   });
 });
+
+describe('decide check: judge on request', () => {
+  it('maps the judge probability: above 0.7 conflict, below 0.3 pass, between unknown', async () => {
+    await decision('rule', 'title: Rule\nstatus: locked\napplies: ["plumb"]');
+    const verdicts: string[] = [];
+    for (const p of [0.71, 0.29, 0.5]) {
+      const out = await decideCheck(input(['x']), deps({ judge: async () => p }));
+      verdicts.push(out.findings[0]?.verdict ?? 'none');
+    }
+    expect(verdicts).toEqual(['conflict', 'pass', 'unknown']);
+  });
+
+  it('is unknown when the judge cannot answer', async () => {
+    await decision('rule', 'title: Rule\nstatus: locked\napplies: ["plumb"]');
+    const out = await decideCheck(input(['x']), deps({ judge: async () => null }));
+    expect(out.status).toBe('unknown');
+  });
+
+  it('sends the judge only the hunks the decision applies to', async () => {
+    await decision('rule', 'title: Rule\nstatus: locked\napplies: ["plumb:internal/**"]');
+    const seen: string[][] = [];
+    const twoFiles: CheckInput = {
+      repo: '/work/plumb',
+      paths: ['internal/a.go', 'cmd/b.go'],
+      diff: [
+        { path: 'internal/a.go', removed: [], added: ['a'] },
+        { path: 'cmd/b.go', removed: [], added: ['b'] },
+      ],
+    };
+    await decideCheck(
+      twoFiles,
+      deps({
+        judge: async (_note, hunks) => {
+          seen.push(hunks.map((h) => h.path));
+          return 0.1;
+        },
+      }),
+    );
+    expect(seen).toEqual([['internal/a.go']]);
+  });
+
+  it('never asks the judge about a decision that has a check', async () => {
+    await decision(
+      'rule',
+      'title: Rule\nstatus: locked\napplies: ["plumb"]\ncheck: {"regex":"zzz"}',
+    );
+    const out = await decideCheck(
+      input(['x']),
+      deps({
+        judge: async () => {
+          throw new Error('judge must not be called');
+        },
+      }),
+    );
+    expect(out.status).toBe('pass');
+  });
+});

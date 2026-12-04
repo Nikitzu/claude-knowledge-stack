@@ -1,4 +1,5 @@
 import { basename } from 'node:path';
+import { CONFLICT_ABOVE, PASS_BELOW } from './judge.js';
 import { appliesTo, type DecisionNote, inForce, loadDecisions } from './notes.js';
 
 export interface Hunk {
@@ -40,6 +41,7 @@ export interface CheckDeps {
     cwd: string,
     stdin: string,
   ) => Promise<{ code: number | null; timedOut: boolean }>;
+  judge?: (note: DecisionNote, hunks: Hunk[]) => Promise<number | null>;
 }
 
 function regexVerdict(pattern: string, hunks: Hunk[]): Omit<Finding, 'decision' | 'title'> {
@@ -92,7 +94,16 @@ async function verdictFor(
   if (note.check?.regex !== undefined) return regexVerdict(note.check.regex, hunks);
   if (note.check?.command !== undefined)
     return commandVerdict(note.check.command, input, top, deps);
-  return { verdict: 'unknown', reason: 'no deterministic check and the judge was not asked' };
+  if (!deps.judge) {
+    return { verdict: 'unknown', reason: 'no deterministic check and the judge was not asked' };
+  }
+  const p = await deps.judge(note, hunks).catch(() => null);
+  if (p === null) return { verdict: 'unknown', reason: 'the judge did not answer' };
+  if (p > CONFLICT_ABOVE)
+    return { verdict: 'conflict', reason: `the judge reads a contradiction (${p.toFixed(2)})` };
+  if (p < PASS_BELOW)
+    return { verdict: 'pass', reason: `the judge reads no contradiction (${p.toFixed(2)})` };
+  return { verdict: 'unknown', reason: `the judge is unsure (${p.toFixed(2)})` };
 }
 
 export function overall(findings: Finding[]): CheckOutput['status'] {

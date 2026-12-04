@@ -77,7 +77,7 @@ export async function decideSave(input: SaveInput, deps: SaveDeps): Promise<{ sa
   - Verify: `cd cli && pnpm test src/decide/check.test.ts`
   - Files: `cli/src/decide/check.ts`, `cli/src/decide/check.test.ts`, `cli/src/commands/decide.ts`
 
-- [ ] **5. judge on request**
+- [x] **5. judge on request**
   - Covers: Judge on request, No check, no judge
   - Acceptance: with `--judge`, a decision without a check gets one noul question with the decision and only its matching hunks, capped at the judge's state cap; 0.71 is conflict, 0.29 pass, 0.5 unknown; a null answer (no key, offline, timeout) and a run without `--judge` are unknown; a decision with a check never reaches the judge.
   - Verify: `cd cli && pnpm test src/decide/check.test.ts`
