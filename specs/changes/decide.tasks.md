@@ -114,3 +114,9 @@ Checkpoint: `plumb export`-shaped JSON through `node dist/cli.js decide draft | 
   - Acceptance: README and `docs/cookbook.md` describe decision notes, the four commands, the allowlist and the judge flag; CHANGELOG Unreleased entry; no em dashes.
   - Verify: `rg -n "decide check|Work/Decisions" README.md docs/cookbook.md CHANGELOG.md`
   - Files: `README.md`, `docs/cookbook.md`, `CHANGELOG.md`
+
+- [x] **10. Stamped rules know decision notes**
+  - Covers: Stamped rules know decision notes
+  - Acceptance: the vault block, the global managed block and the metalmind-cli skill list `Work/Decisions/` and `metalmind decide`; the vault block tells the agent never to lock a decision; no review tool is named.
+  - Verify: `cd cli && pnpm test src/decide/templates.test.ts`
+  - Files: `cli/templates/vault/CLAUDE.md.block.template`, `cli/templates/.shared/managed-block-body.md`, `cli/templates/claude/skills/metalmind-cli/SKILL.md`, `cli/src/decide/templates.test.ts`

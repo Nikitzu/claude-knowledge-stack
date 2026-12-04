@@ -154,6 +154,9 @@ WHEN `decide list` runs THE SYSTEM SHALL print the decision notes that are not s
 ### Lock only by save or hand
 THE SYSTEM SHALL let `decide save` and hand edits set `status: locked`, and stamp notes from `create_note` and `scribe create` as active.
 
+### Stamped rules know decision notes
+WHEN metalmind stamps or re-stamps a host THE SYSTEM SHALL write vault and global rules that list `Work/Decisions/` and `metalmind decide`, and tell the agent never to set `status: locked` itself.
+
 ## Clarifications
 
 - Folder: `Work/Decisions/` (user, 4 Dec 2026, option a).
@@ -164,4 +167,5 @@ THE SYSTEM SHALL let `decide save` and hand edits set `status: locked`, and stam
 - Decision ids in findings are note stems; plumb treats them as opaque. `saved` and `duplicate` are vault-relative paths, as in plumb's fixture, and `save` accepts a target as a stem or a vault path (plumb).
 - No force mode: after a duplicate the user updates, supersedes or edits the draft (plumb).
 - `decisions` in the export are drafted by plumb itself; `decide draft` ignores them (plumb).
+- The stamped rules describe decision notes without naming any review tool, because bundled templates name only metalmind's own commands. The next release delivers them: the first command after an upgrade re-stamps (user, 4 Dec 2026).
 - A decision whose check runs and finds nothing passes without asking the judge: the check is the user's definition of the rule.
