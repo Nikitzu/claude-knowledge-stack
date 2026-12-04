@@ -1,3 +1,6 @@
+decisions:
+  cmd: [metalmind, decide, check]
+  timeout: 3m
 verifiers:
   mcp-read-tools:
     cmd: [pnpm, --dir, cli, exec, vitest, run, src/mcp/server.test.ts]
