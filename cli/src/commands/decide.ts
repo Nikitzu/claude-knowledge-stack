@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process';
 import { readConfig } from '../config.js';
 import { type CheckInput, decideCheck } from '../decide/check.js';
 import { listDecisions } from '../decide/notes.js';
@@ -32,6 +33,38 @@ function parseCheckInput(stdin: string): CheckInput {
   return v as CheckInput;
 }
 
+const CHECK_COMMAND_TIMEOUT_MS = 60_000;
+
+function runCheckCommand(
+  argv: string[],
+  cwd: string,
+  stdin: string,
+): Promise<{ code: number | null; timedOut: boolean }> {
+  return new Promise((resolve) => {
+    const [cmd, ...args] = argv;
+    if (!cmd) {
+      resolve({ code: null, timedOut: false });
+      return;
+    }
+    const child = spawn(cmd, args, { cwd, stdio: ['pipe', 'ignore', 'ignore'] });
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGKILL');
+    }, CHECK_COMMAND_TIMEOUT_MS);
+    child.on('error', () => {
+      clearTimeout(timer);
+      resolve({ code: null, timedOut: false });
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ code: timedOut ? null : code, timedOut });
+    });
+    child.stdin.on('error', () => undefined);
+    child.stdin.end(stdin);
+  });
+}
+
 async function gitTop(repoPath: string): Promise<string> {
   const res = await runCommand('git', ['-C', repoPath, 'rev-parse', '--show-toplevel']);
   if (!res.ok || !res.stdout.trim()) throw new Error(`not a git work tree: ${repoPath}`);
@@ -59,7 +92,7 @@ export async function runDecide(
           vaultRoot: io.vaultRoot,
           repoTop: gitTop,
           commands: io.commands ?? {},
-          runCommand: async () => ({ code: null, timedOut: false }),
+          runCommand: runCheckCommand,
         });
         return { code: 0, out: JSON.stringify(out), err: '' };
       }

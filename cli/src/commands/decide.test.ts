@@ -1,6 +1,7 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { runDecide } from './decide.js';
 
@@ -31,6 +32,37 @@ describe('metalmind decide check input', () => {
     const res = await runDecide('check', {}, { stdin, vaultRoot: vault });
     expect(res).toMatchObject({ code: 1, out: '' });
     expect(res.err).toMatch(/git/);
+  });
+});
+
+describe('metalmind decide check with a real command', () => {
+  it('runs the listed command in a git work tree and fails on a non-zero exit', async () => {
+    const repo = await mkdtemp(join(tmpdir(), 'mm-decide-repo-'));
+    try {
+      execFileSync('git', ['init', '-q', repo]);
+      const name = basename(await realpath(repo));
+      await writeFile(
+        join(vault, 'Work', 'Decisions', 'lint.md'),
+        `---\nkind: decision\ntitle: Lint\nstatus: locked\napplies: ["${name}"]\ncheck: {"command":"strict"}\n---\n# Lint\n`,
+      );
+      const stdin = JSON.stringify({
+        repo,
+        paths: ['a.ts'],
+        diff: [{ path: 'a.ts', removed: [], added: ['x'] }],
+      });
+      const res = await runDecide(
+        'check',
+        {},
+        { stdin, vaultRoot: vault, commands: { strict: ['sh', '-c', 'cat >/dev/null; exit 4'] } },
+      );
+      expect(res.code).toBe(0);
+      expect(JSON.parse(res.out)).toMatchObject({
+        status: 'fail',
+        findings: [{ decision: 'lint', verdict: 'conflict' }],
+      });
+    } finally {
+      await rm(repo, { recursive: true, force: true });
+    }
   });
 });
 

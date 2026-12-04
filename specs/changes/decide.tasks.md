@@ -71,7 +71,7 @@ export async function decideSave(input: SaveInput, deps: SaveDeps): Promise<{ sa
   - Verify: `cd cli && pnpm test src/decide/check.test.ts src/commands/decide.test.ts`
   - Files: `cli/src/decide/check.ts`, `cli/src/decide/check.test.ts`, `cli/src/commands/decide.ts`, `cli/src/commands/decide.test.ts`
 
-- [ ] **4. command checks from the allowlist**
+- [x] **4. command checks from the allowlist**
   - Covers: Command check, Unlisted command is unknown
   - Acceptance: a check naming a listed command runs it in the repo top level with the check input on stdin; exit 0 is pass, non-zero is conflict, a timeout or spawn failure is unknown; an unlisted name is unknown with the name in the reason and the runner is never called.
   - Verify: `cd cli && pnpm test src/decide/check.test.ts`

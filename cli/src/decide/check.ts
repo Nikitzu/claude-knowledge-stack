@@ -42,11 +42,7 @@ export interface CheckDeps {
   ) => Promise<{ code: number | null; timedOut: boolean }>;
 }
 
-function regexVerdict(
-  note: DecisionNote,
-  pattern: string,
-  hunks: Hunk[],
-): Omit<Finding, 'decision' | 'title'> {
+function regexVerdict(pattern: string, hunks: Hunk[]): Omit<Finding, 'decision' | 'title'> {
   let re: RegExp;
   try {
     re = new RegExp(pattern);
@@ -65,11 +61,37 @@ function regexVerdict(
   return { verdict: 'pass', reason: `no added line matches /${pattern}/` };
 }
 
+async function commandVerdict(
+  name: string,
+  input: CheckInput,
+  top: string,
+  deps: CheckDeps,
+): Promise<Omit<Finding, 'decision' | 'title'>> {
+  const argv = deps.commands[name];
+  if (!argv) {
+    return {
+      verdict: 'unknown',
+      reason: `check command "${name}" is not listed under decide.commands in the metalmind config`,
+    };
+  }
+  const res = await deps.runCommand(argv, top, JSON.stringify(input));
+  if (res.timedOut) return { verdict: 'unknown', reason: `check command "${name}" timed out` };
+  if (res.code === null)
+    return { verdict: 'unknown', reason: `check command "${name}" did not run` };
+  if (res.code === 0) return { verdict: 'pass', reason: `check command "${name}" passed` };
+  return { verdict: 'conflict', reason: `check command "${name}" exited ${res.code}` };
+}
+
 async function verdictFor(
   note: DecisionNote,
   hunks: Hunk[],
+  input: CheckInput,
+  top: string,
+  deps: CheckDeps,
 ): Promise<Omit<Finding, 'decision' | 'title'>> {
-  if (note.check?.regex !== undefined) return regexVerdict(note, note.check.regex, hunks);
+  if (note.check?.regex !== undefined) return regexVerdict(note.check.regex, hunks);
+  if (note.check?.command !== undefined)
+    return commandVerdict(note.check.command, input, top, deps);
   return { verdict: 'unknown', reason: 'no deterministic check and the judge was not asked' };
 }
 
@@ -90,7 +112,8 @@ function summarize(findings: Finding[]): string {
 }
 
 export async function decideCheck(input: CheckInput, deps: CheckDeps): Promise<CheckOutput> {
-  const repo = basename(await deps.repoTop(input.repo));
+  const top = await deps.repoTop(input.repo);
+  const repo = basename(top);
   const locked = inForce(await loadDecisions(deps.vaultRoot)).filter((n) => n.status === 'locked');
   const findings: Finding[] = [];
   for (const note of locked) {
@@ -98,7 +121,11 @@ export async function decideCheck(input: CheckInput, deps: CheckDeps): Promise<C
     if (matched === null) continue;
     const hunks =
       matched.length === 0 ? input.diff : input.diff.filter((h) => matched.includes(h.path));
-    findings.push({ decision: note.stem, title: note.title, ...(await verdictFor(note, hunks)) });
+    findings.push({
+      decision: note.stem,
+      title: note.title,
+      ...(await verdictFor(note, hunks, input, top, deps)),
+    });
   }
   return { status: overall(findings), summary: summarize(findings), artifacts: [], findings };
 }

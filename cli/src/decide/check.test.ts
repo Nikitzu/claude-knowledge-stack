@@ -109,3 +109,74 @@ describe('decide check: regex', () => {
     expect(out.findings.map((f) => f.verdict).sort()).toEqual(['conflict', 'unknown']);
   });
 });
+
+describe('decide check: command checks', () => {
+  it('runs a listed command in the repo top level with the input on stdin; exit 0 passes', async () => {
+    await decision(
+      'lint',
+      'title: Lint\nstatus: locked\napplies: ["plumb"]\ncheck: {"command":"no-shell"}',
+    );
+    const calls: Array<{ argv: string[]; cwd: string; stdin: string }> = [];
+    const out = await decideCheck(
+      input(['x']),
+      deps({
+        commands: { 'no-shell': ['sh', 'scripts/no-shell.sh'] },
+        runCommand: async (argv, cwd, stdin) => {
+          calls.push({ argv, cwd, stdin });
+          return { code: 0, timedOut: false };
+        },
+      }),
+    );
+    expect(out.status).toBe('pass');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ argv: ['sh', 'scripts/no-shell.sh'], cwd: '/work/plumb' });
+    expect(JSON.parse(calls[0]?.stdin ?? '{}')).toMatchObject({ repo: '/work/plumb/internal' });
+  });
+
+  it('reports a non-zero exit as a conflict', async () => {
+    await decision(
+      'lint',
+      'title: Lint\nstatus: locked\napplies: ["plumb"]\ncheck: {"command":"no-shell"}',
+    );
+    const out = await decideCheck(
+      input(['x']),
+      deps({
+        commands: { 'no-shell': ['false'] },
+        runCommand: async () => ({ code: 3, timedOut: false }),
+      }),
+    );
+    expect(out.findings[0]).toMatchObject({
+      verdict: 'conflict',
+      reason: expect.stringContaining('3'),
+    });
+  });
+
+  it('reports a timeout or a command that did not start as unknown', async () => {
+    await decision(
+      'lint',
+      'title: Lint\nstatus: locked\napplies: ["plumb"]\ncheck: {"command":"no-shell"}',
+    );
+    for (const result of [
+      { code: null, timedOut: true },
+      { code: null, timedOut: false },
+    ]) {
+      const out = await decideCheck(
+        input(['x']),
+        deps({ commands: { 'no-shell': ['x'] }, runCommand: async () => result }),
+      );
+      expect(out.status).toBe('unknown');
+    }
+  });
+
+  it('runs nothing for a command the config does not list', async () => {
+    await decision(
+      'lint',
+      'title: Lint\nstatus: locked\napplies: ["plumb"]\ncheck: {"command":"rm-rf"}',
+    );
+    const out = await decideCheck(input(['x']), deps());
+    expect(out.findings[0]).toMatchObject({
+      verdict: 'unknown',
+      reason: expect.stringContaining('rm-rf'),
+    });
+  });
+});
