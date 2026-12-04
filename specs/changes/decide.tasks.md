@@ -59,7 +59,7 @@ export async function decideSave(input: SaveInput, deps: SaveDeps): Promise<{ sa
 
 ## Phase 2: check and list
 
-- [ ] **2. load decisions, applies matching, decide list**
+- [x] **2. load decisions, applies matching, decide list**
   - Covers: Locked decisions gate, Applies matching, List decisions
   - Acceptance: in a temp vault, `loadDecisions` reads every `Work/Decisions/*.md`; `inForce` drops superseded notes; `appliesTo` returns null for another repo, [] for a bare repo entry, the matching paths for `repo:glob` and null when no path matches; `metalmind decide list` prints in-force notes as JSON, `--repo` filters, `--all` includes superseded.
   - Verify: `cd cli && pnpm test src/decide/notes.test.ts src/commands/decide.test.ts`
