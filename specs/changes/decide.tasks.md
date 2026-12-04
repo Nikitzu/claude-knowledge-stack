@@ -47,15 +47,15 @@ export interface SaveDeps { vaultRoot: string; now?: () => Date;
 export async function decideSave(input: SaveInput, deps: SaveDeps): Promise<{ saved: string } | { duplicate: string }>;
 ```
 
-`decide.commands` in config: `{ "decide": { "commands": { "no-shell": ["sh", "scripts/no-shell.sh"] } } }`, default `{}`.
+`decide.commands` in config: `{ "decide": { "commands": { "no-shell": ["sh", "scripts/no-shell.sh"] } } }`; the key is optional, read as `config.decide?.commands ?? {}`.
 
 ## Phase 1: the note kind
 
-- [ ] **1. decision kind, frontmatter objects, command allowlist**
+- [x] **1. decision kind, frontmatter objects, command allowlist**
   - Covers: Decision note kind, Lock only by save or hand
-  - Acceptance: `scribe create --kind decision` writes `Work/Decisions/<slug>.md` stamped `status: active`; `kindFromFolder('Work/Decisions/x.md')` is `decision`; `buildFrontmatter` writes a plain object as a JSON flow mapping that `parseFrontmatter` reads back; `scribeCreate` accepts `extra` fields that override `status` only when the caller is `decide save` (the CLI and MCP paths never pass it); config parses with and without `decide.commands`.
-  - Verify: `cd cli && pnpm test src/scribe src/config.test.ts src/mcp`
-  - Files: `cli/src/scribe/scribe.ts`, `cli/src/scribe/scribe.test.ts`, `cli/src/config.ts`, `cli/src/config.test.ts`
+  - Acceptance: `scribe create --kind decision` writes `Work/Decisions/<slug>.md` stamped `status: active`; `kindFromFolder('Work/Decisions/x.md')` is `decision`; `buildFrontmatter` writes a plain object as a JSON flow mapping that `parseFrontmatter` reads back; `scribeCreate` accepts `extra` fields that override `status` only when the caller is `decide save` (the CLI and MCP paths never pass it); config parses with and without `decide.commands` (optional; readers default it to `{}`).
+  - Verify: `cd cli && pnpm test src/decide/kind.test.ts`
+  - Files: `cli/src/scribe/scribe.ts`, `cli/src/config.ts`, `cli/src/decide/kind.test.ts`
 
 ## Phase 2: check and list
 
