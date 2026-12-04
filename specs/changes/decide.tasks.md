@@ -109,7 +109,7 @@ Checkpoint: `plumb export`-shaped JSON through `node dist/cli.js decide draft | 
 
 ## Phase 4: docs
 
-- [ ] **9. Docs and changelog**
+- [x] **9. Docs and changelog**
   - Covers: (documents every requirement above)
   - Acceptance: README and `docs/cookbook.md` describe decision notes, the four commands, the allowlist and the judge flag; CHANGELOG Unreleased entry; no em dashes.
   - Verify: `rg -n "decide check|Work/Decisions" README.md docs/cookbook.md CHANGELOG.md`

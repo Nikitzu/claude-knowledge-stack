@@ -301,6 +301,27 @@ In a chat, ask the model to recall before it answers ("check my vault for what w
 
 ---
 
+## Locked decisions and plumb
+
+A decision note says what you decided and where it holds. Lock it, and plumb checks every change in that repo against it.
+
+```yaml
+kind: decision
+title: Plugins never get a shell
+status: locked                  # draft notes are context only
+applies: ["plumb", "plumb:internal/hosts/**"]
+check: {"regex": "sh -c"}       # or {"command": "no-shell"}
+```
+
+- **`applies`** names a repo by the name of its top folder, alone for the whole repo or as `repo:glob` for some paths.
+- **`check`** is either a regex matched against added lines, or the name of a command. The command itself lives in `~/.metalmind/config.json` under `decide.commands`, so a note can never make plumb run something you did not list. Exit 0 passes, any other exit is a conflict.
+- **No check:** the decision is unknown unless plumb's decisions verifier passes `--judge`, which asks Jev. Unknown keeps the claim open for you; it never passes.
+- **Locking** happens in plumb when you save a record as locked, or by editing `status:` yourself. `scribe create` and the MCP tools write `active`.
+
+plumb drives `decide check`, `decide draft` and `decide save`; you rarely call them by hand. `metalmind decide list --repo <name>` shows what is in force.
+
+---
+
 ## See also
 
 - [`architecture.md`](architecture.md) - module overview + how the modules share state.
