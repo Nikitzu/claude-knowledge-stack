@@ -122,7 +122,7 @@ program
   )
   .option(
     '--with-mcp',
-    'Register metalmind as a streamable HTTP MCP server in Codex (opt-in; off by default)',
+    'Register `metalmind mcp` as a stdio MCP server in Codex and Cursor (opt-in; off by default)',
   )
   .action((cmdOpts) => init(cmdOpts));
 program
