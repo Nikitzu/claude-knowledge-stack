@@ -8,6 +8,7 @@ import {
   DEFAULT_GEMINI_DIR,
   uninstallAntigravity,
 } from '../install/antigravity.js';
+import { installedExtensionVersion } from '../install/claude-desktop.js';
 import { DEFAULT_CODEX_DIR, uninstallCodex } from '../install/codex.js';
 import { DEFAULT_CURSOR_DIR, uninstallCursor } from '../install/cursor.js';
 import { teardown } from '../install/teardown.js';
@@ -58,6 +59,7 @@ export async function uninstall(opts: UninstallOptions = {}): Promise<void> {
     (config?.hosts.includes('antigravity') ?? false) ||
     existsSync(join(antigravitySkillsRoot(DEFAULT_GEMINI_DIR), 'metalmind-recall', 'SKILL.md'));
 
+  const desktopVersion = await installedExtensionVersion();
   log.warn('This will:');
   log.info(legacyStack ? '  - stop watcher and Docker stack' : '  - stop watcher');
   if (legacyStack) {
@@ -84,6 +86,11 @@ export async function uninstall(opts: UninstallOptions = {}): Promise<void> {
   if (antigravityInstalled) {
     log.info(
       '  - strip Antigravity stamps (the metalmind block in ~/.gemini/AGENTS.md and our skills under ~/.gemini/config/skills)',
+    );
+  }
+  if (desktopVersion) {
+    log.info(
+      `  - not remove the Claude Desktop extension (metalmind ${desktopVersion}); only Claude Desktop can, under Settings > Extensions`,
     );
   }
   log.info('  - optionally uninstall the metalmind-vault-rag uv tool (prompt)');
@@ -189,6 +196,12 @@ export async function uninstall(opts: UninstallOptions = {}): Promise<void> {
       if (agy.agentsMd) log.success('Stripped metalmind block from ~/.gemini/AGENTS.md');
       if (agy.skills.length > 0)
         log.success(`Removed Antigravity skills: ${agy.skills.join(', ')}`);
+    }
+
+    if (desktopVersion) {
+      log.warn(
+        `Claude Desktop still has the metalmind ${desktopVersion} extension: remove it in Claude Desktop > Settings > Extensions.`,
+      );
     }
 
     const claudeDir = join(homedir(), '.claude');

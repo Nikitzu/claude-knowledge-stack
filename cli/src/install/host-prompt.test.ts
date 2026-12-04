@@ -7,13 +7,37 @@ const isCancel = vi.hoisted(() => vi.fn<(v: unknown) => boolean>(() => false));
 
 vi.mock('@clack/prompts', () => ({ multiselect, isCancel }));
 
-import { promptHosts } from './host-prompt.js';
+import { hostsToPersist, promptHosts } from './host-prompt.js';
+
+describe('hostsToPersist', () => {
+  it('adds an opt-in host forced with --host instead of replacing the saved hosts', () => {
+    expect(hostsToPersist(['claude', 'codex'], ['claude-desktop'], ['claude-desktop'])).toEqual([
+      'claude',
+      'codex',
+      'claude-desktop',
+    ]);
+  });
+
+  it('keeps replacing the saved hosts for a regular forced host', () => {
+    expect(hostsToPersist(['claude', 'codex'], ['codex'], ['codex'])).toEqual(['codex']);
+  });
+
+  it('uses the prompt choice when nothing was forced', () => {
+    expect(hostsToPersist(['claude', 'codex'], ['claude'], undefined)).toEqual(['claude']);
+  });
+});
 
 describe('promptHosts', () => {
   it('returns [] when no hosts detected (no prompt fires)', async () => {
     multiselect.mockReset();
     const result = await promptHosts({
-      detection: { claude: false, codex: false, cursor: false, antigravity: false },
+      detection: {
+        claude: false,
+        codex: false,
+        cursor: false,
+        antigravity: false,
+        'claude-desktop': false,
+      },
     });
     expect(result).toEqual({ hosts: [], cancelled: false });
     expect(multiselect).not.toHaveBeenCalled();
@@ -22,7 +46,13 @@ describe('promptHosts', () => {
   it('forced overrides everything; intersected with detection', async () => {
     multiselect.mockReset();
     const result = await promptHosts({
-      detection: { claude: true, codex: true, cursor: false, antigravity: false },
+      detection: {
+        claude: true,
+        codex: true,
+        cursor: false,
+        antigravity: false,
+        'claude-desktop': false,
+      },
       forced: ['codex'],
     });
     expect(result.hosts).toEqual(['codex']);
@@ -31,7 +61,13 @@ describe('promptHosts', () => {
 
   it('forced silently drops undetected hosts', async () => {
     const result = await promptHosts({
-      detection: { claude: true, codex: false, cursor: false, antigravity: false },
+      detection: {
+        claude: true,
+        codex: false,
+        cursor: false,
+        antigravity: false,
+        'claude-desktop': false,
+      },
       forced: ['codex'],
     });
     expect(result.hosts).toEqual([]);
@@ -40,7 +76,13 @@ describe('promptHosts', () => {
   it('noPrompt returns preChecked verbatim (intersected with detection)', async () => {
     multiselect.mockReset();
     const result = await promptHosts({
-      detection: { claude: true, codex: true, cursor: false, antigravity: false },
+      detection: {
+        claude: true,
+        codex: true,
+        cursor: false,
+        antigravity: false,
+        'claude-desktop': false,
+      },
       preChecked: ['codex'],
       noPrompt: true,
     });
@@ -50,7 +92,13 @@ describe('promptHosts', () => {
 
   it('noPrompt with preChecked dropping undetected', async () => {
     const result = await promptHosts({
-      detection: { claude: true, codex: false, cursor: false, antigravity: false },
+      detection: {
+        claude: true,
+        codex: false,
+        cursor: false,
+        antigravity: false,
+        'claude-desktop': false,
+      },
       preChecked: ['codex'],
       noPrompt: true,
     });
@@ -61,7 +109,13 @@ describe('promptHosts', () => {
     multiselect.mockReset();
     multiselect.mockImplementation(async ({ initialValues }) => initialValues as unknown);
     const result = await promptHosts({
-      detection: { claude: true, codex: true, cursor: false, antigravity: false },
+      detection: {
+        claude: true,
+        codex: true,
+        cursor: false,
+        antigravity: false,
+        'claude-desktop': false,
+      },
       preChecked: ['claude'],
       isTTY: true,
     });
@@ -73,16 +127,44 @@ describe('promptHosts', () => {
     multiselect.mockReset();
     multiselect.mockImplementation(async ({ initialValues }) => initialValues as unknown);
     const result = await promptHosts({
-      detection: { claude: true, codex: true, cursor: false, antigravity: false },
+      detection: {
+        claude: true,
+        codex: true,
+        cursor: false,
+        antigravity: false,
+        'claude-desktop': false,
+      },
       isTTY: true,
     });
     expect(result.hosts).toEqual(['claude', 'codex']);
   });
 
+  it('interactive: leaves Claude Desktop unchecked when no preChecked given', async () => {
+    multiselect.mockReset();
+    multiselect.mockImplementation(async ({ initialValues }) => initialValues as unknown);
+    const result = await promptHosts({
+      detection: {
+        claude: true,
+        codex: false,
+        cursor: false,
+        antigravity: false,
+        'claude-desktop': true,
+      },
+      isTTY: true,
+    });
+    expect(result.hosts).toEqual(['claude']);
+  });
+
   it('headless (no TTY): falls back to preChecked without prompting', async () => {
     multiselect.mockReset();
     const result = await promptHosts({
-      detection: { claude: true, codex: true, cursor: false, antigravity: false },
+      detection: {
+        claude: true,
+        codex: true,
+        cursor: false,
+        antigravity: false,
+        'claude-desktop': false,
+      },
       preChecked: ['claude'],
       isTTY: false,
     });
@@ -97,7 +179,13 @@ describe('promptHosts', () => {
     multiselect.mockResolvedValue(cancelSym);
     isCancel.mockImplementation((v) => v === cancelSym);
     const result = await promptHosts({
-      detection: { claude: true, codex: true, cursor: false, antigravity: false },
+      detection: {
+        claude: true,
+        codex: true,
+        cursor: false,
+        antigravity: false,
+        'claude-desktop': false,
+      },
       isTTY: true,
     });
     expect(result).toEqual({ hosts: [], cancelled: true });

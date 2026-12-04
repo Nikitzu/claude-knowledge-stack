@@ -21,6 +21,7 @@ describe('detectHosts', () => {
       codex: false,
       cursor: false,
       antigravity: false,
+      'claude-desktop': false,
     });
   });
 
@@ -31,6 +32,7 @@ describe('detectHosts', () => {
       codex: false,
       cursor: false,
       antigravity: false,
+      'claude-desktop': false,
     });
   });
 
@@ -41,6 +43,7 @@ describe('detectHosts', () => {
       codex: true,
       cursor: false,
       antigravity: false,
+      'claude-desktop': false,
     });
   });
 
@@ -51,6 +54,7 @@ describe('detectHosts', () => {
       codex: false,
       cursor: true,
       antigravity: false,
+      'claude-desktop': false,
     });
   });
 
@@ -62,6 +66,11 @@ describe('detectHosts', () => {
     expect(detectedAsList(detectHosts({ home: tmpHome }))).toEqual(['antigravity']);
   });
 
+  it('detects Claude Desktop from ~/Library/Application Support/Claude', async () => {
+    await mkdir(join(tmpHome, 'Library', 'Application Support', 'Claude'), { recursive: true });
+    expect(detectedAsList(detectHosts({ home: tmpHome }))).toEqual(['claude-desktop']);
+  });
+
   it('detects all three', async () => {
     await mkdir(join(tmpHome, '.claude'), { recursive: true });
     await mkdir(join(tmpHome, '.codex'), { recursive: true });
@@ -71,23 +80,48 @@ describe('detectHosts', () => {
       codex: true,
       cursor: true,
       antigravity: false,
+      'claude-desktop': false,
     });
   });
 });
 
 describe('detectedAsList', () => {
   it('preserves claude-then-codex-then-cursor ordering', () => {
-    expect(detectedAsList({ claude: true, codex: true, cursor: true, antigravity: false })).toEqual(
-      ['claude', 'codex', 'cursor'],
-    );
     expect(
-      detectedAsList({ claude: false, codex: true, cursor: false, antigravity: false }),
+      detectedAsList({
+        claude: true,
+        codex: true,
+        cursor: true,
+        antigravity: false,
+        'claude-desktop': false,
+      }),
+    ).toEqual(['claude', 'codex', 'cursor']);
+    expect(
+      detectedAsList({
+        claude: false,
+        codex: true,
+        cursor: false,
+        antigravity: false,
+        'claude-desktop': false,
+      }),
     ).toEqual(['codex']);
     expect(
-      detectedAsList({ claude: true, codex: false, cursor: true, antigravity: false }),
+      detectedAsList({
+        claude: true,
+        codex: false,
+        cursor: true,
+        antigravity: false,
+        'claude-desktop': false,
+      }),
     ).toEqual(['claude', 'cursor']);
     expect(
-      detectedAsList({ claude: false, codex: false, cursor: false, antigravity: false }),
+      detectedAsList({
+        claude: false,
+        codex: false,
+        cursor: false,
+        antigravity: false,
+        'claude-desktop': false,
+      }),
     ).toEqual([]);
   });
 });

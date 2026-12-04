@@ -25,23 +25,25 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "node scripts/sync-vault-rag-pkg.mjs && tsup",
+    "build": "node scripts/sync-vault-rag-pkg.mjs && tsup && node scripts/pack-mcpb.mjs",
     "dev": "tsx src/cli.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:smoke": "pnpm build && pnpm link --global >/dev/null 2>&1 && ./test/integration/smoke.sh",
     "test:python": "cd ../packages/vault-rag && uv run --extra dev pytest tests/",
     "typecheck": "tsc --noEmit",
-    "prepack": "node scripts/sync-vault-rag-pkg.mjs && tsup"
+    "prepack": "node scripts/sync-vault-rag-pkg.mjs && tsup && node scripts/pack-mcpb.mjs"
   },
   "dependencies": {
     "@clack/prompts": "^0.7.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "commander": "^12.1.0",
     "execa": "^9.4.0",
     "yaml": "^2.8.3",
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
     "@types/node": "^20.14.0",
     "tsup": "^8.3.0",
     "tsx": "^4.19.0",

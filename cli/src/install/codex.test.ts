@@ -727,12 +727,13 @@ async function makeFakeCodex(behavior: {
   listExitCode: 0 | 1;
   /** When true, mcp add/remove fail; lets us test error propagation. */
   addRemoveFail?: boolean;
-}): Promise<string> {
+}): Promise<{ codexBin: string; calls: () => Promise<string[]> }> {
   const dir = await mkdtemp(join(tmpdir(), 'mm-fake-codex-'));
   const script = join(dir, 'codex');
+  const logPath = join(dir, 'calls.log');
   const failExit = behavior.addRemoveFail ? '1' : '0';
-  // Use a here-doc literal; bash 3 (macOS default) handles this fine.
   const body = `#!/bin/bash
+echo "$*" >> "${logPath}"
 sub="$1"; verb="$2"
 if [ "$sub" = "mcp" ] && [ "$verb" = "list" ]; then
   if [ "$3" = "--json" ]; then
@@ -749,61 +750,102 @@ exit 0
 `;
   await writeFile(script, body, 'utf8');
   await chmod(script, 0o755);
-  return script;
+  const calls = async () =>
+    existsSync(logPath) ? (await readFile(logPath, 'utf8')).trim().split('\n') : [];
+  return { codexBin: script, calls };
 }
+
+const LAUNCH = { command: '/usr/local/bin/node', args: ['/opt/metalmind/dist/cli.js', 'mcp'] };
+const stdioEntry = (command: string, args: string[]) =>
+  JSON.stringify([{ name: 'metalmind', transport: { type: 'stdio', command, args } }]);
 
 describe('addCodexMcpServer', () => {
   it('returns codex-not-found when `codex mcp list` fails (binary missing or broken)', async () => {
-    const codexBin = await makeFakeCodex({ listOutput: '', listExitCode: 1 });
-    const result = await addCodexMcpServer({ codexBin });
+    const { codexBin } = await makeFakeCodex({ listOutput: '', listExitCode: 1 });
+    const result = await addCodexMcpServer({ codexBin, launch: LAUNCH });
     expect(result.action).toBe('codex-not-found');
   });
 
-  it('returns already-present when entry matches name+url', async () => {
-    const codexBin = await makeFakeCodex({
-      listOutput: '[{"name":"metalmind","url":"http://127.0.0.1:17317/mcp"}]',
+  it('registers the stdio command when no entry exists', async () => {
+    const { codexBin, calls } = await makeFakeCodex({ listOutput: '[]', listExitCode: 0 });
+    const result = await addCodexMcpServer({ codexBin, launch: LAUNCH });
+    expect(result.action).toBe('added');
+    expect(await calls()).toContain(
+      'mcp add metalmind -- /usr/local/bin/node /opt/metalmind/dist/cli.js mcp',
+    );
+  });
+
+  it('returns already-present when the entry starts the same command', async () => {
+    const { codexBin, calls } = await makeFakeCodex({
+      listOutput: stdioEntry(LAUNCH.command, LAUNCH.args),
       listExitCode: 0,
     });
-    const result = await addCodexMcpServer({ codexBin });
+    const result = await addCodexMcpServer({ codexBin, launch: LAUNCH });
     expect(result.action).toBe('already-present');
+    expect((await calls()).some((c) => c.startsWith('mcp add'))).toBe(false);
   });
 
-  it('returns added when no entry exists', async () => {
-    const codexBin = await makeFakeCodex({ listOutput: '[]', listExitCode: 0 });
-    const result = await addCodexMcpServer({ codexBin });
-    expect(result.action).toBe('added');
-    expect(result.url).toBe('http://127.0.0.1:17317/mcp');
-  });
-
-  it('replaces stale entry pointing at a different url', async () => {
-    const codexBin = await makeFakeCodex({
-      listOutput: '[{"name":"metalmind","url":"http://stale:9999/mcp"}]',
+  it('replaces the old URL entry with the stdio command', async () => {
+    const { codexBin, calls } = await makeFakeCodex({
+      listOutput: JSON.stringify([
+        {
+          name: 'metalmind',
+          transport: { type: 'streamable_http', url: 'http://127.0.0.1:17317/mcp' },
+        },
+      ]),
       listExitCode: 0,
     });
-    const result = await addCodexMcpServer({ codexBin });
+    const result = await addCodexMcpServer({ codexBin, launch: LAUNCH });
     expect(result.action).toBe('added');
+    const log = await calls();
+    expect(log).toContain('mcp remove metalmind');
+    expect(log).toContain(
+      'mcp add metalmind -- /usr/local/bin/node /opt/metalmind/dist/cli.js mcp',
+    );
+  });
+
+  it('refresh-only leaves Codex alone when no entry exists', async () => {
+    const { codexBin, calls } = await makeFakeCodex({ listOutput: '[]', listExitCode: 0 });
+    const result = await addCodexMcpServer({ codexBin, launch: LAUNCH, onlyIfPresent: true });
+    expect(result.action).toBe('absent');
+    expect((await calls()).some((c) => c.startsWith('mcp add'))).toBe(false);
+  });
+
+  it('refresh-only rewrites an entry that points at an old install', async () => {
+    const { codexBin, calls } = await makeFakeCodex({
+      listOutput: stdioEntry('/old/node', ['/old/cli.js', 'mcp']),
+      listExitCode: 0,
+    });
+    const result = await addCodexMcpServer({ codexBin, launch: LAUNCH, onlyIfPresent: true });
+    expect(result.action).toBe('added');
+    expect(await calls()).toContain(
+      'mcp add metalmind -- /usr/local/bin/node /opt/metalmind/dist/cli.js mcp',
+    );
   });
 
   it('throws when `codex mcp add` fails', async () => {
-    const codexBin = await makeFakeCodex({
+    const { codexBin } = await makeFakeCodex({
       listOutput: '[]',
       listExitCode: 0,
       addRemoveFail: true,
     });
-    await expect(addCodexMcpServer({ codexBin })).rejects.toThrow(/codex mcp add failed/);
+    await expect(addCodexMcpServer({ codexBin, launch: LAUNCH })).rejects.toThrow(
+      /codex mcp add failed/,
+    );
   });
 });
 
 describe('removeCodexMcpServer', () => {
   it('returns codex-not-found when `codex mcp list` fails', async () => {
-    const codexBin = await makeFakeCodex({ listOutput: '', listExitCode: 1 });
+    const { codexBin } = await makeFakeCodex({ listOutput: '', listExitCode: 1 });
     const result = await removeCodexMcpServer({ codexBin });
     expect(result.action).toBe('codex-not-found');
   });
 
   it('returns absent when entry not registered', async () => {
-    const codexBin = await makeFakeCodex({
-      listOutput: '[{"name":"other","url":"http://example/x"}]',
+    const { codexBin } = await makeFakeCodex({
+      listOutput:
+        '[{"name":"other","transport":{"type":"streamable_http","url":"http://example/x"}}]',
       listExitCode: 0,
     });
     const result = await removeCodexMcpServer({ codexBin });
@@ -811,8 +853,8 @@ describe('removeCodexMcpServer', () => {
   });
 
   it('returns removed when entry was registered', async () => {
-    const codexBin = await makeFakeCodex({
-      listOutput: '[{"name":"metalmind","url":"http://127.0.0.1:17317/mcp"}]',
+    const { codexBin } = await makeFakeCodex({
+      listOutput: stdioEntry(LAUNCH.command, LAUNCH.args),
       listExitCode: 0,
     });
     const result = await removeCodexMcpServer({ codexBin });

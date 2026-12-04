@@ -7,10 +7,10 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { type McpLaunch, metalmindMcpLaunch } from '../../mcp/launch.js';
 import { DEFAULT_CURSOR_DIR } from './shared.js';
 
 const METALMIND_MCP_KEY = 'metalmind';
-const METALMIND_MCP_URL = 'http://127.0.0.1:17317/mcp';
 
 interface McpJsonFile {
   mcpServers?: Record<string, unknown>;
@@ -36,13 +36,16 @@ export interface CursorMcpOptions {
 }
 
 export async function addCursorMcpServer(
-  opts: CursorMcpOptions = {},
-): Promise<{ action: 'added' | 'already-present' }> {
+  opts: CursorMcpOptions & { launch?: McpLaunch; onlyIfPresent?: boolean } = {},
+): Promise<{ action: 'added' | 'already-present' | 'absent' }> {
   const mcpJsonPath = opts.mcpJsonPath ?? join(DEFAULT_CURSOR_DIR, 'mcp.json');
+  const launch = opts.launch ?? metalmindMcpLaunch();
   const data = await readMcpJson(mcpJsonPath);
   const servers = data.mcpServers ?? {};
-  if (servers[METALMIND_MCP_KEY]) return { action: 'already-present' };
-  servers[METALMIND_MCP_KEY] = { url: METALMIND_MCP_URL };
+  const existing = servers[METALMIND_MCP_KEY];
+  if (!existing && opts.onlyIfPresent) return { action: 'absent' };
+  if (JSON.stringify(existing) === JSON.stringify(launch)) return { action: 'already-present' };
+  servers[METALMIND_MCP_KEY] = { command: launch.command, args: launch.args };
   data.mcpServers = servers;
   await writeMcpJson(mcpJsonPath, data);
   return { action: 'added' };

@@ -11,7 +11,7 @@ Website: **[metalmind.mzyx.dev](https://metalmind.mzyx.dev)**
 
 ## What's in the standard library
 
-Six modules. Each closes a gap Claude Code itself doesn't fill. All share state through your vault. None register an MCP tool schema.
+Six modules. Each closes a gap Claude Code itself doesn't fill. All share state through your vault. None register an MCP tool schema in Claude Code.
 
 | Module | Surface | What it owns |
 |---|---|---|
@@ -118,6 +118,8 @@ metalmind takes the opposite bet: the recall surface is a CLI, Claude learns the
 | Claude Code native `/memory` | CLAUDE.md text | 0 | ~1 |
 | metalmind (stdio MCP fallback) | MCP stdio | 3 | ~157 |
 | mem0 (`pinkpixel-dev/mem0-mcp`) | MCP stdio | 3 | ~1,319 |
+
+Hosts with no shell cannot run a Bash command, so for them alone metalmind serves the same recall, plus note and daily-item writes, as an MCP server (`metalmind mcp`). That mode pays the tax: its 12 tool schemas come to about 2,200 tokens by the same `chars / 4` measure. It is never registered for Claude Code. See [Supported hosts](#install).
 
 **~2.5× lower than mem0 as shipped** (loopback-HTTP vs stdio MCP), **~8.4× lower on the apples-to-apples MCP comparison** (metalmind's stdio fallback vs mem0 - same transport, different schema discipline). The ~519 tokens metalmind spends up front are prose in `~/.claude/CLAUDE.md` that teaches Claude *when* to recall - work that mem0's schema-tax doesn't do. Approximation via `chars / 4`; re-run with `ANTHROPIC_API_KEY=... pnpm bench:mcp-tax` for exact counts. `bench/mcp-tax-v0/README.md` details methodology and limits.
 
@@ -226,7 +228,8 @@ metalmind init --host cursor          # Cursor only
 metalmind init --host antigravity     # Antigravity only (~/.gemini/AGENTS.md + ~/.gemini/config/skills)
 metalmind init --host both            # Claude Code + Codex (when both are detected)
 metalmind init --host all             # every detected host
-metalmind init --host codex --with-mcp   # Codex + opt-in MCP server
+metalmind init --host codex --with-mcp   # Codex + opt-in MCP server (also reaches the ChatGPT desktop app)
+metalmind init --host claude-desktop     # Claude Desktop extension (opt-in, MCP tools)
 ```
 
 The wizard walks five steps: prereq check (Python + uv + git + at least one supported host), vault scaffold, Python engines via `uv tool install` (sqlite-vec + fastembed bundled), watcher service (launchd on macOS, systemd on Linux), then per-host stamping. See the [install-flow diagram](https://metalmind.mzyx.dev/#demo) for what each step does.
@@ -235,7 +238,9 @@ The wizard walks five steps: prereq check (Python + uv + git + at least one supp
 
 ## Requirements
 
-**Supported hosts (v0.9.0+): [Claude Code](https://claude.ai/code), [Codex CLI](https://github.com/openai/codex) (terminal), and [Cursor](https://cursor.com).** On Cursor, recall rides on the `metalmind-recall` skill rather than a session-start hook (the hook is stamped but latent until Cursor restores `sessionStart` additional context). The Codex desktop app (`codex app`) is on the v1.1 roadmap but not yet shipped. Copilot and Gemini CLI remain on the longer-term roadmap.
+**Supported hosts (v0.9.0+): [Claude Code](https://claude.ai/code), [Codex CLI](https://github.com/openai/codex) (terminal), and [Cursor](https://cursor.com).** On Cursor, recall rides on the `metalmind-recall` skill rather than a session-start hook (the hook is stamped but latent until Cursor restores `sessionStart` additional context). Copilot and Gemini CLI remain on the longer-term roadmap.
+
+**Hosts without a shell.** Claude Desktop chat and the ChatGPT desktop app can't run `tap copper`, so they reach the vault through `metalmind mcp`, a stdio MCP server with recall, note reading and listing, every `scribe` write, and `atium` daily items. `metalmind stamp --host claude-desktop` opens `metalmind.mcpb`, a Claude Desktop extension, for a one-click install, and offers it again after an upgrade. The ChatGPT desktop app reads Codex's `~/.codex/config.toml`, so `--with-mcp` on the Codex host reaches it as well; that also gives Codex CLI the tool schemas, which is why it stays opt-in. Both need the metalmind watcher running on the same machine. claude.ai and ChatGPT on the web or mobile are not supported: they only take remote MCP servers.
 
 - macOS or Linux (WSL2 works; native Windows not supported)
 - At least one supported host: [Claude Code CLI](https://claude.ai/code) v2.1+, Codex CLI, or Cursor

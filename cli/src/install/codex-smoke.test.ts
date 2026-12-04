@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -229,5 +229,40 @@ describe('checkCodexInstall - agents-mirror divergence detection', () => {
     expect(mirror?.detail).toContain('stale');
     expect(mirror?.remediation).toContain('rm -rf');
     expect(mirror?.remediation).toContain('writing-vault-notes');
+  });
+
+  it('installCodex rewrites an existing metalmind MCP entry even without --with-mcp', async () => {
+    const codexDir = await mkdtemp(join(tmpdir(), 'mm-codex-refresh-'));
+    await writeFile(
+      join(codexDir, 'config.toml'),
+      '[mcp_servers.metalmind]\nurl = "http://127.0.0.1:17317/mcp"\n',
+      'utf8',
+    );
+    const binDir = await mkdtemp(join(tmpdir(), 'mm-fake-codex-'));
+    const codexBin = join(binDir, 'codex');
+    const logPath = join(binDir, 'calls.log');
+    await writeFile(
+      codexBin,
+      `#!/bin/bash
+echo "$*" >> "${logPath}"
+if [ "$1 $2" = "mcp list" ]; then
+  echo '[{"name":"metalmind","transport":{"type":"streamable_http","url":"http://127.0.0.1:17317/mcp"}}]'
+fi
+exit 0
+`,
+      'utf8',
+    );
+    await chmod(codexBin, 0o755);
+    const result = await installCodex({
+      vaultPath: '/Users/test/Knowledge',
+      flavor: 'classic',
+      withMcp: false,
+      templatesDir: TEMPLATES_DIR,
+      codexDir,
+      codexBin,
+    });
+    expect(result.mcp).toBe('added');
+    const calls = await readFile(logPath, 'utf8');
+    expect(calls).toMatch(/^mcp add metalmind -- \S+ \S+ mcp$/m);
   });
 });

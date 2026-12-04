@@ -1,4 +1,5 @@
 import { cancel, confirm, intro, isCancel, log, outro, password, select } from '@clack/prompts';
+import pkg from '../../package.json' with { type: 'json' };
 import {
   type Config,
   CURRENT_CONFIG_VERSION,
@@ -9,6 +10,7 @@ import {
 } from '../config.js';
 import { resolveJudgeKey, storeJudgeKey } from '../judge/client.js';
 import { describeAliasSourcing, installAliases } from './aliases.js';
+import { stampClaudeDesktop } from './claude-desktop.js';
 import { installCodex } from './codex.js';
 import { installCursor } from './cursor.js';
 import { setupVaultGit } from './git.js';
@@ -530,6 +532,8 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
     log.info(`  hook script: ${cursorResult.hookScript}; hooks.json: ${cursorResult.hooksJson}`);
     log.info(`  MCP server: ${cursorResult.mcp}`);
   }
+
+  if (chosenHosts.includes('claude-desktop')) await stampClaudeDesktop(pkg.version);
 
   log.step('Updating global gitignore');
   const gi = await appendGlobalGitignore();

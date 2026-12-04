@@ -4,9 +4,10 @@ import { type MetalmindHost, readConfig, writeConfig } from '../config.js';
 import { describeAliasSourcing, installAliases } from '../install/aliases.js';
 import { installAntigravity } from '../install/antigravity.js';
 import { writeStampedVersion } from '../install/auto-stamp.js';
+import { stampClaudeDesktop } from '../install/claude-desktop.js';
 import { installCodex } from '../install/codex.js';
 import { installCursor } from '../install/cursor.js';
-import { promptHosts } from '../install/host-prompt.js';
+import { hostsToPersist, promptHosts } from '../install/host-prompt.js';
 import { cleanupOutputStyle } from '../install/output-style-cleanup.js';
 import { applyMemoryRouting, applyMetalmindSessionStartHook } from '../install/settings.js';
 import { copyClaudeHooks, copyClaudeTemplates, stampClaudeMd } from '../install/templates.js';
@@ -172,6 +173,8 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
     log.info(`  skills (~/.gemini/config/skills): ${agy.skills.join(', ')}`);
   }
 
+  if (chosenHosts.includes('claude-desktop')) await stampClaudeDesktop(pkg.version);
+
   log.step('Shell aliases');
   const aliases = await installAliases();
   log.info(`  aliases.sh written; ${describeAliasSourcing(aliases)}`);
@@ -180,15 +183,15 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
   // the right set. Skipped if we're stamping the exact same set already
   // in config (no-op). Schema enforces nonempty; chosenHosts.length > 0
   // is guaranteed by the early-return above when length === 0.
+  const persisted = hostsToPersist(config.hosts, chosenHosts, opts.hosts);
   const hostsChanged =
-    chosenHosts.length !== config.hosts.length ||
-    chosenHosts.some((h) => !config.hosts.includes(h));
-  if (hostsChanged && chosenHosts.length > 0) {
+    persisted.length !== config.hosts.length || persisted.some((h) => !config.hosts.includes(h));
+  if (hostsChanged && persisted.length > 0) {
     await writeConfig({
       ...config,
-      hosts: chosenHosts as [MetalmindHost, ...MetalmindHost[]],
+      hosts: persisted as [MetalmindHost, ...MetalmindHost[]],
     });
-    log.info(`  hosts updated → ${chosenHosts.join(', ')}`);
+    log.info(`  hosts updated → ${persisted.join(', ')}`);
   }
 
   if (!opts.skipWatcher) {

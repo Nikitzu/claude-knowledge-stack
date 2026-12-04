@@ -51,13 +51,15 @@ function parseHostFlag(value: string | undefined): MetalmindHost[] | undefined {
       return ['cursor'];
     case 'antigravity':
       return ['antigravity'];
+    case 'claude-desktop':
+      return ['claude-desktop'];
     case 'both':
       return ['claude', 'codex'];
     case 'all':
       return ['claude', 'codex', 'cursor', 'antigravity'];
     default:
       throw new Error(
-        `--host must be "claude", "codex", "cursor", "antigravity", "both", or "all"; got "${value}"`,
+        `--host must be "claude", "codex", "cursor", "antigravity", "claude-desktop", "both", or "all"; got "${value}"`,
       );
   }
 }
