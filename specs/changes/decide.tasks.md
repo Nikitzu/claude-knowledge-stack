@@ -99,7 +99,7 @@ Checkpoint: `pnpm build`, then pipe a check input shaped like plumb's fixtures i
   - Verify: `cd cli && pnpm test src/decide/save.test.ts src/commands/decide.test.ts`
   - Files: `cli/src/decide/save.ts`, `cli/src/decide/save.test.ts`, `cli/src/commands/decide.ts`
 
-- [ ] **8. decide save: update and supersede**
+- [x] **8. decide save: update and supersede**
   - Covers: Save updates, Save supersedes
   - Acceptance: mode update appends statement and why to the target given as a stem or a vault path; mode supersede creates the new note with the target excluded from the duplicate check, then the target carries `superseded_by` and `status: superseded` and the new note `supersedes`.
   - Verify: `cd cli && pnpm test src/decide/save.test.ts`

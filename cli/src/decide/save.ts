@@ -1,5 +1,6 @@
-import { sep } from 'node:path';
-import { scribeCreate } from '../scribe/scribe.js';
+import { access } from 'node:fs/promises';
+import { relative, sep } from 'node:path';
+import { resolveNotePath, scribeCreate, scribeSupersede, scribeUpdate } from '../scribe/scribe.js';
 import type { Draft } from './draft.js';
 
 export interface SaveInput {
@@ -56,10 +57,41 @@ async function createDecision(input: SaveInput, deps: SaveDeps): Promise<string>
   return vaultPath(res.relPath);
 }
 
+async function resolveTarget(target: string | undefined, vaultRoot: string): Promise<string> {
+  if (!target?.trim()) throw new Error('update and supersede need a target');
+  const isStem = !target.includes('/') && !target.endsWith('.md') && !target.includes(':');
+  const abs = resolveNotePath(isStem ? `decision:${target}` : target, vaultRoot);
+  await access(abs).catch(() => {
+    throw new Error(`target note not found: ${target}`);
+  });
+  return vaultPath(relative(vaultRoot, abs));
+}
+
 export async function decideSave(input: SaveInput, deps: SaveDeps): Promise<SaveResult> {
   assertDraft(input.draft);
-  if (input.mode !== 'create') throw new Error(`mode ${input.mode} is not supported yet`);
-  const duplicate = await deps.duplicateOf(input.draft, []);
-  if (duplicate) return { duplicate };
-  return { saved: await createDecision(input, deps) };
+  const ctx = { vaultRoot: deps.vaultRoot, now: deps.now };
+  switch (input.mode) {
+    case 'create': {
+      const duplicate = await deps.duplicateOf(input.draft, []);
+      if (duplicate) return { duplicate };
+      return { saved: await createDecision(input, deps) };
+    }
+    case 'update': {
+      const target = await resolveTarget(input.target, deps.vaultRoot);
+      const { statement, why } = input.draft;
+      const addition = `${statement.trim()}${why.trim() ? `\n\n${why.trim()}` : ''}\n\nSource: ${input.source}`;
+      await scribeUpdate(target, addition, ctx);
+      return { saved: target };
+    }
+    case 'supersede': {
+      const target = await resolveTarget(input.target, deps.vaultRoot);
+      const duplicate = await deps.duplicateOf(input.draft, [target]);
+      if (duplicate) return { duplicate };
+      const saved = await createDecision(input, deps);
+      await scribeSupersede(target, saved, ctx, { force: true });
+      return { saved };
+    }
+    default:
+      throw new Error(`mode must be create, update or supersede, got ${String(input.mode)}`);
+  }
 }

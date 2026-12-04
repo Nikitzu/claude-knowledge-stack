@@ -88,3 +88,79 @@ describe('decide save: create', () => {
     ).rejects.toThrow(/status/);
   });
 });
+
+describe('decide save: update and supersede', () => {
+  async function existing(): Promise<string> {
+    const res = await decideSave(
+      {
+        draft: { ...draft, title: 'No shell in plugins' },
+        source: 'plumb:plumb:P0',
+        mode: 'create',
+      },
+      deps(),
+    );
+    return (res as { saved: string }).saved;
+  }
+
+  it('update appends the statement and why to a target given as a vault path', async () => {
+    const target = await existing();
+    const res = await decideSave(
+      {
+        draft: { ...draft, statement: 'Also no exec.', why: 'found another way in' },
+        source: 's',
+        mode: 'update',
+        target,
+      },
+      deps(),
+    );
+    expect(res).toEqual({ saved: target });
+    const raw = await readFile(join(vault, target), 'utf8');
+    expect(raw).toContain('Also no exec.');
+    expect(raw).toContain('found another way in');
+  });
+
+  it('update accepts a target given as a stem', async () => {
+    const target = await existing();
+    const res = await decideSave(
+      {
+        draft: { ...draft, statement: 'Stem works.' },
+        source: 's',
+        mode: 'update',
+        target: 'no-shell-in-plugins',
+      },
+      deps(),
+    );
+    expect(res).toEqual({ saved: target });
+    expect(await readFile(join(vault, target), 'utf8')).toContain('Stem works.');
+  });
+
+  it('supersede creates the new note, skips the target in the duplicate check and links both', async () => {
+    const target = await existing();
+    const excluded: string[][] = [];
+    const res = await decideSave(
+      { draft, source: 'plumb:plumb:P2', mode: 'supersede', target },
+      deps({
+        duplicateOf: async (_d, exclude) => {
+          excluded.push(exclude);
+          return null;
+        },
+      }),
+    );
+    expect(excluded).toEqual([[target]]);
+    const saved = (res as { saved: string }).saved;
+    expect(saved).toBe('Work/Decisions/plugins-run-commands-from-a-fixed-list.md');
+    const old = parseFrontmatter(await readFile(join(vault, target), 'utf8')).fm;
+    const neu = parseFrontmatter(await readFile(join(vault, saved), 'utf8')).fm;
+    expect(old).toMatchObject({
+      status: 'superseded',
+      superseded_by: 'plugins-run-commands-from-a-fixed-list',
+    });
+    expect(neu).toMatchObject({ supersedes: 'no-shell-in-plugins', status: 'locked' });
+  });
+
+  it('update and supersede need a target', async () => {
+    await expect(decideSave({ draft, source: 's', mode: 'update' }, deps())).rejects.toThrow(
+      /target/,
+    );
+  });
+});
