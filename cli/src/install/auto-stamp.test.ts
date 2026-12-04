@@ -42,6 +42,10 @@ describe('shouldAutoStamp', () => {
     }
   });
 
+  it('leaves metalmind mcp alone so a host gets its server without waiting for a stamp', () => {
+    expect(shouldAutoStamp({ ...base, commands: ['mcp'] })).toBe(false);
+  });
+
   it('can be switched off with METALMIND_NO_AUTO_STAMP=1', () => {
     expect(shouldAutoStamp({ ...base, env: { METALMIND_NO_AUTO_STAMP: '1' } })).toBe(false);
   });
