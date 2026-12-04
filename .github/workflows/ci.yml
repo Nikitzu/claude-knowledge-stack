@@ -57,7 +57,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Install [rerank] extra into local venv
         working-directory: packages/vault-rag
-        run: uv sync --extra dev --extra rerank
+        run: uv sync --python 3.14 --extra dev --extra rerank
       - name: Run rerank compat canary
         working-directory: packages/vault-rag
-        run: uv run --extra dev --extra rerank pytest tests/test_rerank_compat.py -v
+        run: uv run --python 3.14 --extra dev --extra rerank pytest tests/test_rerank_compat.py -v
