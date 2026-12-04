@@ -84,6 +84,19 @@ describe('metalmind decide draft', () => {
   });
 });
 
+describe('metalmind decide save', () => {
+  it('creates the note and prints its path', async () => {
+    const stdin = JSON.stringify({
+      draft: { title: 'Keep it local', statement: 'S', why: 'W', applies: ['plumb'], status: 'locked' },
+      source: 'plumb:plumb:P1',
+      mode: 'create',
+    });
+    const res = await runDecide('save', {}, { stdin, vaultRoot: vault, duplicateOf: async () => null });
+    expect(res.code).toBe(0);
+    expect(JSON.parse(res.out)).toEqual({ saved: 'Work/Decisions/keep-it-local.md' });
+  });
+});
+
 describe('metalmind decide list', () => {
   it('prints the decisions in force as JSON on stdout', async () => {
     const res = await runDecide('list', { repo: 'plumb' }, { stdin: '', vaultRoot: vault });

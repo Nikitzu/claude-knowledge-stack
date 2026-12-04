@@ -93,7 +93,7 @@ Checkpoint: `pnpm build`, then pipe a check input shaped like plumb's fixtures i
   - Verify: `cd cli && pnpm test src/decide/draft.test.ts src/commands/decide.test.ts`
   - Files: `cli/src/decide/draft.ts`, `cli/src/decide/draft.test.ts`, `cli/src/commands/decide.ts`
 
-- [ ] **7. decide save: create and duplicate**
+- [x] **7. decide save: create and duplicate**
   - Covers: Save creates a decision note, Save reports a duplicate
   - Acceptance: mode create writes `Work/Decisions/<slug>.md` with kind decision, the draft's status, applies, check and source, body sections Decision and Why, and returns `{ saved }`; a duplicate from the injected check writes nothing and returns `{ duplicate }`; the real duplicate check uses the Jev gate when judging is on, else a 0.8 semantic score restricted to `Work/Decisions/`.
   - Verify: `cd cli && pnpm test src/decide/save.test.ts src/commands/decide.test.ts`

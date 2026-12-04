@@ -4,9 +4,14 @@ import { type CheckInput, decideCheck } from '../decide/check.js';
 import { decideDraft, type PlumbExport } from '../decide/draft.js';
 import { makeJudge } from '../decide/judge.js';
 import { listDecisions } from '../decide/notes.js';
+import { decideSave, decisionBody, type SaveDeps, type SaveInput } from '../decide/save.js';
+import { judgeEnabled } from '../judge/client.js';
+import { gateDraft, realGateDeps } from '../judge/scribe-gate.js';
+import { findOverlappingNotes } from '../scribe/dedup.js';
+import { KIND_DIRS } from '../scribe/scribe.js';
 import { runCommand } from '../util/exec.js';
 
-export type DecideSub = 'list' | 'check' | 'draft';
+export type DecideSub = 'list' | 'check' | 'draft' | 'save';
 
 export interface DecideFlags {
   repo?: string;
@@ -19,6 +24,9 @@ export interface DecideIO {
   vaultRoot: string;
   commands?: Record<string, string[]>;
   judgeModel?: string;
+  judgeEnabled?: boolean;
+  httpEndpoint?: string | null;
+  duplicateOf?: SaveDeps['duplicateOf'];
 }
 
 function parseJson(stdin: string): unknown {
@@ -69,6 +77,37 @@ function runCheckCommand(
   });
 }
 
+const DUPLICATE_SCORE = 0.8;
+
+function realDuplicateOf(io: DecideIO): SaveDeps['duplicateOf'] {
+  return async (draft, exclude) => {
+    const body = decisionBody(draft);
+    if (io.judgeEnabled) {
+      const gate = await gateDraft({
+        draft: { title: draft.title, body, kind: 'decision' },
+        exclude,
+        ...realGateDeps({
+          vaultRoot: io.vaultRoot,
+          httpEndpoint: io.httpEndpoint ?? null,
+          model: io.judgeModel ?? JUDGE_MODEL,
+          command: 'scribe-create',
+        }),
+      });
+      return gate.refuse;
+    }
+    const hits = await findOverlappingNotes({
+      title: draft.title,
+      body,
+      httpEndpoint: io.httpEndpoint,
+      threshold: DUPLICATE_SCORE,
+    });
+    return (
+      hits.find((h) => h.file.startsWith(`${KIND_DIRS.decision}/`) && !exclude.includes(h.file))
+        ?.file ?? null
+    );
+  };
+}
+
 async function gitTop(repoPath: string): Promise<string> {
   const res = await runCommand('git', ['-C', repoPath, 'rev-parse', '--show-toplevel']);
   if (!res.ok || !res.stdout.trim()) throw new Error(`not a git work tree: ${repoPath}`);
@@ -90,6 +129,17 @@ export async function runDecide(
     switch (sub) {
       case 'list':
         return { code: 0, out: JSON.stringify(await listDecisions(io.vaultRoot, flags)), err: '' };
+      case 'save': {
+        const input = parseJson(io.stdin) as SaveInput | null;
+        if (!input || typeof input.source !== 'string' || !input.mode) {
+          throw new Error('save input needs draft, source and mode');
+        }
+        const res = await decideSave(input, {
+          vaultRoot: io.vaultRoot,
+          duplicateOf: io.duplicateOf ?? realDuplicateOf(io),
+        });
+        return { code: 0, out: JSON.stringify(res), err: '' };
+      }
       case 'draft': {
         const ex = parseJson(io.stdin) as PlumbExport | null;
         if (!ex || typeof ex.repo !== 'string') throw new Error('draft input needs repo (string)');
@@ -132,6 +182,8 @@ export async function decideCmd(sub: DecideSub, flags: DecideFlags): Promise<voi
     vaultRoot: config.vaultPath,
     commands: config.decide?.commands,
     judgeModel: config.judge.model,
+    judgeEnabled: judgeEnabled(config.judge),
+    httpEndpoint: config.recall.httpEndpoint,
   });
   if (res.out) process.stdout.write(`${res.out}\n`);
   if (res.err) process.stderr.write(`metalmind decide ${sub}: ${res.err}\n`);

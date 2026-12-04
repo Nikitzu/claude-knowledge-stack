@@ -788,6 +788,11 @@ decide
   .description('Draft a decision record from a plumb export on stdin; writes nothing')
   .action(() => decideCmd('draft', {}));
 
+decide
+  .command('save')
+  .description('Save a decision draft from stdin to the vault (create, update or supersede)')
+  .action(() => decideCmd('save', {}));
+
 program.hook('preAction', async (_program, actionCommand) => {
   const commands: string[] = [];
   for (let c: Command | null = actionCommand; c && c !== program; c = c.parent) {
