@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -156,6 +156,23 @@ describe('decide save: update and supersede', () => {
       superseded_by: 'plugins-run-commands-from-a-fixed-list',
     });
     expect(neu).toMatchObject({ supersedes: 'no-shell-in-plugins', status: 'locked' });
+  });
+
+  it('update and supersede refuse a target that is not a decision note', async () => {
+    await mkdir(join(vault, 'Work', 'MOCs'), { recursive: true });
+    await writeFile(
+      join(vault, 'Work/MOCs/plumb.md'),
+      '---\nkind: moc\ntitle: plumb\n---\n\n# plumb\n',
+    );
+    for (const mode of ['update', 'supersede'] as const) {
+      await expect(
+        decideSave({ draft, source: 's', mode, target: 'Work/MOCs/plumb.md' }, deps()),
+      ).rejects.toThrow(/not a decision note/);
+    }
+    expect(await readFile(join(vault, 'Work/MOCs/plumb.md'), 'utf8')).not.toContain(
+      draft.statement,
+    );
+    await expect(readdir(join(vault, 'Work', 'Decisions'))).rejects.toThrow();
   });
 
   it('update and supersede need a target', async () => {

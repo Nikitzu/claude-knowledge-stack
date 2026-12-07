@@ -4,7 +4,13 @@ import { type CheckInput, decideCheck } from '../decide/check.js';
 import { decideDraft, type PlumbExport } from '../decide/draft.js';
 import { makeJudge } from '../decide/judge.js';
 import { listDecisions } from '../decide/notes.js';
-import { decideSave, decisionBody, type SaveDeps, type SaveInput } from '../decide/save.js';
+import {
+  decideSave,
+  decisionBody,
+  isDecisionPath,
+  type SaveDeps,
+  type SaveInput,
+} from '../decide/save.js';
 import { judgeEnabled } from '../judge/client.js';
 import { gateDraft, realGateDeps } from '../judge/scribe-gate.js';
 import { findOverlappingNotes } from '../scribe/dedup.js';
@@ -93,7 +99,8 @@ function realDuplicateOf(io: DecideIO): SaveDeps['duplicateOf'] {
           command: 'scribe-create',
         }),
       });
-      return gate.refuse;
+      const match = gate.refuse;
+      return match && isDecisionPath(match) && !exclude.includes(match) ? match : null;
     }
     const hits = await findOverlappingNotes({
       title: draft.title,
@@ -101,10 +108,7 @@ function realDuplicateOf(io: DecideIO): SaveDeps['duplicateOf'] {
       httpEndpoint: io.httpEndpoint,
       threshold: DUPLICATE_SCORE,
     });
-    return (
-      hits.find((h) => h.file.startsWith(`${KIND_DIRS.decision}/`) && !exclude.includes(h.file))
-        ?.file ?? null
-    );
+    return hits.find((h) => isDecisionPath(h.file) && !exclude.includes(h.file))?.file ?? null;
   };
 }
 

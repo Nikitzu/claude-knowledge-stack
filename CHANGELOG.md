@@ -6,6 +6,14 @@ The single source of truth for a release is the git tag and the published [npm p
 
 ---
 
+## 0.32.1 - 2026-12-07
+
+### Fixed
+
+- **`decide save` could write a decision into a note that is not a decision.** With the judge on, the duplicate check returned whatever note the judge matched, so a MOC could be named as the duplicate; saving in update mode then appended the decision to that MOC and no decision note was created. The duplicate check now only names notes in `Work/Decisions/`, with or without the judge, and `update` and `supersede` refuse any target outside `Work/Decisions/`.
+
+---
+
 ## 0.32.0 - 2026-12-04
 
 ### Added

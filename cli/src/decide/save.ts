@@ -1,6 +1,12 @@
 import { access } from 'node:fs/promises';
 import { relative, sep } from 'node:path';
-import { resolveNotePath, scribeCreate, scribeSupersede, scribeUpdate } from '../scribe/scribe.js';
+import {
+  KIND_DIRS,
+  resolveNotePath,
+  scribeCreate,
+  scribeSupersede,
+  scribeUpdate,
+} from '../scribe/scribe.js';
 import type { Draft } from './draft.js';
 
 export interface SaveInput {
@@ -31,6 +37,8 @@ function assertDraft(draft: Draft): void {
 export function decisionBody(draft: Draft): string {
   return `## Decision\n\n${draft.statement.trim()}\n\n## Why\n\n${draft.why.trim() || 'No reason recorded.'}\n`;
 }
+
+export const isDecisionPath = (path: string): boolean => path.startsWith(`${KIND_DIRS.decision}/`);
 
 function vaultPath(relPath: string): string {
   return relPath.split(sep).join('/');
@@ -64,7 +72,11 @@ async function resolveTarget(target: string | undefined, vaultRoot: string): Pro
   await access(abs).catch(() => {
     throw new Error(`target note not found: ${target}`);
   });
-  return vaultPath(relative(vaultRoot, abs));
+  const path = vaultPath(relative(vaultRoot, abs));
+  if (!isDecisionPath(path)) {
+    throw new Error(`target is not a decision note (${KIND_DIRS.decision}/): ${path}`);
+  }
+  return path;
 }
 
 export async function decideSave(input: SaveInput, deps: SaveDeps): Promise<SaveResult> {
