@@ -2,7 +2,7 @@
 
 The stack is meant to be edited. Nothing is sacred - fork, strip, extend. Two rules:
 
-1. User customizations go **outside** the metalmind sentinel markers in `CLAUDE.md` files. Everything inside `<!-- metalmind:managed:begin -->` … `<!-- metalmind:managed:end -->` gets refreshed on every `metalmind burn brass` / `metalmind stamp`.
+1. User customizations go **outside** the metalmind sentinel markers in `CLAUDE.md` files. Everything inside `<!-- metalmind:managed:begin -->` … `<!-- metalmind:managed:end -->` gets refreshed on every `metalmind stamp` / `metalmind stamp`.
 2. Rules, agents, and commands under `~/.claude/` are **metalmind-owned** - they get overwritten on re-stamp. If you want to customize, create a sibling file (e.g. `~/.claude/agents/my-custom.md`) or rename.
 
 ## Adding your own rules
@@ -44,7 +44,7 @@ A ready-to-copy MOC scaffold ships at `cli/templates/vault/MOC.md.template`. Cop
 
 - No duplication between folder structure and frontmatter.
 - Wikilinks are name-based in Obsidian - moving notes doesn't break them.
-- Semantic recall (`metalmind tap copper "<project>"`) and the MOC's Dataview query both return the project view from the same single source of truth.
+- Semantic recall (`metalmind recall "<project>"`) and the MOC's Dataview query both return the project view from the same single source of truth.
 - Legacy notes still in old per-project subfolders keep working - wikilinks resolve by file stem - but new work should land flat.
 
 ## Changing the vault path
@@ -64,7 +64,7 @@ Candidates: `BAAI/bge-base-en-v1.5` (768-dim, better recall, ~110 MB), `BAAI/bge
 
 ## Changing folder structure
 
-Edit `cli/templates/vault/CLAUDE.md.block.template`, rebuild the CLI (`pnpm build` in `cli/`), then `metalmind burn brass`. Your existing folders are preserved; the sentinel block updates.
+Edit `cli/templates/vault/CLAUDE.md.block.template`, rebuild the CLI (`pnpm build` in `cli/`), then `metalmind stamp`. Your existing folders are preserved; the sentinel block updates.
 
 ## Tweaking resource caps
 

@@ -1,10 +1,11 @@
 import { log } from '@clack/prompts';
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 import pkg from '../package.json' with { type: 'json' };
 import { atiumAddCmd, atiumNewCmd } from './commands/atium.js';
 import { decideCmd } from './commands/decide.js';
 import { mcpCmd } from './commands/mcp.js';
 import type { MetalmindHost } from './config.js';
+import { shapeHelp } from './flavor.js';
 
 function parseHostFlag(value: string | undefined): MetalmindHost[] | undefined {
   if (value === undefined) return undefined;
@@ -78,6 +79,7 @@ import { runAutoStamp } from './install/auto-stamp.js';
 import { runPendingRepairs } from './install/repair.js';
 
 const program = new Command();
+shapeHelp(program);
 
 program
   .name('metalmind')
@@ -91,7 +93,7 @@ program
   .description('Interactive setup wizard (accepts flags for scripted installs)')
   .option('-y, --yes', 'Accept every default (non-interactive)')
   .option('--vault-path <path>', 'Vault path (default ~/Knowledge)')
-  .option('--flavor <flavor>', '"scadrial" or "classic"')
+  .addOption(new Option('--flavor <flavor>').hideHelp())
   .option('--serena', 'Install Serena')
   .option('--no-serena', 'Skip Serena install')
   .option('--teams', 'Enable agent teams')
@@ -191,7 +193,9 @@ indexCmd
 
 const judgeCmd = program
   .command('judge')
-  .description('Jev judgments (TypeSafe): overlap refusal on scribe, relevance order on tap');
+  .description(
+    'Jev judgments (TypeSafe): overlap refusal on note writes, relevance order on recall',
+  );
 judgeCmd.command('status').description('Enabled, key source, model').action(judgeStatusCmd);
 judgeCmd
   .command('report')

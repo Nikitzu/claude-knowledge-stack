@@ -1,3 +1,4 @@
+import { command } from '../flavor.js';
 import { KIND_DIRS } from '../scribe/scribe.js';
 import type { Answer, Question } from './client.js';
 import type { NoteContext } from './context.js';
@@ -110,7 +111,7 @@ export function formatOverlapVerdicts(decision: OverlapDecision, verdicts: Verdi
   const lines: string[] = [];
   if (decision.refuse) {
     lines.push(`covered by ${decision.refuse} (${show(decision.refuse)})`);
-    lines.push(`  metalmind scribe update ${shortcut(decision.refuse)}`);
+    lines.push(`  ${command(`scribe update ${shortcut(decision.refuse)}`)}`);
   }
   for (const f of decision.uncertain)
     lines.push(`covered? ${f} (${show(f)}), low confidence, creating anyway`);
@@ -121,5 +122,5 @@ export function formatOverlapVerdicts(decision: OverlapDecision, verdicts: Verdi
 }
 
 export function supersedeHint(oldFile: string, newFile: string): string {
-  return `  metalmind scribe supersede ${shortcut(oldFile)} ${shortcut(newFile)}`;
+  return `  ${command(`scribe supersede ${shortcut(oldFile)} ${shortcut(newFile)}`)}`;
 }

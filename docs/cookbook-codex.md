@@ -29,7 +29,7 @@ All of these are sentinel-bounded or live in their own `metalmind`-named files s
 After `metalmind init` (with `codex` selected), run:
 
 ```
-codex debug prompt-input "test" | grep "metalmind tap copper"
+codex debug prompt-input "test" | grep "metalmind recall"
 ```
 
 You should see the AGENTS.md block content inside the `<INSTRUCTIONS>` payload Codex injects. If not, run:
@@ -42,7 +42,7 @@ The Codex section reports six (or seven with `--with-mcp`) green/red checks: AGE
 
 ## Opt-in: register a Codex MCP server
 
-By default metalmind does **not** register an MCP server in Codex. The headline path is bare-bash recall (`metalmind tap copper "..."` via the model's shell tool), which keeps the standing token cost at zero - matching the same architecture we ship for Claude Code.
+By default metalmind does **not** register an MCP server in Codex. The headline path is bare-bash recall (`metalmind recall "..."` via the model's shell tool), which keeps the standing token cost at zero - matching the same architecture we ship for Claude Code.
 
 If you want explicit tool-call ergonomics, add `--with-mcp`:
 
@@ -66,7 +66,7 @@ This runs `codex mcp add metalmind --url http://127.0.0.1:17317/mcp`. Trade-offs
 Codex's default `workspace-write` sandbox blocks loopback network, AND requires per-prefix approval for arbitrary commands. metalmind handles BOTH:
 
 1. **Network**: `metalmind init --host codex` stamps `[sandbox_workspace_write] network_access = true` in `~/.codex/config.toml`. Loopback to `127.0.0.1:17317` is now allowed.
-2. **Per-prefix approval**: `metalmind init --host codex` writes `~/.codex/rules/metalmind.rules` with `prefix_rule(["metalmind", "tap"], decision="allow")` (and the same for every other `metalmind` subcommand). The model can run `metalmind tap copper "X"` from turn 1 without an escalation prompt.
+2. **Per-prefix approval**: `metalmind init --host codex` writes `~/.codex/rules/metalmind.rules` with `prefix_rule(["metalmind", "tap"], decision="allow")` (and the same for every other `metalmind` subcommand). The model can run `metalmind recall "X"` from turn 1 without an escalation prompt.
 
 If a recall ever fails with a sandbox network denial AFTER install: check `metalmind doctor --deep` for the `codex-network-access` line. If the user has a competing `[sandbox_workspace_write]` table OUTSIDE our sentinel-bounded block with `network_access = false`, **the user's value wins** (TOML semantics). Either move the user value inside the metalmind block or remove the user override.
 
@@ -93,7 +93,7 @@ The `codex app` desktop client is **NOT** covered by this integration. v1.1 will
 
 ## Syncing the vault
 
-`metalmind sync` (scadrial: `metalmind duralumin`) pulls with rebase, stages everything, checks the change set, commits, pushes, and confirms the remote actually advanced.
+`metalmind sync` pulls with rebase, stages everything, checks the change set, commits, pushes, and confirms the remote actually advanced.
 
 ```
 metalmind sync -m "Add speed-alert design note"

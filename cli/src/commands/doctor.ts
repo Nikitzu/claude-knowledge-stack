@@ -12,6 +12,7 @@ import {
   verifyCodeRefs,
 } from '../coderefs/coderefs.js';
 import { CONFIG_PATH, type Config, readConfig } from '../config.js';
+import { command } from '../flavor.js';
 import { AUTO_STAMP_PATHS, readStampedVersion } from '../install/auto-stamp.js';
 import { checkClaudeDesktop } from '../install/claude-desktop.js';
 import { type CodexMcpListEntry, startsLaunch } from '../install/codex/mcp.js';
@@ -171,7 +172,9 @@ export async function checkWatcherService(): Promise<DeepCheck> {
       name: 'watcher',
       ok: loaded,
       detail: loaded ? 'launchd loaded' : 'not loaded',
-      remediation: loaded ? undefined : 'Run `metalmind burn brass` to re-install the watcher.',
+      remediation: loaded
+        ? undefined
+        : `Run \`${command('burn brass')}\` to re-install the watcher.`,
     };
   }
   if (platform() === 'linux') {
@@ -187,7 +190,7 @@ export async function checkWatcherService(): Promise<DeepCheck> {
       detail: active ? 'systemd --user active' : `not active (${res.stdout.trim() || 'missing'})`,
       remediation: active
         ? undefined
-        : 'Run `systemctl --user start metalmind-vault-indexer.service` or `metalmind burn brass`.',
+        : `Run \`systemctl --user start metalmind-vault-indexer.service\` or \`${command('burn brass')}\`.`,
     };
   }
   return { name: 'watcher', ok: false, detail: `unsupported platform ${platform()}` };
@@ -204,7 +207,7 @@ export async function checkClaudeMdSentinel(config: Config): Promise<DeepCheck[]
         name,
         ok: false,
         detail: 'missing',
-        remediation: 'Run `metalmind burn brass` to re-stamp.',
+        remediation: `Run \`${command('burn brass')}\` to re-stamp.`,
       });
       continue;
     }
@@ -215,7 +218,7 @@ export async function checkClaudeMdSentinel(config: Config): Promise<DeepCheck[]
       name,
       ok: hasBlock,
       detail: hasBlock ? 'sentinel block present' : 'sentinel block missing',
-      remediation: hasBlock ? undefined : 'Run `metalmind burn brass` to re-stamp.',
+      remediation: hasBlock ? undefined : `Run \`${command('burn brass')}\` to re-stamp.`,
     });
   }
   return results;
@@ -650,7 +653,7 @@ export async function checkCodeRefsIntegrity(
     remediation:
       problems.length === 0
         ? undefined
-        : 'update the notes (scribe patch --find/--replace or --code), or register the repo with `metalmind forge add`',
+        : `update the notes (${command('scribe patch')} --find/--replace or --code), or register the repo with \`${command('forge add')}\``,
   };
 }
 
@@ -752,8 +755,7 @@ export async function checkSupersedeIntegrity(vaultPath: string): Promise<DeepCh
       ok: false,
       detail:
         unique.slice(0, 5).join('; ') + (unique.length > 5 ? ` (+${unique.length - 5} more)` : ''),
-      remediation:
-        'fix the named frontmatter fields, or re-run `metalmind scribe supersede --force` to re-point',
+      remediation: `fix the named frontmatter fields, or re-run \`${command('scribe supersede --force')}\` to re-point`,
     };
   }
 
@@ -762,8 +764,7 @@ export async function checkSupersedeIntegrity(vaultPath: string): Promise<DeepCh
       name: 'supersede-integrity',
       ok: true,
       detail: `pointers resolve; ${uniqueProse.length} note(s) carry prose instead of a pointer - ${uniqueProse.slice(0, 3).join('; ')}${uniqueProse.length > 3 ? ` (+${uniqueProse.length - 3} more)` : ''}`,
-      remediation:
-        'not a failure - a human-written value was never a pointer. Move it into the body and run `metalmind scribe supersede <old> <new>` to record the real link.',
+      remediation: `not a failure - a human-written value was never a pointer. Move it into the body and run \`${command('scribe supersede <old> <new>')}\` to record the real link.`,
     };
   }
 

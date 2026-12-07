@@ -122,7 +122,6 @@ export async function init(cliOpts: InitCliOptions = {}): Promise<void> {
       }
       if (wizardOpts.core === undefined) wizardOpts.full ??= true;
       wizardOpts.serena ??= true;
-      wizardOpts.flavor ??= 'scadrial';
       wizardOpts.memoryRouting ??= 'vault-only';
       wizardOpts.enableTeams ??= true;
       wizardOpts.eodHook ??= true;

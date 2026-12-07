@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { log } from '@clack/prompts';
 import { readConfig } from '../config.js';
+import { command } from '../flavor.js';
 import { extractSymbols, type SymbolEntry } from '../forge/symbols.js';
 
 export interface IronOptions {
@@ -54,7 +55,7 @@ async function repoTargets(opts: IronOptions): Promise<string[] | null> {
   const config = await readConfig();
   const group = config?.forge.groups[opts.forge];
   if (!group || group.repos.length === 0) {
-    log.error(`forge '${opts.forge}' has no repos. Add some with \`metalmind forge add\`.`);
+    log.error(`forge '${opts.forge}' has no repos. Add some with \`${command('forge add')}\`.`);
     process.exitCode = 1;
     return null;
   }
@@ -63,7 +64,7 @@ async function repoTargets(opts: IronOptions): Promise<string[] | null> {
 
 export async function burnIron(symbol: string, opts: IronOptions = {}): Promise<void> {
   if (!symbol?.trim()) {
-    log.error('Usage: metalmind burn iron <symbol>');
+    log.error(`Usage: ${command('burn iron <symbol>')}`);
     process.exitCode = 1;
     return;
   }

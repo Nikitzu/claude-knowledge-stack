@@ -14,7 +14,6 @@ import {
 import { judgeEnabled } from '../judge/client.js';
 import { gateDraft, realGateDeps } from '../judge/scribe-gate.js';
 import { findOverlappingNotes } from '../scribe/dedup.js';
-import { KIND_DIRS } from '../scribe/scribe.js';
 import { runCommand } from '../util/exec.js';
 
 export type DecideSub = 'list' | 'check' | 'draft' | 'save';

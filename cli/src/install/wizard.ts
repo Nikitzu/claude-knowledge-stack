@@ -8,6 +8,7 @@ import {
   readConfig,
   writeConfig,
 } from '../config.js';
+import { configuredFlavor } from '../flavor.js';
 import { resolveJudgeKey, storeJudgeKey } from '../judge/client.js';
 import { describeAliasSourcing, installAliases } from './aliases.js';
 import { stampClaudeDesktop } from './claude-desktop.js';
@@ -180,21 +181,7 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
     serena = answer;
   }
 
-  let flavor: 'scadrial' | 'classic';
-  if (opts.flavor !== undefined) {
-    flavor = opts.flavor;
-  } else {
-    const answer = await select({
-      message: 'Theme - affects command spelling and help text',
-      initialValue: 'scadrial',
-      options: [
-        { value: 'scadrial', label: 'Scadrial - Mistborn Era 1 verbs (tap copper, burn steel)' },
-        { value: 'classic', label: 'Classic - neutral verbs (recall, rename)' },
-      ],
-    });
-    checkCancelled(answer, 'theme prompt');
-    flavor = answer as 'scadrial' | 'classic';
-  }
+  const flavor = opts.flavor ?? configuredFlavor();
 
   let memoryRouting: 'vault-only' | 'both';
   if (opts.memoryRouting !== undefined) {

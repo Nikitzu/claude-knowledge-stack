@@ -13,6 +13,7 @@ import {
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { parseCodeRef } from '../coderefs/coderefs.js';
+import { command } from '../flavor.js';
 import { type DateArg, resolveDate } from './daily.js';
 import {
   frontmatterString,
@@ -126,7 +127,7 @@ export function assertDailyDateAck(
   throw new Error(
     `refusing to ${action} daily note for ${fileDate} (today is ${today}). ` +
       `Pass --date ${fileDate} to acknowledge the target date explicitly, or use ` +
-      `'metalmind atium add --date ${fileDate}' (canonical path for daily action items).`,
+      `'${command(`atium add --date ${fileDate}`)}' (canonical path for daily action items).`,
   );
 }
 
@@ -297,11 +298,11 @@ export function typeGapSummary(res: BackfillTypeResult): string | null {
   const parts: string[] = [];
   if (withoutType > 0) parts.push(`${notes(withoutType)} with kind: but no type:`);
   if (withoutKind > 0) parts.push(`${notes(withoutKind)} without kind:`);
-  const command =
+  const fix =
     withoutKind > 0
-      ? 'metalmind scribe backfill-type --from-folder'
-      : 'metalmind scribe backfill-type';
-  return `${parts.join(', ')} - run \`${command}\``;
+      ? command('scribe backfill-type --from-folder')
+      : command('scribe backfill-type');
+  return `${parts.join(', ')} - run \`${fix}\``;
 }
 
 export async function scribeBackfillType(
@@ -413,7 +414,7 @@ export async function scribeCreate(
     } else if (opts.slug && opts.slug !== today) {
       throw new Error(
         `for kind=daily on a non-today date, use --date '${opts.slug}' to acknowledge it explicitly, ` +
-          `or 'metalmind atium new --date ${opts.slug}' (canonical path for future daily notes).`,
+          `or '${command(`atium new --date ${opts.slug}`)}' (canonical path for future daily notes).`,
       );
     }
   }

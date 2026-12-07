@@ -1,4 +1,5 @@
 import { recallAuthHeaders } from '../backends/recall-token.js';
+import { command } from '../flavor.js';
 
 export interface DedupHit {
   file: string;
@@ -49,6 +50,6 @@ export function formatOverlapWarning(hits: DedupHit[]): string {
   return [
     'draft overlaps existing note(s):',
     ...lines,
-    'review the overlap - `metalmind scribe update <note>` extends instead of duplicating.',
+    `review the overlap - \`${command('scribe update <note>')}\` extends instead of duplicating.`,
   ].join('\n');
 }

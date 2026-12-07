@@ -15,12 +15,12 @@ Six modules. Each closes a gap Claude Code itself doesn't fill. All share state 
 
 | Module | Surface | What it owns |
 |---|---|---|
-| **Memory** | `tap copper` / `store copper` / `scribe` | Recall + save + vault CRUD. The headline; the rest of the library compounds back into it. |
-| **Code intelligence** | `forge` / `burn iron\|steel` | Cross-repo graph (HTTP-route and symbol-name edges with provenance), coordinated rename through Serena's LSP. Within a single repo, use [codegraph](https://github.com/colbymchenry/codegraph). |
-| **Vault sync** | `duralumin` / `sync` | Commit and push the vault in one command, refusing change sets that look like note loss. |
-| **Daily workflow** | `atium` / `gold` / `routine install eod` | Daily-note action items with `--from` carry-forward, one-shot archive, launchd-backed Mon-Fri EOD carry-and-archive. |
-| **Desktop integration** | `flare` | macOS banner / dialog / sticky notifications wired into the EOD routine and `/save`. |
-| **Health** | `pulse` / `doctor --recall-audit` | Install verification + the first memory tool that tells you when recall is failing you. |
+| **Memory** | `recall` / `save` / `note` | Recall + save + vault CRUD. The headline; the rest of the library compounds back into it. |
+| **Code intelligence** | `group` / `symbol\|rename` | Cross-repo graph (HTTP-route and symbol-name edges with provenance), coordinated rename through Serena's LSP. Within a single repo, use [codegraph](https://github.com/colbymchenry/codegraph). |
+| **Vault sync** | `sync` | Commit and push the vault in one command, refusing change sets that look like note loss. |
+| **Daily workflow** | `daily` / `note archive` / `routine install eod` | Daily-note action items with `--from` carry-forward, one-shot archive, launchd-backed Mon-Fri EOD carry-and-archive. |
+| **Desktop integration** | `notify` | macOS banner / dialog / sticky notifications wired into the EOD routine and `/save`. |
+| **Health** | `doctor` / `doctor --recall-audit` | Install verification + the first memory tool that tells you when recall is failing you. |
 
 **The four rules every module clears** - name the moat in negative:
 
@@ -37,8 +37,8 @@ This bar refuses, by construction, anything that would make metalmind a chat ass
 
 metalmind pays off when your knowledge lives across **more than one repo**. A single-repo user gets a lot from Claude Code's native `/memory` - text in `CLAUDE.md`, free, no moving parts. A multi-repo engineer - same vault across every project, decisions that outlive any single codebase, code graphs that cross service boundaries - is who metalmind is built for.
 
-- **One vault, every project.** `project:` frontmatter plus a MOC per project. A decision written in repo A surfaces when you `tap copper` in repo B if it's topically relevant. Native `CLAUDE.md` is scoped per-project; learnings don't cross-pollinate.
-- **Cross-repo code graph via forge.** `metalmind forge` builds one graph across every repo in a group. HTTP-route edges connect a caller in one service to a handler in another - Claude native has no concept of "the other service's code." More on the [forge page](https://metalmind.mzyx.dev/forge).
+- **One vault, every project.** `project:` frontmatter plus a MOC per project. A decision written in repo A surfaces when you `recall` in repo B if it's topically relevant. Native `CLAUDE.md` is scoped per-project; learnings don't cross-pollinate.
+- **Cross-repo code graph via forge.** `metalmind group` builds one graph across every repo in a group. HTTP-route edges connect a caller in one service to a handler in another - Claude native has no concept of "the other service's code." More on the [forge page](https://metalmind.mzyx.dev/forge).
 - **Knowledge that compounds.** Each new project starts with every learning you've documented elsewhere. `Learnings/` is intentionally flat - "CLIs should never paste weird package-manager invocations" applies to every repo. With native memory you'd copy-paste the insight into every project's `CLAUDE.md` separately.
 - **Decisions that outlive the codebase.** Repos get archived, rewritten, replaced. The vault doesn't - plain markdown in your own directory, searchable forever.
 
@@ -62,32 +62,32 @@ Temporal supersedes keeps the semantic layer honest (old truths re-rank below th
 
 ### Memory
 
-- **Save once.** `metalmind store copper "<insight>"` (alias: `save`) deposits a decision into your local vault. metalmind proposes the path, wikilinks, and frontmatter; you approve; it writes.
+- **Save once.** `metalmind save "<insight>"` deposits a decision into your local vault. metalmind proposes the path, wikilinks, and frontmatter; you approve; it writes.
 
-- **Recall without the MCP token tax.** `metalmind tap copper "<query>"` (alias: `recall`) is a Bash call, not an MCP tool. Zero schema bloat per session - most memory tools silently inject a handful of tool schemas - often heavily over-specified - into every host session before you've typed a prompt (measured: [`bench/mcp-tax-v0/`](bench/mcp-tax-v0/)). We stamp the command into your `CLAUDE.md` (and `~/.codex/AGENTS.md`, `~/.cursor/skills`, `~/.gemini/AGENTS.md` for Codex, Cursor and Antigravity when they are installed) so the model reaches for it naturally. `--deep` escalates with backlink-walks; `--expand` returns hits plus the surrounding graph; `--list-recent N` browses the N most-recently-modified notes without a query. With the judge enabled (`metalmind judge enable`, opt-in, needs a TypeSafe key) hits come back in judged relevance order with off-topic ones dropped and `judged: N of M kept` beneath; `--no-judge` skips it for one call, and without a key or network the plain order returns with one `unjudged:` line. A co-hosted loopback HTTP server (`127.0.0.1:17317`) inside the watcher process handles recall calls sub-100ms, with stdio MCP as the always-available fallback for hosts that need it. Browser-origin requests to that port are always rejected, so a web page cannot poke it. The watcher also writes an auth token to `~/.metalmind/recall-token` (mode 0600) and the CLI sends it automatically, but the token is **not enforced by default**: on a single-user machine it would buy nothing, since anything running as you can read the vault directory anyway. Set `METALMIND_RECALL_REQUIRE_TOKEN=1` in the watcher env on a **shared machine**, where it stops other UNIX accounts from querying your vault. Scripting against the port under enforcement? Send the file's contents as `X-Metalmind-Token`.
+- **Recall without the MCP token tax.** `metalmind recall "<query>"` is a Bash call, not an MCP tool. Zero schema bloat per session - most memory tools silently inject a handful of tool schemas - often heavily over-specified - into every host session before you've typed a prompt (measured: [`bench/mcp-tax-v0/`](bench/mcp-tax-v0/)). We stamp the command into your `CLAUDE.md` (and `~/.codex/AGENTS.md`, `~/.cursor/skills`, `~/.gemini/AGENTS.md` for Codex, Cursor and Antigravity when they are installed) so the model reaches for it naturally. `--deep` escalates with backlink-walks; `--expand` returns hits plus the surrounding graph; `--list-recent N` browses the N most-recently-modified notes without a query. With the judge enabled (`metalmind judge enable`, opt-in, needs a TypeSafe key) hits come back in judged relevance order with off-topic ones dropped and `judged: N of M kept` beneath; `--no-judge` skips it for one call, and without a key or network the plain order returns with one `unjudged:` line. A co-hosted loopback HTTP server (`127.0.0.1:17317`) inside the watcher process handles recall calls sub-100ms, with stdio MCP as the always-available fallback for hosts that need it. Browser-origin requests to that port are always rejected, so a web page cannot poke it. The watcher also writes an auth token to `~/.metalmind/recall-token` (mode 0600) and the CLI sends it automatically, but the token is **not enforced by default**: on a single-user machine it would buy nothing, since anything running as you can read the vault directory anyway. Set `METALMIND_RECALL_REQUIRE_TOKEN=1` in the watcher env on a **shared machine**, where it stops other UNIX accounts from querying your vault. Scripting against the port under enforcement? Send the file's contents as `X-Metalmind-Token`.
   <br><sub>**Measured** on the 12-note fake vault in [`bench/recall-v0/`](bench/recall-v0/): **hit@5 = 100%**, **hit@3 = 95%**, **hit@1 = 95%**, latency **median 7 ms / p95 15 ms**. Hit payloads are billed like any other bash output; the MCP tax we avoid is the standing tool-schema cost, not the result tokens.</sub>
 
-- **Session-start awareness without nagging.** metalmind installs a Claude Code SessionStart hook plus a top-of-file block in `~/.claude/CLAUDE.md` with explicit WHEN→DO triggers, so every new Claude session discovers the vault on its own - no "did you check memory?" prompting. After an upgrade the next metalmind command re-stamps once on its own; `metalmind burn brass` (alias: `stamp`) re-stamps anytime.
+- **Session-start awareness without nagging.** metalmind installs a Claude Code SessionStart hook plus a top-of-file block in `~/.claude/CLAUDE.md` with explicit WHEN→DO triggers, so every new Claude session discovers the vault on its own - no "did you check memory?" prompting. After an upgrade the next metalmind command re-stamps once on its own; `metalmind stamp` re-stamps anytime.
 
-- **Vault writes without drift.** `metalmind scribe <create|update|patch|supersede|delete|archive|list|show|rename|backfill-type>` (alias: `note`) is the CRUD interface agents use *instead of* raw `Write`. It stamps frontmatter (`kind:` plus a matching `type:`, so the vault opens typed in both Obsidian and Tolaria), picks the right folder (`Plans/ Learnings/ Work/ Work/MOCs/ Daily/ Inbox/ Memory/ Personal/ Archive/`), auto-links the project MOC, and on `rename` rewrites `[[wikilinks]]` across the vault. `supersede <old> <new>` marks a decision replaced by its successor - recall downweights the old note and every hit from it carries `superseded_by` so agents land on current truth. Notes can also carry `code: ["repo#symbol"]` refs (stamped via `--code`); `tap copper --verify-code` and `doctor` flag refs whose code no longer exists in the forge-registered repos, so a note's claims stay checkable against the code they describe. `metalmind ingest auto-memory` imports Claude Code's native auto-memory topic files as `Memory/` notes - idempotent, hash-guarded, and conflict-safe - so native memory feeds the vault instead of competing with it. With the judge enabled, `create` and `update` refuse a draft an existing note already covers, name that note, and suggest `scribe update`; `--force` overrides. Every judged call is logged without content to `~/.metalmind/judge-log.jsonl`; `metalmind judge report` turns a week of use into refusal, override and confidence numbers; with `judge.logContent` on, `judge review` lets you label decisions and the report becomes precision per band. `patch --frontmatter` applies `--find/--replace` to the frontmatter instead of the body and refuses a result that is not valid YAML, which is how a note with an unquoted `title: a: b` gets repaired; `backfill-type` adds `type:` to older notes that only carry `kind:`, and `backfill-type --from-folder` also gives notes with neither the kind of their folder. Body on stdin; every mutating verb supports `--dry-run`. Daily notes for non-today dates require `--date <YYYY-MM-DD>` to acknowledge the target explicitly.
+- **Vault writes without drift.** `metalmind note <create|update|patch|supersede|delete|archive|list|show|rename|backfill-type>` is the CRUD interface agents use *instead of* raw `Write`. It stamps frontmatter (`kind:` plus a matching `type:`, so the vault opens typed in both Obsidian and Tolaria), picks the right folder (`Plans/ Learnings/ Work/ Work/MOCs/ Daily/ Inbox/ Memory/ Personal/ Archive/`), auto-links the project MOC, and on `rename` rewrites `[[wikilinks]]` across the vault. `supersede <old> <new>` marks a decision replaced by its successor - recall downweights the old note and every hit from it carries `superseded_by` so agents land on current truth. Notes can also carry `code: ["repo#symbol"]` refs (stamped via `--code`); `recall --verify-code` and `doctor` flag refs whose code no longer exists in the forge-registered repos, so a note's claims stay checkable against the code they describe. `metalmind ingest auto-memory` imports Claude Code's native auto-memory topic files as `Memory/` notes - idempotent, hash-guarded, and conflict-safe - so native memory feeds the vault instead of competing with it. With the judge enabled, `create` and `update` refuse a draft an existing note already covers, name that note, and suggest `note update`; `--force` overrides. Every judged call is logged without content to `~/.metalmind/judge-log.jsonl`; `metalmind judge report` turns a week of use into refusal, override and confidence numbers; with `judge.logContent` on, `judge review` lets you label decisions and the report becomes precision per band. `patch --frontmatter` applies `--find/--replace` to the frontmatter instead of the body and refuses a result that is not valid YAML, which is how a note with an unquoted `title: a: b` gets repaired; `backfill-type` adds `type:` to older notes that only carry `kind:`, and `backfill-type --from-folder` also gives notes with neither the kind of their folder. Body on stdin; every mutating verb supports `--dry-run`. Daily notes for non-today dates require `--date <YYYY-MM-DD>` to acknowledge the target explicitly.
 
 ### Code intelligence
 
-- **Sight across repos, not just one.** `metalmind forge` builds one graph over every repo in a group, reading your source directly - no indexing step and no external tool. HTTP-route-match edges connect caller → handler *across services* in three tiers: OpenAPI specs on the metalmind shelf (never inside your repos), Java RestTemplate/WebClient/Feign callers, and URL literals as an opt-in fallback. Symbol-name edges connect the same type or function where it surfaces in two different repos. Every inferred edge carries `INFERRED_NAME` / `INFERRED_ROUTE` / `INFERRED_URL_LITERAL` provenance so Claude can trust-grade what it reads.
+- **Sight across repos, not just one.** `metalmind group` builds one graph over every repo in a group, reading your source directly - no indexing step and no external tool. HTTP-route-match edges connect caller → handler *across services* in three tiers: OpenAPI specs on the metalmind shelf (never inside your repos), Java RestTemplate/WebClient/Feign callers, and URL literals as an opt-in fallback. Symbol-name edges connect the same type or function where it surfaces in two different repos. Every inferred edge carries `INFERRED_NAME` / `INFERRED_ROUTE` / `INFERRED_URL_LITERAL` provenance so Claude can trust-grade what it reads.
 
-- **Find where a symbol is declared.** `metalmind burn iron <symbol>` (alias: `symbol`) searches the current repo, or every repo in a forge with `--forge`, and names the file and line for each declaration. It runs on metalmind's own extractor - no index to build, no external tool. Substring by default, `--exact` for the precise name, `--json` for machines.
+- **Find where a symbol is declared.** `metalmind symbol <symbol>` searches the current repo, or every repo in a forge with `--forge`, and names the file and line for each declaration. It runs on metalmind's own extractor - no index to build, no external tool. Substring by default, `--exact` for the precise name, `--json` for machines.
 
-- **For callers and call paths, use codegraph.** [codegraph](https://github.com/colbymchenry/codegraph) is a local, MIT-licensed code-graph tool with its own MCP server, and it does the parser-backed half - callers, callees, blast radius, affected tests - better than metalmind ever did. metalmind deliberately does not wrap it: install it alongside. Retired in v0.15.0: `burn bronze`, `burn pewter` and their `graph` / `reindex` aliases.
+- **For callers and call paths, use codegraph.** [codegraph](https://github.com/colbymchenry/codegraph) is a local, MIT-licensed code-graph tool with its own MCP server, and it does the parser-backed half - callers, callees, blast radius, affected tests - better than metalmind ever did. metalmind deliberately does not wrap it: install it alongside. Retired in v0.15.0: `graph` and `reindex`.
 
-- **Coordinated rename.** `metalmind burn steel <old> <new>` (alias: `rename`) drives a rename through Serena's LSP backend.
+- **Coordinated rename.** `metalmind rename <old> <new>` drives a rename through Serena's LSP backend.
 
-- **Team-debug, dispatched.** `metalmind burn zinc "<bug>"` (alias: `debug`) hands a bug to the `/team-debug` skill.
+- **Team-debug, dispatched.** `metalmind debug "<bug>"` hands a bug to the `/team-debug` skill.
 
 ### Daily workflow
 
-- **Action-item carry-forward.** `metalmind atium new --date <today|tomorrow|next-workday|YYYY-MM-DD>` (alias: `daily new`) seeds a future daily note. `--from <prev-date>` carries unchecked items forward. `metalmind atium add "<item>" --date <date>` (alias: `daily add`) pushes individual items in.
+- **Action-item carry-forward.** `metalmind daily new --date <today|tomorrow|next-workday|YYYY-MM-DD>` seeds a future daily note. `--from <prev-date>` carries unchecked items forward. `metalmind daily add "<item>" --date <date>` pushes individual items in.
 
-- **Archive shortcut.** `metalmind gold <kind:slug>` (alias: `scribe archive`) moves a note to `Archive/` and stamps `status: archived` in one verb.
+- **Archive shortcut.** `metalmind note archive <kind:slug>` moves a note to `Archive/` and stamps `status: archived` in one verb.
 
 - **EOD launchd routine.** `metalmind routine install eod` registers a Mon-Fri 17:30 launchd agent that carries unchecked items to the next workday and archives today's daily. `routine remove eod` reverses it.
 
@@ -96,13 +96,13 @@ Temporal supersedes keeps the semantic layer honest (old truths re-rank below th
 
 ### Desktop integration (macOS)
 
-- **Banner / dialog / sticky.** `metalmind flare banner|dialog|sticky <title> <message>` (alias: `notify`) - desktop notifications wired into the EOD routine and into the `/save` skill.
+- **Banner / dialog / sticky.** `metalmind notify banner|dialog|sticky <title> <message>` - desktop notifications wired into the EOD routine and into the `/save` skill.
 
 ### Health
 
-- **`metalmind pulse` (alias: `doctor`).** End-to-end install check - watcher, recall HTTP fast-path, stamped sentinels. Add `--deep` for live-service probes; add `--recall-audit` to replay the opt-in recall log and surface zero-hit / weak-hit queries as `/save` candidates.
+- **`metalmind doctor`.** End-to-end install check - watcher, recall HTTP fast-path, stamped sentinels. Add `--deep` for live-service probes; add `--recall-audit` to replay the opt-in recall log and surface zero-hit / weak-hit queries as `/save` candidates.
 
-- **Reversible to zero.** `metalmind uninstall` (alias: `burn aluminum`) stops the watcher, restores prior settings, clears shell aliases, and strips every sentinel-bounded block we wrote. **It never touches your notes.**
+- **Reversible to zero.** `metalmind uninstall` stops the watcher, restores prior settings, clears shell aliases, and strips every sentinel-bounded block we wrote. **It never touches your notes.**
 
 ## Why it isn't an MCP server
 
@@ -234,48 +234,44 @@ metalmind init --host claude-desktop     # Claude Desktop extension (opt-in, MCP
 
 The wizard walks five steps: prereq check (Python + uv + git + at least one supported host), vault scaffold, Python engines via `uv tool install` (sqlite-vec + fastembed bundled), watcher service (launchd on macOS, systemd on Linux), then per-host stamping. See the [install-flow diagram](https://metalmind.mzyx.dev/#demo) for what each step does.
 
-**Just want to try the memory thesis?** `metalmind init --core` installs the memory surface only - recall, `scribe`, the stamped `CLAUDE.md` block, the rules, and `uninstall`. It skips Serena, the 15 subagents, and the team commands, and it stops asking about the workflow layer. `--core` narrows the defaults, it does not override you - pass `--teams` or `--serena` alongside it and you get those. Re-run `metalmind init` without `--core` whenever you want the rest; nothing is lost by starting small.
+**Just want to try the memory thesis?** `metalmind init --core` installs the memory surface only - recall, `note`, the stamped `CLAUDE.md` block, the rules, and `uninstall`. It skips Serena, the 15 subagents, and the team commands, and it stops asking about the workflow layer. `--core` narrows the defaults, it does not override you - pass `--teams` or `--serena` alongside it and you get those. Re-run `metalmind init` without `--core` whenever you want the rest; nothing is lost by starting small.
 
 ## Requirements
 
 **Supported hosts (v0.9.0+): [Claude Code](https://claude.ai/code), [Codex CLI](https://github.com/openai/codex) (terminal), and [Cursor](https://cursor.com).** On Cursor, recall rides on the `metalmind-recall` skill rather than a session-start hook (the hook is stamped but latent until Cursor restores `sessionStart` additional context). Copilot and Gemini CLI remain on the longer-term roadmap.
 
-**Hosts without a shell.** Claude Desktop chat and the ChatGPT desktop app can't run `tap copper`, so they reach the vault through `metalmind mcp`, a stdio MCP server with recall, note reading and listing, every `scribe` write, and `atium` daily items. `metalmind stamp --host claude-desktop` opens `metalmind.mcpb`, a Claude Desktop extension, for a one-click install, and offers it again after an upgrade. The ChatGPT desktop app reads Codex's `~/.codex/config.toml`, so `--with-mcp` on the Codex host reaches it as well; that also gives Codex CLI the tool schemas, which is why it stays opt-in. Both need the metalmind watcher running on the same machine. claude.ai and ChatGPT on the web or mobile are not supported: they only take remote MCP servers.
+**Hosts without a shell.** Claude Desktop chat and the ChatGPT desktop app can't run `recall`, so they reach the vault through `metalmind mcp`, a stdio MCP server with recall, note reading and listing, every `note` write, and `daily` daily items. `metalmind stamp --host claude-desktop` opens `metalmind.mcpb`, a Claude Desktop extension, for a one-click install, and offers it again after an upgrade. The ChatGPT desktop app reads Codex's `~/.codex/config.toml`, so `--with-mcp` on the Codex host reaches it as well; that also gives Codex CLI the tool schemas, which is why it stays opt-in. Both need the metalmind watcher running on the same machine. claude.ai and ChatGPT on the web or mobile are not supported: they only take remote MCP servers.
 
 - macOS or Linux (WSL2 works; native Windows not supported)
 - At least one supported host: [Claude Code CLI](https://claude.ai/code) v2.1+, Codex CLI, or Cursor
 - Python 3.11+, [uv](https://docs.astral.sh/uv/), git, Node 20+
 
-Run `metalmind pulse` (alias: `doctor`) any time to check environment + install state.
+Run `metalmind doctor` any time to check environment + install state.
 
 ## Commands
 
-Every themed (Scadrial) verb has a classic alias. Both always resolve - theming is cosmetic.
-
-| Scadrial | Classic | What it does |
-|---|---|---|
-| `metalmind init` | `metalmind init` | Interactive setup wizard |
-| `metalmind pulse` | `metalmind doctor` | Verify install state |
-| `metalmind store copper <insight>` | `metalmind save <insight>` | Deposit a decision into the vault |
-| `metalmind tap copper "<query>"` | `metalmind recall "<query>"` | Recall - add `--deep` or `--expand` for more depth |
-| `metalmind burn iron <symbol>` | `metalmind symbol <symbol>` | Find where a symbol is declared |
-| `metalmind burn steel <old> <new>` | `metalmind rename <old> <new>` | Coordinated rename |
-| `metalmind burn zinc "<bug>"` | `metalmind debug "<bug>"` | Dispatch `/team-debug` |
-| `metalmind forge <…>` | `metalmind group <…>` | Cross-repo graph groups; `forge capture-spec` seeds OpenAPI shelf |
-| `metalmind judge status\|enable\|disable` | | Opt-in Jev judgments: coverage refusal and supersede hint on scribe, judged order on tap |
-| `metalmind scribe <verb>` | `metalmind note <verb>` | Vault CRUD: `create \| update \| patch \| supersede \| delete \| archive \| rename \| list \| show \| backfill-type` |
-| `metalmind decide check \| draft \| save \| list` | | Locked decisions for plumb: checks a change against them and saves review decisions to `Work/Decisions/`, JSON on stdin and stdout |
-| `metalmind atium new \| add` | `metalmind daily new \| add` | Future daily notes - `--date today\|tomorrow\|next-workday\|YYYY-MM-DD`, `--from` carries unchecked items |
-| `metalmind gold <note>` | `metalmind scribe archive <note>` | One-shot archive - move note to `Archive/` |
-| `metalmind duralumin` | `metalmind sync` | Commit and push the vault, refusing change sets that look like note loss |
-| `metalmind flare banner\|dialog\|sticky` | `metalmind notify banner\|dialog\|sticky` | macOS desktop notifications |
-| `metalmind routine install eod` | `metalmind routine install eod` | Launchd EOD agent - carries unchecked items to next workday and archives today's note, Mon-Fri |
-| `metalmind release-check` | `metalmind release-check` | Preflight - working tree, branch, version sync, tests, build, stamped-block present |
-| `metalmind burn brass` | `metalmind stamp` | Re-imprint metalmind managed files (upgrade in place) |
-| `metalmind burn tin` | `metalmind verbose` | Toggle verbose recall metadata on/off |
-| `metalmind burn aluminum` | `metalmind uninstall` | Reversible teardown |
-
-Pick a flavor during `init` - it only changes which variant your stamped `CLAUDE.md` recommends to Claude. The CLI always accepts both.
+| Command | What it does |
+|---|---|
+| `metalmind init` | Interactive setup wizard |
+| `metalmind doctor` | Verify install state |
+| `metalmind save <insight>` | Deposit a decision into the vault |
+| `metalmind recall "<query>"` | Recall - add `--deep` or `--expand` for more depth |
+| `metalmind symbol <symbol>` | Find where a symbol is declared |
+| `metalmind rename <old> <new>` | Coordinated rename |
+| `metalmind debug "<bug>"` | Dispatch `/team-debug` |
+| `metalmind group <…>` | Cross-repo graph groups; `group capture-spec` seeds OpenAPI shelf |
+| `metalmind judge status\|enable\|disable` | Opt-in Jev judgments: coverage refusal and supersede hint on note writes, judged order on recall |
+| `metalmind note <verb>` | Vault CRUD: `create \| update \| patch \| supersede \| delete \| archive \| rename \| list \| show \| backfill-type` |
+| `metalmind decide check \| draft \| save \| list` | Locked decisions for plumb: checks a change against them and saves review decisions to `Work/Decisions/`, JSON on stdin and stdout |
+| `metalmind daily new \| add` | Future daily notes - `--date today\|tomorrow\|next-workday\|YYYY-MM-DD`, `--from` carries unchecked items |
+| `metalmind note archive <note>` | One-shot archive - move note to `Archive/` |
+| `metalmind sync` | Commit and push the vault, refusing change sets that look like note loss |
+| `metalmind notify banner\|dialog\|sticky` | macOS desktop notifications |
+| `metalmind routine install eod` | Launchd EOD agent - carries unchecked items to next workday and archives today's note, Mon-Fri |
+| `metalmind release-check` | Preflight - working tree, branch, version sync, tests, build, stamped-block present |
+| `metalmind stamp` | Re-imprint metalmind managed files (upgrade in place) |
+| `metalmind verbose` | Toggle verbose recall metadata on/off |
+| `metalmind uninstall` | Reversible teardown |
 
 ## Under the metalmind
 
@@ -321,3 +317,5 @@ Dev setup lives in [`cli/README.md`](cli/README.md).
 ## License
 
 MIT - see [`LICENSE`](LICENSE). Inspired by Brandon Sanderson's Mistborn Era 1 novels. Not affiliated.
+
+P.S. The name comes from Mistborn, and so does a second set of command names (`tap copper` for `recall`, `burn brass` for `stamp`). That set is the author's own flavor. It still works, but `init` never offers it and the help never lists it; everyone else gets the names above.

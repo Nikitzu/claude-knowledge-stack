@@ -1,4 +1,5 @@
 import { log } from '@clack/prompts';
+import { command } from '../flavor.js';
 
 export interface RetiredCommand {
   replacement: string;
@@ -40,7 +41,7 @@ export function retired(name: string): void {
       '  codegraph is a separate local tool. Install it with:',
       '    curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh',
       '',
-      '  Cross-repo queries stay in metalmind - `metalmind forge` no longer',
+      `  Cross-repo queries stay in metalmind - \`${command('forge')}\` no longer`,
       '  needs graphify and reads your source directly.',
       '',
       '  Run `metalmind doctor` to clear any leftover graphify install.',

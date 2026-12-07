@@ -18,7 +18,7 @@ A note that recall can find quickly is one that's *aligned* on three axes: title
 
 ### Frontmatter discipline (the biggest single lever)
 
-`metalmind scribe` stamps frontmatter automatically when you pipe a body through it - but the fields you pass on the command line shape how recall treats the note for the rest of its life:
+`metalmind note` stamps frontmatter automatically when you pipe a body through it - but the fields you pass on the command line shape how recall treats the note for the rest of its life:
 
 - **`--project <slug>`** - the strongest discoverability signal. Notes with `project: foo` automatically link to `Work/MOCs/foo.md` and surface together. Use a slug, not a label (`metalmind` not `metalmind project`). One project per note.
 - **`--tags a,b,c`** - for cross-cutting *themes*, not categories. `caching`, `auth`, `regression-postmortem` are tags. `metalmind` would be a tag if it weren't already the project - don't double-encode. Three focused tags beat ten generic ones.
@@ -51,15 +51,15 @@ Generic tags are noise. No project = no MOC = orphan in the graph.
 
 ### Repairing frontmatter
 
-A value with `: ` in it, or one that starts with `@`, has to be quoted. Unquoted, the whole frontmatter stops parsing, and recall, `scribe list` and `backfill-type` all treat the note as having none. Fix it through scribe rather than a raw edit:
+A value with `: ` in it, or one that starts with `@`, has to be quoted. Unquoted, the whole frontmatter stops parsing, and recall, `note list` and `backfill-type` all treat the note as having none. Fix it through scribe rather than a raw edit:
 
 ```bash
-metalmind scribe patch learning:carve-out-prs --frontmatter \
+metalmind note patch learning:carve-out-prs --frontmatter \
   --find 'title: Carve-out PRs: fork everything' \
   --replace 'title: "Carve-out PRs: fork everything"' --dry-run
 ```
 
-`--frontmatter` points `--find/--replace` at the frontmatter instead of the body, and it refuses a result that is not valid YAML, dry run included. Notes written before scribe stamped `type:` get it from `metalmind scribe backfill-type`, which adds one line per note and skips any note that already has a `type:` or does not parse. Notes older still, with no `kind:` either, get both from their folder with `metalmind scribe backfill-type --from-folder` (`Archive/Plans/` counts as `Plans/`); notes in folders outside the kind table are listed and left alone.
+`--frontmatter` points `--find/--replace` at the frontmatter instead of the body, and it refuses a result that is not valid YAML, dry run included. Notes written before scribe stamped `type:` get it from `metalmind note backfill-type`, which adds one line per note and skips any note that already has a `type:` or does not parse. Notes older still, with no `kind:` either, get both from their folder with `metalmind note backfill-type --from-folder` (`Archive/Plans/` counts as `Plans/`); notes in folders outside the kind table are listed and left alone.
 
 ### Title and first line
 
@@ -83,9 +83,9 @@ If a future-you scans the first line of the file, can they tell whether it's the
 
 Write wikilinks as plain stems: `[[cache-fingerprints]]`, never `[[learning:cache-fingerprints]]` and never `[[Learnings/cache-fingerprints.md]]`.
 
-A `kind:` prefix inside `[[ ]]` is **broken in Obsidian** - there is no `kind:` link resolver, so `[[learning:slug]]` is read as a filename containing an illegal `:` and a click raises `File name cannot contain any of the following characters: \ / :`. Path links rot the moment the file moves. Stem links resolve vault-wide and `scribe rename` rewrites them cleanly; keep slugs unique so the stem stays unambiguous.
+A `kind:` prefix inside `[[ ]]` is **broken in Obsidian** - there is no `kind:` link resolver, so `[[learning:slug]]` is read as a filename containing an illegal `:` and a click raises `File name cannot contain any of the following characters: \ / :`. Path links rot the moment the file moves. Stem links resolve vault-wide and `note rename` rewrites them cleanly; keep slugs unique so the stem stays unambiguous.
 
-`kind:slug` is a metalmind **CLI argument** form for addressing **existing** notes (`scribe update learning:foo`, `scribe patch learning:foo`, `gold plan:bar`) - it is not wikilink syntax. Note `scribe create` does **not** take `kind:slug`; it takes a plain title plus `--kind` (`scribe create "foo" --kind learning`).
+`kind:slug` is a metalmind **CLI argument** form for addressing **existing** notes (`note update learning:foo`, `note patch learning:foo`, `note archive plan:bar`) - it is not wikilink syntax. Note `note create` does **not** take `kind:slug`; it takes a plain title plus `--kind` (`note create "foo" --kind learning`).
 
 ```markdown
 Reasoning lives in [[silent-fallback-bugs-compound]] -
@@ -102,7 +102,7 @@ the same pattern bit us in [[2026-04-30-metalmind-v0-4-0]].
 ### Anti-patterns to avoid
 
 - **Orphan notes.** A note that nothing links to and that doesn't have a project is invisible to graph traversal. Either link it from a MOC, give it a project, or accept that it's a one-off you may never find again.
-- **Duplicate notes.** The most expensive failure mode: re-deriving what's already in the vault. **Always recall first** (`metalmind tap copper "<topic>" --deep`) before writing - if there's a 50%+ overlap with an existing note, `scribe update` it instead of forking a new one.
+- **Duplicate notes.** The most expensive failure mode: re-deriving what's already in the vault. **Always recall first** (`metalmind recall "<topic>" --deep`) before writing - if there's a 50%+ overlap with an existing note, `note update` it instead of forking a new one.
 - **Inline frontmatter when piping through scribe.** Scribe stamps frontmatter automatically. If your body starts with a `---` block, you'll end up with two - and the second one wins, silently overriding your fields. Body only when piping.
 - **Diary-as-decision.** A daily note (`Daily/YYYY-MM-DD.md`) is a logbook. A learning (`Learnings/<topic>.md`) is a decision. Don't bury reusable insights in a daily - they won't surface in cross-project recall. Promote to a learning when you spot one.
 - **Long notes with multiple topics.** One note = one topic. If a single note answers three questions, recall will return it for all three queries with weak-but-not-best scores. Split.
@@ -160,7 +160,7 @@ The recall log is local-only, opt-in, and never leaves your machine. Don't enabl
 1. **Try 2-3 rephrasings** (see above).
 2. **Run `--list-recent 20`** - sometimes you remember writing it, you just don't remember the topic words. Recent-list often surfaces the right note.
 3. **Check the project MOC** - if the topic is project-scoped, `Work/MOCs/<project>.md` is the curated index.
-4. **Check the watcher** - `metalmind pulse --deep`. If the watcher is down, recall falls back to MCP stdio (~570ms) and the index may be stale.
+4. **Check the watcher** - `metalmind doctor --deep`. If the watcher is down, recall falls back to MCP stdio (~570ms) and the index may be stale.
 5. **`metalmind-vault-rag-doctor --fts`** - surfaces the FTS5 row count. If FTS5 is empty, hybrid retrieval has only the semantic side and BM25 hits go missing.
 
 ### Save what's not there
@@ -179,7 +179,7 @@ Folder-by-intent, not by project. Project affiliation is in the `project:` front
 
 **Anchors:** `kind: plan`. `project: <slug>` for affiliation. `status: active | partially-shipped | archived`.
 
-**Lifecycle:** active while the work is in flight, partially-shipped when most slices ship but residuals remain, archived once it's done. Move archived plans to `Archive/Plans/` via `metalmind gold plan:<slug>` to keep `Plans/` honest.
+**Lifecycle:** active while the work is in flight, partially-shipped when most slices ship but residuals remain, archived once it's done. Move archived plans to `Archive/Plans/` via `metalmind note archive plan:<slug>` to keep `Plans/` honest.
 
 **Anti-pattern:** plans that read like meeting notes. A plan should answer *"what are we shipping, in what order, with what done-criteria"*. If it's just a brain-dump, it's a `Work/` note, not a plan.
 
@@ -211,11 +211,11 @@ Folder-by-intent, not by project. Project affiliation is in the `project:` front
 
 ### `Daily/YYYY-MM-DD.md` - journal entries
 
-**What goes here:** time-bound stuff. End-of-day reflections. Open action items via `metalmind atium add`. The "I noticed X today and want to revisit" thread.
+**What goes here:** time-bound stuff. End-of-day reflections. Open action items via `metalmind daily add`. The "I noticed X today and want to revisit" thread.
 
 **Anchors:** `kind: daily`. Filename is the date.
 
-**Discipline:** scribe writes daily notes only for today (the date guard refuses non-today writes without explicit `--date`). For tomorrow's daily, use `metalmind atium new --date tomorrow`. For action items, `metalmind atium add "<item>" --date <date>` is the canonical surface - not scribe.
+**Discipline:** scribe writes daily notes only for today (the date guard refuses non-today writes without explicit `--date`). For tomorrow's daily, use `metalmind daily new --date tomorrow`. For action items, `metalmind daily add "<item>" --date <date>` is the canonical surface - not scribe.
 
 **The promotion rule:** when a daily entry contains a reusable insight, *promote it* - copy it into a `Learnings/<topic>.md` and reference back. Daily notes age out of recall context faster than learnings; they're a lifelogging surface, not a knowledge base.
 
@@ -225,7 +225,7 @@ Folder-by-intent, not by project. Project affiliation is in the `project:` front
 
 **Anchors:** `kind: inbox`.
 
-**Discipline:** Inbox files untouched >14 days are a triage prompt - `/save` will surface them. Triage means: move the file to the right folder (via `scribe rename`) or archive it. Inbox should not be a permanent home for anything.
+**Discipline:** Inbox files untouched >14 days are a triage prompt - `/save` will surface them. Triage means: move the file to the right folder (via `note rename`) or archive it. Inbox should not be a permanent home for anything.
 
 ### `Memory/` - model-managed context
 
@@ -247,7 +247,7 @@ Folder-by-intent, not by project. Project affiliation is in the `project:` front
 
 **What goes here:** notes whose lifecycle is done. Shipped plans. Sunset projects. Old MOCs.
 
-**Anchors:** `status: archived` (set automatically by `scribe archive` / `gold`). The original folder structure is preserved under `Archive/Plans/`, `Archive/Work/`, etc.
+**Anchors:** `status: archived` (set automatically by `note archive` / `note archive`). The original folder structure is preserved under `Archive/Plans/`, `Archive/Work/`, etc.
 
 **Discipline:** archived ≠ deleted. Recall still searches `Archive/` (with rank penalty) - it answers the "why did we decide X in April?" question. Don't mass-delete; future-you will want the trail.
 
@@ -265,7 +265,7 @@ If you can't answer the three questions in 30 seconds, the note isn't ready to w
 
 ## Syncing the vault
 
-`metalmind sync` (scadrial: `metalmind duralumin`) pulls with rebase, stages everything, checks the change set, commits, pushes, and confirms the remote actually advanced.
+`metalmind sync` pulls with rebase, stages everything, checks the change set, commits, pushes, and confirms the remote actually advanced.
 
 ```bash
 metalmind sync -m "Add speed-alert design note"
@@ -291,13 +291,13 @@ From an agent, `/sync` and `/save-sync` wrap the same command.
 
 ## Using the vault from Claude Desktop or the ChatGPT app
 
-These apps have no shell, so they use the `metalmind mcp` tools instead of `tap copper`.
+These apps have no shell, so they use the `metalmind mcp` tools instead of `recall`.
 
 - **Claude Desktop:** run `metalmind stamp --host claude-desktop` and confirm the install dialog. After a metalmind upgrade, `stamp` (or the automatic re-stamp) offers the new extension once.
 - **ChatGPT desktop app:** run `metalmind stamp --host codex --with-mcp`. The app reads the same `~/.codex/config.toml` as Codex CLI.
 - **Check it:** `metalmind doctor --deep` reports whether the Desktop extension matches the CLI version and whether the Codex entry starts a server that answers.
 
-In a chat, ask the model to recall before it answers ("check my vault for what we decided about X"). Writes go through the same `scribe` code as the CLI, and every write tool takes `dry_run`. Claude Desktop asks before running a write. delete_note is marked destructive and moves the note to the vault's `.trash` unless `hard` is set.
+In a chat, ask the model to recall before it answers ("check my vault for what we decided about X"). Writes go through the same `note` code as the CLI, and every write tool takes `dry_run`. Claude Desktop asks before running a write. delete_note is marked destructive and moves the note to the vault's `.trash` unless `hard` is set.
 
 ---
 
@@ -316,7 +316,7 @@ check: {"regex": "sh -c"}       # or {"command": "no-shell"}
 - **`applies`** names a repo by the name of its top folder, alone for the whole repo or as `repo:glob` for some paths.
 - **`check`** is either a regex matched against added lines, or the name of a command. The command itself lives in `~/.metalmind/config.json` under `decide.commands`, so a note can never make plumb run something you did not list. Exit 0 passes, any other exit is a conflict.
 - **No check:** the decision is unknown unless plumb's decisions verifier passes `--judge`, which asks Jev. Unknown keeps the claim open for you; it never passes.
-- **Locking** happens in plumb when you save a record as locked, or by editing `status:` yourself. `scribe create` and the MCP tools write `active`.
+- **Locking** happens in plumb when you save a record as locked, or by editing `status:` yourself. `note create` and the MCP tools write `active`.
 
 plumb drives `decide check`, `decide draft` and `decide save`; you rarely call them by hand. `metalmind decide list --repo <name>` shows what is in force.
 
@@ -327,7 +327,7 @@ plumb drives `decide check`, `decide draft` and `decide save`; you rarely call t
 - [`architecture.md`](architecture.md) - module overview + how the modules share state.
 - Repo root [`README.md`](../README.md) - module list + comparison matrix.
 - `metalmind --help` - full CLI reference.
-- `metalmind scribe --help` / `metalmind atium --help` - vault-write specifics.
+- `metalmind note --help` / `metalmind daily --help` - vault-write specifics.
 
 ## Intent and metalmind: who owns which knowledge
 

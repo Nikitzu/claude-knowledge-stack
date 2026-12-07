@@ -1,5 +1,6 @@
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
+import { command } from '../flavor.js';
 
 const ACTION_ITEMS_HEADING = '## Action Items';
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -110,7 +111,7 @@ export async function dailyNew(
 
   if (await fileExists(abs)) {
     throw new Error(
-      `daily note already exists: ${relPath} - use 'metalmind atium add' or 'metalmind daily add' to append`,
+      `daily note already exists: ${relPath} - use '${command('atium add')}' to append`,
     );
   }
 
