@@ -6,6 +6,15 @@ The single source of truth for a release is the git tag and the published [npm p
 
 ---
 
+## 0.33.0 - 2026-12-07
+
+### Changed
+
+- **metalmind offers one set of command names: the classic ones.** `init` no longer asks for a theme and installs classic names (`recall`, `note`, `daily`, `stamp`, `group`, `sync`); running it again keeps the flavor already in your config. `--help` lists only classic names, and messages that name a command (`doctor` remediations, the duplicate-note hint, daily-note errors) spell it in your flavor. The README and docs teach classic names only.
+- The Scadrial names are the author's own flavor. They still run for everyone, so nothing that calls them breaks, and an install whose config says `flavor: scadrial` keeps them in help, messages and stamped files.
+
+---
+
 ## 0.32.1 - 2026-12-07
 
 ### Fixed

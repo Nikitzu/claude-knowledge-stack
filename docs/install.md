@@ -25,12 +25,6 @@ metalmind init --host codex
 metalmind init --host all
 ```
 
-Choose the classic command names when it asks, so your agents and these docs use the same words:
-
-```bash
-metalmind init --flavor classic
-```
-
 ## Start small
 
 `--core` installs the memory surface only: recall, notes, the stamped instructions and uninstall. Run `metalmind init` again later for the rest; nothing is lost.
