@@ -48,7 +48,7 @@ describe('watcher dispatch', () => {
     const { installWatcher } = await import('./watcher.js');
     const result = await installWatcher({
       platformOverride: 'darwin',
-      vaultPath: '/v',
+      vaultPath: join(tmp, 'v'),
       watcherBin: '/bin/watcher',
       templatesDir,
       launchAgentsDir,
@@ -60,6 +60,22 @@ describe('watcher dispatch', () => {
     expect(existsSync(result.unitPath)).toBe(true);
   });
 
+  it('creates the log folder the unit appends to', async () => {
+    runCommand.mockResolvedValue(ok());
+    const vaultPath = join(tmp, 'vault');
+
+    const { installWatcher } = await import('./watcher.js');
+    await installWatcher({
+      platformOverride: 'linux',
+      vaultPath,
+      watcherBin: '/bin/watcher',
+      templatesDir,
+      systemdUserDir: join(tmp, 'systemd-user'),
+    });
+
+    expect(existsSync(join(vaultPath, '.metalmind-stack'))).toBe(true);
+  });
+
   it('linux → installs systemd user service', async () => {
     const systemdUserDir = join(tmp, 'systemd-user');
     runCommand.mockResolvedValue(ok());
@@ -67,7 +83,7 @@ describe('watcher dispatch', () => {
     const { installWatcher } = await import('./watcher.js');
     const result = await installWatcher({
       platformOverride: 'linux',
-      vaultPath: '/home/u/Knowledge',
+      vaultPath: join(tmp, 'Knowledge'),
       watcherBin: '/home/u/.local/bin/metalmind-vault-rag-watcher',
       templatesDir,
       systemdUserDir,
@@ -85,7 +101,7 @@ describe('watcher dispatch', () => {
     const { installWatcher } = await import('./watcher.js');
     const result = await installWatcher({
       platformOverride: 'linux',
-      vaultPath: '/v',
+      vaultPath: join(tmp, 'v'),
       watcherBin: '/b',
       templatesDir,
       systemdUserDir,
