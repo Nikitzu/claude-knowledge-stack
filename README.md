@@ -232,7 +232,7 @@ metalmind init --host codex --with-mcp   # Codex + opt-in MCP server (also reach
 metalmind init --host claude-desktop     # Claude Desktop extension (opt-in, MCP tools)
 ```
 
-The wizard walks five steps: prereq check (Python + uv + git + at least one supported host), vault scaffold, Python engines via `uv tool install` (sqlite-vec + fastembed bundled), watcher service (launchd on macOS, systemd on Linux), then per-host stamping. See [Install](https://tools.mzyx.dev/metalmind/docs/install) for what each step does.
+The wizard walks five steps: prereq check (Python + uv + git + at least one supported host), vault scaffold, the retrieval engine from PyPI into its own environment at `~/.metalmind/engine` (sqlite-vec + fastembed bundled), watcher service (launchd on macOS, systemd on Linux), then per-host stamping. See [Install](https://tools.mzyx.dev/metalmind/docs/install) for what each step does.
 
 **Just want to try the memory thesis?** `metalmind init --core` installs the memory surface only - recall, `note`, the stamped `CLAUDE.md` block, the rules, and `uninstall`. It skips Serena, the 15 subagents, and the team commands, and it stops asking about the workflow layer. `--core` narrows the defaults, it does not override you - pass `--teams` or `--serena` alongside it and you get those. Re-run `metalmind init` without `--core` whenever you want the rest; nothing is lost by starting small.
 
@@ -294,7 +294,7 @@ Your notes, embeddings, and code graphs never leave your machine. The only netwo
 metalmind uninstall
 ```
 
-Unloads the watcher service, strips the metalmind managed blocks from `~/.claude/CLAUDE.md`, `<vault>/CLAUDE.md` and `<vault>/AGENTS.md` (user content outside the sentinel markers is preserved), removes the SessionStart hook + its entry in `~/.claude/settings.json` (other hooks stay), strips MCP entries, clears `CLAUDE_CODE_DISABLE_AUTO_MEMORY` from settings, sweeps the retired output-style feature (its two hooks, style files, and skill bundles), and removes shell aliases. Interactive prompts ask whether to also `uv tool uninstall` Serena and `metamind-vault-rag`, and whether to remove the embedding index (keep it if you don't want to re-embed the vault). On a machine that ran the pre-v0.16.0 Qdrant + Ollama stack it also stops those containers, removes `<vault>/.metalmind-stack/`, and offers to drop their volumes.
+Unloads the watcher service, strips the metalmind managed blocks from `~/.claude/CLAUDE.md`, `<vault>/CLAUDE.md` and `<vault>/AGENTS.md` (user content outside the sentinel markers is preserved), removes the SessionStart hook + its entry in `~/.claude/settings.json` (other hooks stay), strips MCP entries, clears `CLAUDE_CODE_DISABLE_AUTO_MEMORY` from settings, sweeps the retired output-style feature (its two hooks, style files, and skill bundles), and removes shell aliases. Interactive prompts ask whether to also `uv tool uninstall` Serena and remove the retrieval engine in `~/.metalmind/engine`, and whether to remove the embedding index (keep it if you don't want to re-embed the vault). On a machine that ran the pre-v0.16.0 Qdrant + Ollama stack it also stops those containers, removes `<vault>/.metalmind-stack/`, and offers to drop their volumes.
 
 **Never touches your notes.**
 

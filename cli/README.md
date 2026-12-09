@@ -85,12 +85,12 @@ Smoke test uses a temp `$HOME`, skips Serena, and asserts every managed file end
 
 ## The Python engine
 
-The retrieval engine is a separate package, [metamind-vault-rag](https://github.com/Nikitzu/metamind-vault-rag), published on PyPI. `metalmind init` and `stamp` install the version pinned in `src/install/vault-rag.ts` (`ENGINE`) with `uv tool install metamind-vault-rag==<pin>`, and run it with `VAULT_STATE_DIR=~/.metalmind`. Binaries on PATH: `metamind-vault-rag-{server,watcher,indexer,doctor,http}`.
+The retrieval engine is a separate package, [metamind-vault-rag](https://github.com/Nikitzu/metamind-vault-rag), published on PyPI. `metalmind init` and `stamp` install the version pinned in `src/install/vault-rag.ts` (`ENGINE`) into metalmind's own environment, `~/.metalmind/engine`, and run it with `VAULT_STATE_DIR=~/.metalmind`. It never uses a shared `uv tool` install, so another tool on the machine that installs the same engine (tzmem does) cannot change metalmind's version. Binaries: `~/.metalmind/engine/bin/metamind-vault-rag-{server,watcher,indexer,doctor,http}`.
 
 To try an engine change before it is published, install the engine checkout over the pinned one:
 
 ```bash
-uv tool install --reinstall --force --from ../metamind-vault-rag metamind-vault-rag
+uv pip install --python ~/.metalmind/engine/bin/python --reinstall ../metamind-vault-rag
 # reload watcher if running:
 launchctl unload ~/Library/LaunchAgents/com.metalmind.vault-indexer.plist   # macOS
 launchctl load ~/Library/LaunchAgents/com.metalmind.vault-indexer.plist

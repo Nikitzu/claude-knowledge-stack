@@ -12,9 +12,8 @@ alias vault-down='docker compose -f "$METALMIND_STACK/compose.yml" down'
 alias vault-status='docker compose -f "$METALMIND_STACK/compose.yml" ps'
 alias vault-logs='docker compose -f "$METALMIND_STACK/compose.yml" logs -f --tail=100'
 
-# Indexer + doctor run as uv-tool-installed bins on PATH
-alias vault-index='metamind-vault-rag-indexer'
-alias vault-doctor='metamind-vault-rag-doctor'
+alias vault-index="$VAULT_STATE_DIR/engine/bin/metamind-vault-rag-indexer"
+alias vault-doctor="$VAULT_STATE_DIR/engine/bin/metamind-vault-rag-doctor"
 
 # Watcher service control - platform-aware
 case "$(uname -s)" in

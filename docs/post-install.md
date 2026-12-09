@@ -22,7 +22,7 @@ metalmind doctor --deep   # end-to-end runtime check
 For a deeper Python-side smoke check (FTS5 row count):
 
 ```bash
-metamind-vault-rag-doctor --fts
+vault-doctor --fts
 ```
 
 Judge health is `metalmind judge status`: it names where the key came from (`TYPESAFE_API_KEY`, macOS Keychain, or `pass`) or says the judge is off.
@@ -52,8 +52,8 @@ Sourced from `~/.metalmind/aliases.sh` via `~/.zshrc` and `~/.bashrc`.
 
 | Alias | What it does |
 |---|---|
-| `vault-index` | Rebuild full index (`metamind-vault-rag-indexer`) |
-| `vault-doctor` | Vault hygiene (`metamind-vault-rag-doctor`) |
+| `vault-index` | Rebuild full index (`~/.metalmind/engine/bin/metamind-vault-rag-indexer`) |
+| `vault-doctor` | Vault hygiene (`~/.metalmind/engine/bin/metamind-vault-rag-doctor`) |
 | `vault-watcher-start` / `vault-watcher-stop` / `vault-watcher-status` | Control the watcher service (launchd on macOS, systemd on Linux) |
 
 ## Upgrading metalmind
@@ -90,7 +90,7 @@ See [`plugins.md`](plugins.md).
 Run `metalmind stamp` - this re-applies all managed blocks without touching your custom content.
 
 **Claude Code doesn't recall from the vault**
-Ensure `metamind-vault-rag-server` is on PATH (`which metamind-vault-rag-server`). Confirm the watcher is running (`vault-watcher-status`). Ask Claude to run `Bash: metalmind recall "test"` directly to verify the CLI path. Tail `~/.metalmind/logs/watcher.log` for Python-side errors.
+Ensure the engine is installed (`ls ~/.metalmind/engine/bin/metamind-vault-rag-server`; `metalmind stamp` installs it). Confirm the watcher is running (`vault-watcher-status`). Ask Claude to run `Bash: metalmind recall "test"` directly to verify the CLI path. Tail `~/.metalmind/logs/watcher.log` for Python-side errors.
 
 **Watcher not auto-reindexing**
 ```bash

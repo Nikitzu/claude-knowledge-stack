@@ -93,7 +93,7 @@ export async function uninstall(opts: UninstallOptions = {}): Promise<void> {
       `  - not remove the Claude Desktop extension (metalmind ${desktopVersion}); only Claude Desktop can, under Settings > Extensions`,
     );
   }
-  log.info('  - optionally uninstall the retrieval engine uv tool (prompt)');
+  log.info('  - optionally remove the retrieval engine in ~/.metalmind/engine (prompt)');
   log.info('  - delete ~/.metalmind/config.json');
   log.info(
     'Will NOT touch: your notes, ~/.claude/agents, ~/.claude/rules, custom content in your CLAUDE.md files, ~/.codex/memories, ~/.codex/rules/default.rules',
@@ -141,7 +141,7 @@ export async function uninstall(opts: UninstallOptions = {}): Promise<void> {
 
     const v = await confirm({
       message:
-        'Also uninstall the retrieval engine (uv tool uninstall - the watcher, indexer, and HTTP recall server)?',
+        'Also remove the retrieval engine (~/.metalmind/engine - the watcher, indexer, and HTTP recall server)?',
       initialValue: true,
     });
     if (isCancel(v)) {

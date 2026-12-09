@@ -161,7 +161,7 @@ The recall log is local-only, opt-in, and never leaves your machine. Don't enabl
 2. **Run `--list-recent 20`** - sometimes you remember writing it, you just don't remember the topic words. Recent-list often surfaces the right note.
 3. **Check the project MOC** - if the topic is project-scoped, `Work/MOCs/<project>.md` is the curated index.
 4. **Check the watcher** - `metalmind doctor --deep`. If the watcher is down, recall falls back to MCP stdio (~570ms) and the index may be stale.
-5. **`metamind-vault-rag-doctor --fts`** - surfaces the FTS5 row count. If FTS5 is empty, hybrid retrieval has only the semantic side and BM25 hits go missing.
+5. **`vault-doctor --fts`** - surfaces the FTS5 row count. If FTS5 is empty, hybrid retrieval has only the semantic side and BM25 hits go missing.
 
 ### Save what's not there
 

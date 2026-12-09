@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { runCommand } from '../util/exec.js';
@@ -5,13 +7,16 @@ import { runCommand } from '../util/exec.js';
 export const ENGINE = { pkg: 'metamind-vault-rag', version: '1.0.0' } as const;
 export const LEGACY_ENGINE_PACKAGE = 'metalmind-vault-rag';
 
-export const VAULT_RAG_PACKAGE = ENGINE.pkg;
-export const VAULT_RAG_SERVER_BIN = `${ENGINE.pkg}-server`;
-export const VAULT_RAG_WATCHER_BIN = `${ENGINE.pkg}-watcher`;
-export const VAULT_RAG_INDEXER_BIN = `${ENGINE.pkg}-indexer`;
-export const VAULT_RAG_DOCTOR_BIN = `${ENGINE.pkg}-doctor`;
-
 export const ENGINE_STATE_DIR = join(homedir(), '.metalmind');
+export const ENGINE_VENV = join(ENGINE_STATE_DIR, 'engine');
+export const ENGINE_PYTHON_RANGE = '>=3.11,<3.15';
+const ENGINE_PYTHON = join(ENGINE_VENV, 'bin', 'python');
+
+const engineBin = (name: string) => join(ENGINE_VENV, 'bin', `${ENGINE.pkg}-${name}`);
+export const VAULT_RAG_SERVER_BIN = engineBin('server');
+export const VAULT_RAG_WATCHER_BIN = engineBin('watcher');
+export const VAULT_RAG_INDEXER_BIN = engineBin('indexer');
+export const VAULT_RAG_DOCTOR_BIN = engineBin('doctor');
 
 export function engineEnv(vaultPath?: string): Record<string, string> {
   return { VAULT_STATE_DIR: ENGINE_STATE_DIR, ...(vaultPath ? { VAULT_PATH: vaultPath } : {}) };
@@ -37,40 +42,54 @@ export async function installedToolVersion(pkg: string): Promise<string | null> 
   return null;
 }
 
+export async function installedEngineVersion(): Promise<string | null> {
+  const res = await runCommand(
+    ENGINE_PYTHON,
+    ['-c', `import importlib.metadata as m; print(m.version('${ENGINE.pkg}'))`],
+    { timeoutMs: 30_000 },
+  );
+  return res.ok ? res.stdout.trim() || null : null;
+}
+
 export async function installVaultRag(
   opts: InstallVaultRagOptions = {},
 ): Promise<InstallVaultRagResult> {
-  const installedVer = await installedToolVersion(ENGINE.pkg);
-  if (!opts.reinstall && installedVer === ENGINE.version) {
+  if (!opts.reinstall && (await installedEngineVersion()) === ENGINE.version) {
     return { installed: false, alreadyInstalled: true };
   }
   if (opts.skipToolInstall) return { installed: false, alreadyInstalled: false };
 
+  const venv = await runCommand(
+    'uv',
+    ['venv', '--clear', '--python', ENGINE_PYTHON_RANGE, ENGINE_VENV],
+    { timeoutMs: 300_000 },
+  );
+  if (!venv.ok) throw new Error(`uv venv ${ENGINE_VENV} failed: ${venv.stderr || venv.stdout}`);
+
   const spec = `${ENGINE.pkg}==${ENGINE.version}`;
-  const force = installedVer !== null || opts.reinstall ? ['--reinstall', '--force'] : [];
-  const res = await runCommand('uv', ['tool', 'install', ...force, spec], { timeoutMs: 900_000 });
-  if (!res.ok) throw new Error(`uv tool install ${spec} failed: ${res.stderr || res.stdout}`);
+  const res = await runCommand('uv', ['pip', 'install', '--python', ENGINE_PYTHON, spec], {
+    timeoutMs: 900_000,
+  });
+  if (!res.ok) throw new Error(`uv pip install ${spec} failed: ${res.stderr || res.stdout}`);
   return { installed: true, alreadyInstalled: false };
 }
 
 export async function resolveWatcherBinPath(): Promise<string> {
-  // Retained for backwards compat; the watcher unit now invokes `uv tool run`
-  // directly so this probe is only used as a sanity check that the package is installed.
-  const res = await runCommand('which', [VAULT_RAG_WATCHER_BIN]);
-  const path = res.stdout.trim();
-  if (!res.ok || !path) {
+  if (!existsSync(VAULT_RAG_WATCHER_BIN)) {
     throw new Error(
-      `${VAULT_RAG_WATCHER_BIN} not found on PATH after install - check uv tool bin dir is on your PATH`,
+      `${VAULT_RAG_WATCHER_BIN} not found; run metalmind stamp to install the engine`,
     );
   }
-  return path;
+  return VAULT_RAG_WATCHER_BIN;
 }
 
 export async function uninstallVaultRag(): Promise<{ uninstalled: boolean }> {
-  let uninstalled = false;
-  for (const pkg of [ENGINE.pkg, LEGACY_ENGINE_PACKAGE]) {
-    if ((await installedToolVersion(pkg)) === null) continue;
-    const res = await runCommand('uv', ['tool', 'uninstall', pkg], { timeoutMs: 60_000 });
+  let uninstalled = existsSync(ENGINE_VENV);
+  await rm(ENGINE_VENV, { recursive: true, force: true });
+  if ((await installedToolVersion(LEGACY_ENGINE_PACKAGE)) !== null) {
+    const res = await runCommand('uv', ['tool', 'uninstall', LEGACY_ENGINE_PACKAGE], {
+      timeoutMs: 60_000,
+    });
     uninstalled = uninstalled || res.ok;
   }
   return { uninstalled };

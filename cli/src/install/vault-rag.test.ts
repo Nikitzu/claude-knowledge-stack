@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CommandResult } from '../util/exec.js';
 
@@ -9,11 +10,18 @@ vi.mock('../util/exec.js', () => ({
   runCommand,
 }));
 
+const rm = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('node:fs/promises', async (orig) => ({
+  ...(await orig<typeof import('node:fs/promises')>()),
+  rm,
+}));
+
 function mockResult(partial: Partial<CommandResult>): CommandResult {
   return { stdout: '', stderr: '', ok: true, exitCode: 0, ...partial };
 }
 
-const { ENGINE, engineEnv, installVaultRag, uninstallVaultRag } = await import('./vault-rag.js');
+const { ENGINE, ENGINE_PYTHON_RANGE, ENGINE_VENV, engineEnv, installVaultRag, uninstallVaultRag } =
+  await import('./vault-rag.js');
 const pinned = `${ENGINE.pkg}==${ENGINE.version}`;
 
 describe('installVaultRag', () => {
@@ -21,72 +29,75 @@ describe('installVaultRag', () => {
     runCommand.mockReset();
   });
 
-  it('skips when the pinned engine version is already installed', async () => {
-    runCommand.mockResolvedValueOnce(
-      mockResult({ stdout: `serena v0.1.4\n${ENGINE.pkg} v${ENGINE.version}\n- watcher\n` }),
-    );
+  it('skips when its own environment already has the pinned version', async () => {
+    runCommand.mockResolvedValueOnce(mockResult({ stdout: `${ENGINE.version}\n` }));
     const r = await installVaultRag();
     expect(r).toEqual({ installed: false, alreadyInstalled: true });
     expect(runCommand).toHaveBeenCalledTimes(1);
+    expect(runCommand.mock.calls[0]?.[0]).toBe(join(ENGINE_VENV, 'bin', 'python'));
   });
 
-  it('installs the pinned version from PyPI when no engine is installed', async () => {
+  it('installs into its own environment, never the shared uv tool', async () => {
     runCommand
-      .mockResolvedValueOnce(mockResult({ stdout: 'serena v0.1.4\n' }))
+      .mockResolvedValueOnce(mockResult({ ok: false }))
+      .mockResolvedValueOnce(mockResult({}))
       .mockResolvedValueOnce(mockResult({}));
     const r = await installVaultRag();
     expect(r.installed).toBe(true);
-    expect(runCommand.mock.calls[1]).toEqual([
-      'uv',
-      ['tool', 'install', pinned],
-      expect.anything(),
-    ]);
-  });
-
-  it('does not take a tool whose name only starts with the engine name', async () => {
-    runCommand
-      .mockResolvedValueOnce(mockResult({ stdout: `${ENGINE.pkg}-extra v${ENGINE.version}\n` }))
-      .mockResolvedValueOnce(mockResult({}));
-    const r = await installVaultRag();
-    expect(r.installed).toBe(true);
-  });
-
-  it('force-reinstalls when another engine version is installed', async () => {
-    runCommand
-      .mockResolvedValueOnce(mockResult({ stdout: `${ENGINE.pkg} v0.10.1\n` }))
-      .mockResolvedValueOnce(mockResult({}));
-    await installVaultRag();
     expect(runCommand.mock.calls[1]?.[1]).toEqual([
-      'tool',
+      'venv',
+      '--clear',
+      '--python',
+      ENGINE_PYTHON_RANGE,
+      ENGINE_VENV,
+    ]);
+    expect(runCommand.mock.calls[2]?.[1]).toEqual([
+      'pip',
       'install',
-      '--reinstall',
-      '--force',
+      '--python',
+      join(ENGINE_VENV, 'bin', 'python'),
       pinned,
     ]);
+    expect(runCommand.mock.calls.some((c) => c[1]?.[0] === 'tool')).toBe(false);
   });
 
-  it('throws with the package spec when uv fails', async () => {
+  it('rebuilds the environment when another version is in it', async () => {
     runCommand
-      .mockResolvedValueOnce(mockResult({ stdout: '' }))
+      .mockResolvedValueOnce(mockResult({ stdout: '0.10.1\n' }))
+      .mockResolvedValueOnce(mockResult({}))
+      .mockResolvedValueOnce(mockResult({}));
+    const r = await installVaultRag();
+    expect(r.installed).toBe(true);
+    expect(runCommand.mock.calls[1]?.[1]?.[0]).toBe('venv');
+  });
+
+  it('throws with the package spec when the install fails', async () => {
+    runCommand
+      .mockResolvedValueOnce(mockResult({ ok: false }))
+      .mockResolvedValueOnce(mockResult({}))
       .mockResolvedValueOnce(mockResult({ ok: false, stderr: 'no matching distribution' }));
     await expect(installVaultRag()).rejects.toThrow(pinned);
   });
 });
 
 describe('uninstallVaultRag', () => {
-  beforeEach(() => runCommand.mockReset());
+  beforeEach(() => {
+    runCommand.mockReset();
+    rm.mockReset();
+  });
 
-  it('removes the engine and the legacy bundled engine when both are installed', async () => {
+  it('removes its own environment and the legacy engine, and leaves the shared tool alone', async () => {
     const list = mockResult({ stdout: `${ENGINE.pkg} v1.0.0\nmetalmind-vault-rag v0.11.1\n` });
     runCommand.mockImplementation(async (_cmd, args) =>
       args?.[1] === 'list' ? list : mockResult({}),
     );
     const r = await uninstallVaultRag();
     expect(r.uninstalled).toBe(true);
+    expect(rm).toHaveBeenCalledWith(ENGINE_VENV, { recursive: true, force: true });
     const removed = runCommand.mock.calls
       .filter((c) => c[1]?.[1] === 'uninstall')
       .map((c) => c[1][2]);
-    expect(removed).toEqual([ENGINE.pkg, 'metalmind-vault-rag']);
+    expect(removed).toEqual(['metalmind-vault-rag']);
   });
 });
 

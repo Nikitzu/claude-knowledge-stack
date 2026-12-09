@@ -355,7 +355,7 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
   if (vaultRag.alreadyInstalled)
     log.info(`  ${ENGINE.pkg} ${ENGINE.version} already installed - skipped`);
   if (vaultRag.installed)
-    log.success(`  uv tool install ${ENGINE.pkg}==${ENGINE.version} complete`);
+    log.success(`  installed ${ENGINE.pkg} ${ENGINE.version} into ~/.metalmind/engine`);
 
   if (opts.skipWatcher) {
     log.warn('Skipping watcher install (opts.skipWatcher)');
