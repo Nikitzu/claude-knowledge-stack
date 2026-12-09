@@ -29,9 +29,7 @@
     "dev": "tsx src/cli.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:smoke": "pnpm build && pnpm link --global >/dev/null 2>&1 && ./test/integration/smoke.sh",
-    "test:python": "cd ../packages/vault-rag && uv run --extra dev pytest tests/",
-    "typecheck": "tsc --noEmit",
+    "test:smoke": "pnpm build && pnpm link --global >/dev/null 2>&1 && ./test/integration/smoke.sh",    "typecheck": "tsc --noEmit",
     "prepack": "tsup && node scripts/pack-mcpb.mjs"
   },
   "dependencies": {

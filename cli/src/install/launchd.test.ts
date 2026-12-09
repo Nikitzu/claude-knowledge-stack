@@ -61,7 +61,7 @@ describe('launchd watcher', () => {
 
     const result = await installLaunchdWatcher({
       vaultPath: '/Users/me/Knowledge',
-      watcherBin: '/opt/homebrew/bin/metalmind-vault-rag-watcher',
+      watcherBin: '/opt/homebrew/bin/metamind-vault-rag-watcher',
       templatesDir,
       launchAgentsDir,
     });
@@ -69,7 +69,7 @@ describe('launchd watcher', () => {
     expect(result.wrotePlist).toBe(true);
     expect(result.loaded).toBe(true);
     const contents = await readFile(result.plistPath, 'utf8');
-    expect(contents).toContain('<string>/opt/homebrew/bin/metalmind-vault-rag-watcher</string>');
+    expect(contents).toContain('<string>/opt/homebrew/bin/metamind-vault-rag-watcher</string>');
     expect(contents).toContain('/Users/me/Knowledge/.metalmind-stack');
     expect(contents).not.toContain('{{');
   });
@@ -85,7 +85,7 @@ describe('launchd watcher', () => {
     const { installLaunchdWatcher } = await import('./launchd.js');
     const result = await installLaunchdWatcher({
       vaultPath: '/v',
-      watcherBin: '/u/metalmind-vault-rag-watcher',
+      watcherBin: '/u/metamind-vault-rag-watcher',
       templatesDir,
       launchAgentsDir,
     });
@@ -93,7 +93,7 @@ describe('launchd watcher', () => {
     expect(result.wrotePlist).toBe(true);
     const contents = await readFile(plistPath, 'utf8');
     expect(contents).not.toBe('<!-- stale -->\n');
-    expect(contents).toContain('/u/metalmind-vault-rag-watcher');
+    expect(contents).toContain('/u/metamind-vault-rag-watcher');
     expect(runCommand.mock.calls[0]?.[1]?.[0]).toBe('unload');
     expect(runCommand.mock.calls[1]?.[1]?.[0]).toBe('load');
   });
@@ -128,7 +128,7 @@ describe('launchd watcher', () => {
     const { installLaunchdWatcher } = await import('./launchd.js');
     const result = await installLaunchdWatcher({
       vaultPath: '/v',
-      watcherBin: '/u/metalmind-vault-rag-watcher',
+      watcherBin: '/u/metamind-vault-rag-watcher',
       templatesDir,
       launchAgentsDir,
     });
@@ -143,7 +143,7 @@ describe('launchd watcher', () => {
     const { installLaunchdWatcher } = await import('./launchd.js');
     const result = await installLaunchdWatcher({
       vaultPath: '/v',
-      watcherBin: '/u/metalmind-vault-rag-watcher',
+      watcherBin: '/u/metamind-vault-rag-watcher',
       templatesDir,
       launchAgentsDir,
       skipLoad: true,
@@ -187,7 +187,7 @@ describe('launchd watcher', () => {
     await expect(
       installLaunchdWatcher({
         vaultPath: '/v',
-        watcherBin: '/u/metalmind-vault-rag-watcher',
+        watcherBin: '/u/metamind-vault-rag-watcher',
         templatesDir,
         launchAgentsDir,
         skipLoad: true,

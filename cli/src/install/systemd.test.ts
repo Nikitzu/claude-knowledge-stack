@@ -53,7 +53,7 @@ Environment=PATH={{PATH_VALUE}}
     const { installSystemdWatcher } = await import('./systemd.js');
     const result = await installSystemdWatcher({
       vaultPath: '/home/alice/Knowledge',
-      watcherBin: '/home/alice/.local/bin/metalmind-vault-rag-watcher',
+      watcherBin: '/home/alice/.local/bin/metamind-vault-rag-watcher',
       templatesDir,
       systemdUserDir,
     });
@@ -61,7 +61,7 @@ Environment=PATH={{PATH_VALUE}}
     expect(result.wroteService).toBe(true);
     expect(result.enabled).toBe(true);
     const contents = await readFile(result.servicePath, 'utf8');
-    expect(contents).toContain('ExecStart=/home/alice/.local/bin/metalmind-vault-rag-watcher');
+    expect(contents).toContain('ExecStart=/home/alice/.local/bin/metamind-vault-rag-watcher');
     expect(contents).toContain('VAULT_PATH=/home/alice/Knowledge');
     expect(contents).not.toContain('{{');
   });

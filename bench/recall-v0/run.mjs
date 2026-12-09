@@ -199,11 +199,11 @@ async function runScale(scale, port, questions) {
 
   // One-shot index first so HTTP serves a populated collection.
   process.stdout.write(`[scale=${scale}] indexing ${scale} notes into ${collection}…\n`);
-  await runOnce('metalmind-vault-rag-indexer', env, tmpRoot);
+  await runOnce('metamind-vault-rag-indexer', env, tmpRoot);
 
   // Spawn watcher (HTTP server co-hosted) in the background.
   process.stdout.write(`[scale=${scale}] starting watcher on port ${port}…\n`);
-  const watcher = spawn('metalmind-vault-rag-watcher', [], {
+  const watcher = spawn('metamind-vault-rag-watcher', [], {
     env,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -251,8 +251,8 @@ async function runScale(scale, port, questions) {
     } else {
       process.stdout.write(
         `[scale=${scale}] rerank=DISABLED - ONNX rerank deps not installed in the watcher venv.\n` +
-        `  Install with \`uv pip install --python <venv>/bin/python "metalmind-vault-rag[rerank]"\`\n` +
-        `  or \`uv sync --extra rerank\` from packages/vault-rag. The rr column will be left null.\n`,
+        `  Install with \`uv pip install --python <venv>/bin/python "metamind-vault-rag[rerank]"\`\n` +
+        `  or \`uv sync --extra rerank\` in the metamind-vault-rag checkout. The rr column will be left null.\n`,
       );
     }
   }

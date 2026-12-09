@@ -12,7 +12,7 @@ Tested on macOS 14+ (Apple Silicon; Intel Macs should work) and Ubuntu 22.04+ / 
 
 ## uv
 
-Fast Python package manager from Astral. The wizard uses it to install `metalmind-vault-rag` (and its embedded sqlite-vec + fastembed deps) into an isolated tool venv at `~/.local/share/uv/tools/`.
+Fast Python package manager from Astral. The wizard uses it to install `metamind-vault-rag` (and its embedded sqlite-vec + fastembed deps) into an isolated tool venv at `~/.local/share/uv/tools/`.
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh

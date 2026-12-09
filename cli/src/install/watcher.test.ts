@@ -84,7 +84,7 @@ describe('watcher dispatch', () => {
     const result = await installWatcher({
       platformOverride: 'linux',
       vaultPath: join(tmp, 'Knowledge'),
-      watcherBin: '/home/u/.local/bin/metalmind-vault-rag-watcher',
+      watcherBin: '/home/u/.local/bin/metamind-vault-rag-watcher',
       templatesDir,
       systemdUserDir,
     });
@@ -93,7 +93,7 @@ describe('watcher dispatch', () => {
     expect(result.unitPath.endsWith('metalmind-vault-indexer.service')).toBe(true);
     expect(result.wroteUnit).toBe(true);
     const contents = await readFile(result.unitPath, 'utf8');
-    expect(contents).toContain('ExecStart=/home/u/.local/bin/metalmind-vault-rag-watcher');
+    expect(contents).toContain('ExecStart=/home/u/.local/bin/metamind-vault-rag-watcher');
   });
 
   it('linux skipStart writes unit without enabling', async () => {

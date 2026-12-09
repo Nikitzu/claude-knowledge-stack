@@ -372,7 +372,7 @@ async function main() {
   } else {
     process.stdout.write('indexing…\n');
     const indexStart = performance.now();
-    await runOnce('metalmind-vault-rag-indexer', env, tmpRoot, args.indexHours * 60 * 60_000);
+    await runOnce('metamind-vault-rag-indexer', env, tmpRoot, args.indexHours * 60 * 60_000);
     indexElapsedSec = (performance.now() - indexStart) / 1000;
     process.stdout.write(`indexed in ${indexElapsedSec.toFixed(1)}s\n`);
     if (args.keepIndex) {
@@ -384,7 +384,7 @@ async function main() {
     }
   }
 
-  const watcher = spawn('metalmind-vault-rag-watcher', [], {
+  const watcher = spawn('metamind-vault-rag-watcher', [], {
     env,
     stdio: ['ignore', 'ignore', 'ignore'],
   });
@@ -405,7 +405,7 @@ async function main() {
       throw new Error(
         'the [rerank] extra is not installed in the watcher venv. Without it the rerank pass ' +
           'silently returns embedder ordering and the column would mirror hybrid. Install with ' +
-          "`uv tool install --force --reinstall 'metalmind-vault-rag[rerank]'` and rerun.",
+          "`uv tool install --force --reinstall 'metamind-vault-rag[rerank]'` and rerun.",
       );
     }
     process.stdout.write('rerank=engaged (cross-encoder loadable)\n');

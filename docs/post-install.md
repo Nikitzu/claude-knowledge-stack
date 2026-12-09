@@ -22,7 +22,7 @@ metalmind doctor --deep   # end-to-end runtime check
 For a deeper Python-side smoke check (FTS5 row count):
 
 ```bash
-metalmind-vault-rag-doctor --fts
+metamind-vault-rag-doctor --fts
 ```
 
 Judge health is `metalmind judge status`: it names where the key came from (`TYPESAFE_API_KEY`, macOS Keychain, or `pass`) or says the judge is off.
@@ -32,7 +32,7 @@ Judge health is `metalmind judge status`: it names where the key came from (`TYP
 `metalmind recall` has two transport paths:
 
 1. **HTTP fast-path** (default, ~170ms median): hits the loopback endpoint co-hosted inside the watcher process - no Python spawn, no MCP handshake. `127.0.0.1:17317` only; nothing leaves your machine.
-2. **Stdio MCP fallback** (~570ms): spawns `metalmind-vault-rag-server` via stdio if the HTTP endpoint is down (watcher not running, port in use, etc).
+2. **Stdio MCP fallback** (~570ms): spawns `metamind-vault-rag-server` via stdio if the HTTP endpoint is down (watcher not running, port in use, etc).
 
 You never need to pick - the CLI tries HTTP first and falls back automatically. Override the endpoint with `METALMIND_RECALL_HTTP=...` if you want.
 
@@ -44,7 +44,7 @@ In Claude Code, ask a conceptual question - Claude should call `Bash: metalmind 
 /save
 ```
 
-Paste a decision or insight. Claude proposes a filename, folder, and wikilinks; you approve; it writes to the vault. `metalmind save` synchronously reindexes the new note via `metalmind-vault-rag-indexer --paths`, so recall sees it immediately. The watcher picks up changes from outside metalmind (editor saves, git pulls) within ~3 seconds.
+Paste a decision or insight. Claude proposes a filename, folder, and wikilinks; you approve; it writes to the vault. `metalmind save` synchronously reindexes the new note via `metamind-vault-rag-indexer --paths`, so recall sees it immediately. The watcher picks up changes from outside metalmind (editor saves, git pulls) within ~3 seconds.
 
 ## Shell aliases
 
@@ -52,8 +52,8 @@ Sourced from `~/.metalmind/aliases.sh` via `~/.zshrc` and `~/.bashrc`.
 
 | Alias | What it does |
 |---|---|
-| `vault-index` | Rebuild full index (`metalmind-vault-rag-indexer`) |
-| `vault-doctor` | Vault hygiene (`metalmind-vault-rag-doctor`) |
+| `vault-index` | Rebuild full index (`metamind-vault-rag-indexer`) |
+| `vault-doctor` | Vault hygiene (`metamind-vault-rag-doctor`) |
 | `vault-watcher-start` / `vault-watcher-stop` / `vault-watcher-status` | Control the watcher service (launchd on macOS, systemd on Linux) |
 
 ## Upgrading metalmind
@@ -90,7 +90,7 @@ See [`plugins.md`](plugins.md).
 Run `metalmind stamp` - this re-applies all managed blocks without touching your custom content.
 
 **Claude Code doesn't recall from the vault**
-Ensure `metalmind-vault-rag-server` is on PATH (`which metalmind-vault-rag-server`). Confirm the watcher is running (`vault-watcher-status`). Ask Claude to run `Bash: metalmind recall "test"` directly to verify the CLI path. Tail `~/.metalmind/logs/watcher.log` for Python-side errors.
+Ensure `metamind-vault-rag-server` is on PATH (`which metamind-vault-rag-server`). Confirm the watcher is running (`vault-watcher-status`). Ask Claude to run `Bash: metalmind recall "test"` directly to verify the CLI path. Tail `~/.metalmind/logs/watcher.log` for Python-side errors.
 
 **Watcher not auto-reindexing**
 ```bash
@@ -111,5 +111,5 @@ Edit `~/.claude/settings.json` `permissions.allow` to auto-approve additional Se
 ## Updating engines
 
 - Serena: `uv tool install --upgrade serena-agent`
-- vault-rag: `uv tool install --reinstall --force --from <metalmind-repo>/packages/vault-rag metalmind-vault-rag` (or `metalmind init` again)
+- Retrieval engine: `metalmind stamp` reinstalls the version this metalmind pins (`metamind-vault-rag` on PyPI)
 

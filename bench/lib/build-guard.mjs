@@ -2,7 +2,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_PKG = join(HERE, '..', '..', 'packages', 'vault-rag');
+const REPO_PKG = resolve(
+  process.env.METALMIND_ENGINE_REPO ?? join(HERE, '..', '..', '..', 'metamind-vault-rag'),
+);
 
 export function devVenvBin() {
   return join(REPO_PKG, '.venv', 'bin');
@@ -28,7 +30,7 @@ export async function assertBuildUnderTest(endpoint, { allowAny = false, quiet =
 
   if (!servingRepo && !allowAny) {
     throw new Error(
-      `the watcher on ${endpoint} is metalmind-vault-rag ${health.version} loaded from\n` +
+      `the watcher on ${endpoint} is metamind-vault-rag ${health.version} loaded from\n` +
         `  ${health.module}\n` +
         'which is not this checkout, because the watcher is spawned by name and PATH chose it.\n' +
         'Results would describe that build, not your working tree. Version alone does not\n' +
