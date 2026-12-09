@@ -11,7 +11,7 @@
 
 Every `claude` invocation is a first meeting. Yesterday's architectural call, the reason you rejected that library, the 40-minute debug you just finished - gone by tomorrow. **Memory** is metalmind's headline. **Vault sync** (guarded git push), **code intelligence** (cross-repo graphs, symbol nav, coordinated rename), and **daily workflow** (action-item carry-forward, EOD routines) ship with it - every module integrated through one vault, one CLI, one stamped `CLAUDE.md` rule.
 
-Website: **[metalmind.mzyx.dev](https://metalmind.mzyx.dev)**
+Website: **[tools.mzyx.dev/metalmind](https://tools.mzyx.dev/metalmind)**
 
 ## What's in the standard library
 
@@ -42,8 +42,7 @@ This bar refuses, by construction, anything that would make metalmind a chat ass
 metalmind pays off when your knowledge lives across **more than one repo**. A single-repo user gets a lot from Claude Code's native `/memory` - text in `CLAUDE.md`, free, no moving parts. A multi-repo engineer - same vault across every project, decisions that outlive any single codebase, code graphs that cross service boundaries - is who metalmind is built for.
 
 - **One vault, every project.** `project:` frontmatter plus a MOC per project. A decision written in repo A surfaces when you `recall` in repo B if it's topically relevant. Native `CLAUDE.md` is scoped per-project; learnings don't cross-pollinate.
-- **Cross-repo code graph via forge.** `metalmind group` builds one graph across every repo in a group. HTTP-route edges connect a caller in one service to a handler in another - Claude native has no concept of "the other service's code." More on the [forge page](https://metalmind.mzyx.dev/forge).
-- **Knowledge that compounds.** Each new project starts with every learning you've documented elsewhere. `Learnings/` is intentionally flat - "CLIs should never paste weird package-manager invocations" applies to every repo. With native memory you'd copy-paste the insight into every project's `CLAUDE.md` separately.
+- **Cross-repo code graph via forge.** `metalmind group` builds one graph across every repo in a group. HTTP-route edges connect a caller in one service to a handler in another - Claude native has no concept of "the other service's code."- **Knowledge that compounds.** Each new project starts with every learning you've documented elsewhere. `Learnings/` is intentionally flat - "CLIs should never paste weird package-manager invocations" applies to every repo. With native memory you'd copy-paste the insight into every project's `CLAUDE.md` separately.
 - **Decisions that outlive the codebase.** Repos get archived, rewritten, replaced. The vault doesn't - plain markdown in your own directory, searchable forever.
 
 **Where native `/memory` still wins:** solo repo, under ~50 notes of context, no historical lookback needed. Below that break-even, it's simpler and free. metalmind earns its install cost when you've got more to remember than a single `CLAUDE.md` can cheaply hold.
@@ -233,7 +232,7 @@ metalmind init --host codex --with-mcp   # Codex + opt-in MCP server (also reach
 metalmind init --host claude-desktop     # Claude Desktop extension (opt-in, MCP tools)
 ```
 
-The wizard walks five steps: prereq check (Python + uv + git + at least one supported host), vault scaffold, Python engines via `uv tool install` (sqlite-vec + fastembed bundled), watcher service (launchd on macOS, systemd on Linux), then per-host stamping. See the [install-flow diagram](https://metalmind.mzyx.dev/#demo) for what each step does.
+The wizard walks five steps: prereq check (Python + uv + git + at least one supported host), vault scaffold, Python engines via `uv tool install` (sqlite-vec + fastembed bundled), watcher service (launchd on macOS, systemd on Linux), then per-host stamping. See [Install](https://tools.mzyx.dev/metalmind/docs/install) for what each step does.
 
 **Just want to try the memory thesis?** `metalmind init --core` installs the memory surface only - recall, `note`, the stamped `CLAUDE.md` block, the rules, and `uninstall`. It skips Serena, the 15 subagents, and the team commands, and it stops asking about the workflow layer. `--core` narrows the defaults, it does not override you - pass `--teams` or `--serena` alongside it and you get those. Re-run `metalmind init` without `--core` whenever you want the rest; nothing is lost by starting small.
 

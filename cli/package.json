@@ -8,7 +8,7 @@
     "url": "git+https://github.com/Nikitzu/metalmind.git",
     "directory": "cli"
   },
-  "homepage": "https://metalmind.mzyx.dev",
+  "homepage": "https://tools.mzyx.dev/metalmind",
   "bugs": {
     "url": "https://github.com/Nikitzu/metalmind/issues"
   },
