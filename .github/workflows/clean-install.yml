@@ -1,0 +1,83 @@
+name: Clean install
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  clean-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Pack metalmind the way npm publishes it
+        run: |
+          pnpm install --frozen-lockfile
+          cd cli && pnpm pack --pack-destination "$RUNNER_TEMP"
+
+      - name: Install it globally like a new user
+        run: npm install -g "$RUNNER_TEMP"/metalmind-*.tgz
+
+      - name: Stand in for Claude Code
+        run: |
+          mkdir -p "$HOME/.local/bin" "$HOME/.claude"
+          printf '#!/bin/sh\necho "2.1.0 (Claude Code)"\n' > "$HOME/.local/bin/claude"
+          chmod +x "$HOME/.local/bin/claude"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Start a user systemd session
+        if: runner.os == 'Linux'
+        run: |
+          sudo loginctl enable-linger "$USER"
+          for i in $(seq 1 30); do [ -S "/run/user/$(id -u)/bus" ] && break; sleep 1; done
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+
+      - name: metalmind init
+        run: |
+          metalmind init -y --vault-path "$HOME/Knowledge" --host claude --no-serena --no-git \
+            --no-judge --no-teams --memory-routing vault-only --no-eod-hook --no-notifications \
+            --no-auto-install-uv
+
+      - name: Watcher is running
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            systemctl --user is-active metalmind-vault-indexer.service
+          else
+            launchctl print "gui/$(id -u)/com.metalmind.vault-indexer" | grep -q "state = running"
+          fi
+
+      - name: Save a note and find it with recall
+        run: |
+          echo "The quokka ledger records which marsupials visited the clean install test." \
+            | metalmind scribe create "Quokka ledger" --kind inbox
+          for i in $(seq 1 60); do
+            if metalmind tap copper "quokka ledger marsupials" --files 2>/dev/null | grep -q "quokka-ledger"; then
+              echo "found after $((i * 5))s"; exit 0
+            fi
+            sleep 5
+          done
+          echo "recall never found the note"; exit 1
+
+      - name: Watcher logs
+        if: failure()
+        run: |
+          tail -50 "$HOME/Knowledge/.metalmind-stack/watcher.err" || true
+          tail -20 "$HOME/Knowledge/.metalmind-stack/watcher.log" || true
+          if [ "$RUNNER_OS" = Linux ]; then journalctl --user -u metalmind-vault-indexer --no-pager | tail -30; fi
