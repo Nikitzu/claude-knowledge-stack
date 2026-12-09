@@ -6,9 +6,8 @@ function fake(over: Partial<MigrationDeps> = {}) {
   const deps: MigrationDeps = {
     legacyVersion: async () => '0.11.1',
     legacyWatcherBin: async () => '/bin/metalmind-vault-rag-watcher',
-    hadRerank: async () => false,
-    install: async (extras) => {
-      calls.push(`install[${extras.join(',')}]`);
+    install: async () => {
+      calls.push('install');
     },
     newWatcherBin: async () => '/bin/metamind-vault-rag-watcher',
     writeWatcher: async (bin) => {
@@ -38,17 +37,11 @@ describe('migrateEngine', () => {
     const { deps, calls } = fake();
     expect(await migrateEngine(deps)).toEqual({ status: 'migrated' });
     expect(calls).toEqual([
-      'install[]',
+      'install',
       'watcher /bin/metamind-vault-rag-watcher',
       'recall',
       'remove-legacy',
     ]);
-  });
-
-  it('keeps the rerank extra', async () => {
-    const { deps, calls } = fake({ hadRerank: async () => true });
-    await migrateEngine(deps);
-    expect(calls[0]).toBe('install[rerank]');
   });
 
   it('leaves everything as it was when the install fails', async () => {

@@ -2,7 +2,6 @@ import { recallAuthHeaders } from '../backends/recall-token.js';
 import { runCommand } from '../util/exec.js';
 import {
   ENGINE,
-  hasRerankExtraInstalled,
   installedToolVersion,
   installVaultRag,
   LEGACY_ENGINE_PACKAGE,
@@ -20,8 +19,7 @@ export type MigrationResult =
 export interface MigrationDeps {
   legacyVersion: () => Promise<string | null>;
   legacyWatcherBin: () => Promise<string>;
-  hadRerank: () => Promise<boolean>;
-  install: (extras: string[]) => Promise<void>;
+  install: () => Promise<void>;
   newWatcherBin: () => Promise<string>;
   writeWatcher: (watcherBin: string) => Promise<void>;
   recallAnswers: () => Promise<boolean>;
@@ -56,9 +54,8 @@ export function defaultMigrationDeps(vaultPath: string, endpoint: string): Migra
     legacyVersion: () => installedToolVersion(LEGACY_ENGINE_PACKAGE),
     legacyWatcherBin: async () =>
       (await runCommand('which', [`${LEGACY_ENGINE_PACKAGE}-watcher`])).stdout.trim(),
-    hadRerank: hasRerankExtraInstalled,
-    install: async (extras) => {
-      await installVaultRag({ extras });
+    install: async () => {
+      await installVaultRag();
     },
     newWatcherBin: resolveWatcherBinPath,
     writeWatcher: async (watcherBin) => {
@@ -81,7 +78,7 @@ export async function migrateEngine(deps: MigrationDeps): Promise<MigrationResul
   });
 
   try {
-    await deps.install((await deps.hadRerank()) ? ['rerank'] : []);
+    await deps.install();
   } catch (err) {
     return fail('install', err);
   }

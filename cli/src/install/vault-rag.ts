@@ -20,7 +20,6 @@ export function engineEnv(vaultPath?: string): Record<string, string> {
 export interface InstallVaultRagOptions {
   skipToolInstall?: boolean;
   reinstall?: boolean;
-  extras?: string[];
 }
 
 export interface InstallVaultRagResult {
@@ -38,31 +37,16 @@ export async function installedToolVersion(pkg: string): Promise<string | null> 
   return null;
 }
 
-/** Probe the installed vault-rag venv for the `[rerank]` extra. Returns true
- *  iff `onnxruntime` is importable there - i.e. the user opted into the
- *  rerank tier at some point. Lets `stamp` preserve that state on
- *  upgrade-triggered reinstall instead of silently dropping the extra.
- *  (v0.5.2 swapped FlagEmbedding/torch for onnxruntime - same probe shape.) */
-export async function hasRerankExtraInstalled(): Promise<boolean> {
-  const res = await runCommand(
-    'uv',
-    ['tool', 'run', '--from', VAULT_RAG_PACKAGE, 'python', '-c', 'import onnxruntime'],
-    { timeoutMs: 15_000 },
-  );
-  return res.ok;
-}
-
 export async function installVaultRag(
   opts: InstallVaultRagOptions = {},
 ): Promise<InstallVaultRagResult> {
-  const extras = opts.extras ?? [];
   const installedVer = await installedToolVersion(ENGINE.pkg);
-  if (!opts.reinstall && extras.length === 0 && installedVer === ENGINE.version) {
+  if (!opts.reinstall && installedVer === ENGINE.version) {
     return { installed: false, alreadyInstalled: true };
   }
   if (opts.skipToolInstall) return { installed: false, alreadyInstalled: false };
 
-  const spec = `${ENGINE.pkg}${extras.length ? `[${extras.join(',')}]` : ''}==${ENGINE.version}`;
+  const spec = `${ENGINE.pkg}==${ENGINE.version}`;
   const force = installedVer !== null || opts.reinstall ? ['--reinstall', '--force'] : [];
   const res = await runCommand('uv', ['tool', 'install', ...force, spec], { timeoutMs: 900_000 });
   if (!res.ok) throw new Error(`uv tool install ${spec} failed: ${res.stderr || res.stdout}`);

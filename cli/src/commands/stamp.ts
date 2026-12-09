@@ -13,12 +13,7 @@ import { cleanupOutputStyle } from '../install/output-style-cleanup.js';
 import { applyMemoryRouting, applyMetalmindSessionStartHook } from '../install/settings.js';
 import { copyClaudeHooks, copyClaudeTemplates, stampClaudeMd } from '../install/templates.js';
 import { setupVault } from '../install/vault.js';
-import {
-  ENGINE,
-  hasRerankExtraInstalled,
-  installVaultRag,
-  resolveWatcherBinPath,
-} from '../install/vault-rag.js';
+import { ENGINE, installVaultRag, resolveWatcherBinPath } from '../install/vault-rag.js';
 import { installWatcher } from '../install/watcher.js';
 import { scribeBackfillType, typeGapSummary } from '../scribe/scribe.js';
 import { awaitIndexStatus, promptRebuildIfStale } from './index-cmd.js';
@@ -221,16 +216,10 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
     let ragReinstalled = false;
     log.step(`Retrieval engine (${ENGINE.pkg} ${ENGINE.version})`);
     try {
-      // Preserve the [rerank] extra across upgrades. Users who opted into the
-      // heavy tier shouldn't silently lose it when stamp force-reinstalls the
-      // package after a version bump.
-      const hadRerank = await hasRerankExtraInstalled();
-      const rag = await installVaultRag(hadRerank ? { extras: ['rerank'] } : {});
+      const rag = await installVaultRag();
       if (rag.installed) {
         ragReinstalled = true;
-        log.info(
-          hadRerank ? '  installed from PyPI (kept [rerank] extra)' : '  installed from PyPI',
-        );
+        log.info('  installed from PyPI');
       } else if (rag.alreadyInstalled) {
         log.info('  already current');
       }

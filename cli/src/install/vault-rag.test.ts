@@ -65,18 +65,6 @@ describe('installVaultRag', () => {
     ]);
   });
 
-  it('keeps the rerank extra at the pinned version', async () => {
-    runCommand
-      .mockResolvedValueOnce(mockResult({ stdout: '' }))
-      .mockResolvedValueOnce(mockResult({}));
-    await installVaultRag({ extras: ['rerank'] });
-    expect(runCommand.mock.calls[1]?.[1]).toEqual([
-      'tool',
-      'install',
-      `${ENGINE.pkg}[rerank]==${ENGINE.version}`,
-    ]);
-  });
-
   it('throws with the package spec when uv fails', async () => {
     runCommand
       .mockResolvedValueOnce(mockResult({ stdout: '' }))
