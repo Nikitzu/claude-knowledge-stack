@@ -1,0 +1,39 @@
+---
+title: judge
+order: 17
+group: Commands
+---
+
+# judge
+
+The Jev judge is optional and off until you turn it on. With a TypeSafe key, it reorders recall hits by relevance and drops off-topic ones, and it refuses a note write that an existing note already covers, naming that note so you update it instead. metalmind works the same without it.
+
+## Turn it on
+
+```bash
+metalmind judge enable
+```
+
+`metalmind judge disable` turns it off again. `metalmind judge status` shows whether it is on, where the key comes from, and the model.
+
+## The key
+
+The judge needs your own TypeSafe API key. metalmind looks for it in this order and uses the first one it finds:
+
+1. the `TYPESAFE_API_KEY` environment variable
+2. on macOS, the Keychain item `typesafe-api-key`
+3. the `pass` entry `typesafe-api-key`
+
+metalmind never writes the key to its config.
+
+## Without a key or a network
+
+Nothing breaks. Recall returns hits in the plain order with one line, `unjudged: no-key` (or `offline`, `timeout`), and note writes go through without the overlap check. Set `METALMIND_JUDGE=0` to skip the judge for one shell.
+
+## See how it decides
+
+```bash
+metalmind judge report
+```
+
+Refusals, overrides, the share of hits kept, and latency, from the judge's own log at `~/.metalmind/judge-log.jsonl`. The log holds no note content unless you turn that on.

@@ -95,9 +95,6 @@ Temporal supersedes keeps the semantic layer honest (old truths re-rank below th
 
 - **EOD launchd routine.** `metalmind routine install eod` registers a Mon-Fri 17:30 launchd agent that carries unchecked items to the next workday and archives today's daily. `routine remove eod` reverses it.
 
-### Deliberation
-
-
 ### Desktop integration (macOS)
 
 - **Banner / dialog / sticky.** `metalmind notify banner|dialog|sticky <title> <message>` - desktop notifications wired into the EOD routine and into the `/save` skill.
