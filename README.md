@@ -7,9 +7,9 @@
 
 <sub>Example vault. One vault serves every project you work in.</sub>
 
-**The missing standard library for your coding agent - memory, vault sync, code intelligence, daily workflow, deliberation. Local, integrated, zero standing MCP-schema tax. Works with Claude Code, Codex CLI, and Cursor. Your agent never meets you cold again.**
+**Memory for coding agents. Notes and decisions live in a plain markdown vault on your machine, and agents recall them before they work.**
 
-Every `claude` invocation is a first meeting. Yesterday's architectural call, the reason you rejected that library, the 40-minute debug you just finished - gone by tomorrow. **Memory** is metalmind's headline. **Vault sync** (guarded git push), **code intelligence** (cross-repo graphs, symbol nav, coordinated rename), and **daily workflow** (action-item carry-forward, EOD routines) ship with it - every module integrated through one vault, one CLI, one stamped `CLAUDE.md` rule.
+Every session with a coding agent starts cold: yesterday's architectural call, the reason you rejected a library, the debug you just finished are gone by tomorrow. metalmind keeps them in one vault for every project. Claude Code, Codex and Cursor recall with a Bash call, so no tool schemas sit in every session; Claude Desktop and the ChatGPT desktop app reach the same vault through `metalmind mcp`. Decisions you lock are checked on every change by a review tool such as plumb, through `metalmind decide`. Around memory it ships vault sync, cross-repo code graphs, daily notes and health checks, all through one vault and one CLI.
 
 Website: **[tools.mzyx.dev/metalmind](https://tools.mzyx.dev/metalmind)**
 

@@ -1,7 +1,7 @@
 {
   "name": "metalmind",
   "version": "0.33.0",
-  "description": "Unified CLI for a local markdown-as-memory vault (Obsidian-compatible, not required) and cross-repo code intelligence. Hosts: Claude Code + Codex CLI. Mistborn-themed with a neutral alias set.",
+  "description": "Memory for coding agents: notes and decisions in a plain markdown vault on your machine, recalled before the agent works. For Claude Code, Codex, Cursor and Claude Desktop.",
   "license": "MIT",
   "repository": {
     "type": "git",
