@@ -6,6 +6,18 @@ The single source of truth for a release is the git tag and the published [npm p
 
 ---
 
+## 0.33.3 - 2026-12-09
+
+### Fixed
+
+- **The engine installs where the default Python is 3.15.** `uv tool install` used the default `python3`, and onnxruntime has no packages for Python 3.15 yet, so on such a machine `init` could not install the engine at all. metalmind now asks uv for Python 3.11 to 3.14, using one already installed or downloading one.
+
+### Added
+
+- **A clean-install check in CI.** On fresh Linux and macOS runners it installs metalmind the way a new user does, runs `init`, checks the watcher is running, saves a note and waits for recall to find it.
+
+---
+
 ## 0.33.2 - 2026-12-09
 
 ### Fixed
