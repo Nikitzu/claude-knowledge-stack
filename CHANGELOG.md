@@ -6,6 +6,18 @@ The single source of truth for a release is the git tag and the published [npm p
 
 ---
 
+## 0.33.2 - 2026-12-09
+
+### Fixed
+
+- **The watcher now starts on a fresh Linux install.** The systemd service writes its log into `<vault>/.metalmind-stack/`, and nothing created that folder on a new vault, so systemd refused to start the watcher and recall found nothing. `init` and `stamp` now create the folder before starting the service. Installs that already had the folder were not affected.
+
+### Removed
+
+- **The old site's source.** metalmind's page and docs live on tools.mzyx.dev.
+
+---
+
 ## 0.33.1 - 2026-12-09
 
 ### Changed
