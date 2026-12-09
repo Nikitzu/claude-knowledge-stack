@@ -3,6 +3,10 @@
 [![npm version](https://img.shields.io/npm/v/metalmind.svg?color=%23d4a14a&label=npm&cacheSeconds=300)](https://www.npmjs.com/package/metalmind)
 [![license](https://img.shields.io/npm/l/metalmind.svg?color=%23d4a14a&cacheSeconds=300)](LICENSE)
 
+![metalmind recall in a project: a locked decision from that project, then a learning from another project in the same vault](docs/media/recall.gif)
+
+<sub>Example vault. One vault serves every project you work in.</sub>
+
 **The missing standard library for your coding agent - memory, vault sync, code intelligence, daily workflow, deliberation. Local, integrated, zero standing MCP-schema tax. Works with Claude Code, Codex CLI, and Cursor. Your agent never meets you cold again.**
 
 Every `claude` invocation is a first meeting. Yesterday's architectural call, the reason you rejected that library, the 40-minute debug you just finished - gone by tomorrow. **Memory** is metalmind's headline. **Vault sync** (guarded git push), **code intelligence** (cross-repo graphs, symbol nav, coordinated rename), and **daily workflow** (action-item carry-forward, EOD routines) ship with it - every module integrated through one vault, one CLI, one stamped `CLAUDE.md` rule.
