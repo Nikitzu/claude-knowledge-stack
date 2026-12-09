@@ -6,6 +6,15 @@ The single source of truth for a release is the git tag and the published [npm p
 
 ---
 
+## 0.33.1 - 2026-12-09
+
+### Changed
+
+- **New home: tools.mzyx.dev/metalmind.** The README, the npm package page and the Claude Desktop extension now link to metalmind's page on tools.mzyx.dev, the site for all of the author's tools. That address goes live with this release; for a short while after the package appears on npm it may not answer yet. The old metalmind.mzyx.dev site is being retired.
+- **The README opening and the package description say what metalmind is in one line:** memory for coding agents, with notes and decisions in a plain markdown vault on your machine that agents recall before they work.
+
+---
+
 ## 0.33.0 - 2026-12-07
 
 ### Changed
