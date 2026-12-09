@@ -13,9 +13,6 @@
       "!coverage",
       "!cli/templates",
       "!docs",
-      "!site/dist",
-      "!site/.astro",
-      "!site/**/*.astro",
       "!**/*.cast"
     ]
   },
