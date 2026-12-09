@@ -48,3 +48,4 @@ tasks/
 
 # specs/ is excluded by the global gitignore; design history belongs in this repo.
 !specs/
+specs/changes/*.tasks.md
