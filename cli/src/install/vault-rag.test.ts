@@ -50,6 +50,8 @@ describe('installVaultRag (isVaultRagInstalled via uv tool list)', () => {
       expect.arrayContaining([
         'tool',
         'install',
+        '--python',
+        '>=3.11,<3.15',
         '--from',
         '/tmp/pkg/vault-rag-pkg',
         'metalmind-vault-rag',
