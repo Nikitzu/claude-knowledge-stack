@@ -109,8 +109,22 @@ export async function installVaultRag(
   const forceFlags =
     opts.reinstall || hasExtras || versionMismatch ? ['--reinstall', '--force'] : [];
   const args = hasExtras
-    ? ['tool', 'install', ...forceFlags, `${packageDir}[${extras.join(',')}]`]
-    : ['tool', 'install', ...forceFlags, '--from', packageDir, VAULT_RAG_PACKAGE];
+    ? [
+        'tool',
+        'install',
+        ...forceFlags,
+        ...ENGINE_PYTHON_ARGS,
+        `${packageDir}[${extras.join(',')}]`,
+      ]
+    : [
+        'tool',
+        'install',
+        ...forceFlags,
+        ...ENGINE_PYTHON_ARGS,
+        '--from',
+        packageDir,
+        VAULT_RAG_PACKAGE,
+      ];
 
   if (!opts.reinstall && !hasExtras && !versionMismatch && alreadyInstalledPackage) {
     alreadyInstalled = true;
@@ -125,6 +139,8 @@ export async function installVaultRag(
 
   return { installed, alreadyInstalled, packageDir };
 }
+
+export const ENGINE_PYTHON_ARGS = ['--python', '>=3.11,<3.15'];
 
 export async function resolveWatcherBinPath(): Promise<string> {
   // Retained for backwards compat; the watcher unit now invokes `uv tool run`
