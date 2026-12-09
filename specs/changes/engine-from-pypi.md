@@ -77,8 +77,7 @@ IF any step of the engine migration fails, THEN THE SYSTEM SHALL leave the old e
 
 - Decided by the user (9 Dec 2026): finish this before 1.0, in three steps: port the fixes and publish, install from PyPI, migrate in `stamp`. Not part of 0.33.1.
 - tzmem pins `metamind-vault-rag>=0.10.1` and installs the engine only when none is installed. Existing tzmem installs stay on what they have; new tzmem installs get the newest version.
+- Decided by the user (9 Dec 2026): the engine's next release is 1.0.0, published together with metalmind 1.0, not a 0.11.0 now. Until then metalmind keeps bundling its own copy, so 0.33.1 is unaffected.
+- Decided by the user (9 Dec 2026): no release candidate. Before publishing, tzmem runs against the working copy of the engine (`tzmem init --engine-path`) on a scratch setup; after publishing, one fresh tzmem install from PyPI must recall. The tzmem repo and dev-tools stay unchanged.
 - The published engine renamed its settings from `METALMIND_*` to `VAULT_*` and moved its default state to `~/.vault-rag`. The legacy names and `VAULT_STATE_DIR` cover both, so no user needs to change anything.
 
-## Open Questions
-
-- The engine version number: 0.11.0, or straight to 1.0 alongside metalmind 1.0.
