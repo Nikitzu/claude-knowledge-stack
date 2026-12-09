@@ -2,6 +2,7 @@ import { log } from '@clack/prompts';
 import { recallAuthHeaders } from '../backends/recall-token.js';
 import { saveToVault } from '../backends/vault.js';
 import { readConfig } from '../config.js';
+import { engineEnv, VAULT_RAG_INDEXER_BIN } from '../install/vault-rag.js';
 import { runCommand } from '../util/exec.js';
 
 export interface StoreOptions {
@@ -69,8 +70,9 @@ export async function store(content: string | undefined, opts: StoreOptions = {}
       if (httpOk) {
         log.info('  indexed (via watcher HTTP)');
       } else {
-        const res = await runCommand('metalmind-vault-rag-indexer', ['--paths', result.path], {
+        const res = await runCommand(VAULT_RAG_INDEXER_BIN, ['--paths', result.path], {
           timeoutMs: 60_000,
+          env: { ...process.env, ...engineEnv(config.vaultPath) },
         });
         if (res.ok) log.info('  indexed (spawned indexer - watcher not running)');
         else log.warn('  watcher will reindex (sync index failed silently)');

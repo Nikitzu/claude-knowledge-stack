@@ -3,6 +3,7 @@
 # Regenerated on each `metalmind init`; do not hand-edit.
 
 export VAULT_PATH="${VAULT_PATH:-$HOME/Knowledge}"
+export VAULT_STATE_DIR="${VAULT_STATE_DIR:-$HOME/.metalmind}"
 METALMIND_STACK="$VAULT_PATH/.metalmind-stack"
 
 # Docker stack control (requires docker daemon running)
@@ -12,8 +13,8 @@ alias vault-status='docker compose -f "$METALMIND_STACK/compose.yml" ps'
 alias vault-logs='docker compose -f "$METALMIND_STACK/compose.yml" logs -f --tail=100'
 
 # Indexer + doctor run as uv-tool-installed bins on PATH
-alias vault-index='metalmind-vault-rag-indexer'
-alias vault-doctor='metalmind-vault-rag-doctor'
+alias vault-index='metamind-vault-rag-indexer'
+alias vault-doctor='metamind-vault-rag-doctor'
 
 # Watcher service control - platform-aware
 case "$(uname -s)" in

@@ -93,7 +93,7 @@ export async function uninstall(opts: UninstallOptions = {}): Promise<void> {
       `  - not remove the Claude Desktop extension (metalmind ${desktopVersion}); only Claude Desktop can, under Settings > Extensions`,
     );
   }
-  log.info('  - optionally uninstall the metalmind-vault-rag uv tool (prompt)');
+  log.info('  - optionally uninstall the retrieval engine uv tool (prompt)');
   log.info('  - delete ~/.metalmind/config.json');
   log.info(
     'Will NOT touch: your notes, ~/.claude/agents, ~/.claude/rules, custom content in your CLAUDE.md files, ~/.codex/memories, ~/.codex/rules/default.rules',
@@ -141,7 +141,7 @@ export async function uninstall(opts: UninstallOptions = {}): Promise<void> {
 
     const v = await confirm({
       message:
-        'Also uninstall metalmind-vault-rag (uv tool uninstall - the watcher, indexer, and HTTP recall server)?',
+        'Also uninstall the retrieval engine (uv tool uninstall - the watcher, indexer, and HTTP recall server)?',
       initialValue: true,
     });
     if (isCancel(v)) {
@@ -219,7 +219,7 @@ export async function uninstall(opts: UninstallOptions = {}): Promise<void> {
     if (result.stackRemoved) log.success('<vault>/.metalmind-stack removed');
     if (result.serenaUninstalled) log.success('Serena uninstalled');
     if (result.graphifyUninstalled) log.success('graphify uninstalled');
-    if (result.vaultRagUninstalled) log.success('metalmind-vault-rag uninstalled');
+    if (result.vaultRagUninstalled) log.success('retrieval engine uninstalled');
     if (result.mcp.removed.length > 0)
       log.success(`MCP entries removed: ${result.mcp.removed.join(', ')}`);
     if (result.aliases.removedAliases) log.success('Aliases file removed');

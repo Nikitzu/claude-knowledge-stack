@@ -13,6 +13,7 @@ import { applyMemoryRouting, applyMetalmindSessionStartHook } from '../install/s
 import { copyClaudeHooks, copyClaudeTemplates, stampClaudeMd } from '../install/templates.js';
 import { setupVault } from '../install/vault.js';
 import {
+  ENGINE,
   hasRerankExtraInstalled,
   installVaultRag,
   resolveWatcherBinPath,
@@ -196,7 +197,7 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
 
   if (!opts.skipWatcher) {
     let ragReinstalled = false;
-    log.step('Python package (metalmind-vault-rag)');
+    log.step(`Retrieval engine (${ENGINE.pkg} ${ENGINE.version})`);
     try {
       // Preserve the [rerank] extra across upgrades. Users who opted into the
       // heavy tier shouldn't silently lose it when stamp force-reinstalls the
@@ -206,9 +207,7 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
       if (rag.installed) {
         ragReinstalled = true;
         log.info(
-          hadRerank
-            ? '  refreshed from bundled source (kept [rerank] extra)'
-            : '  refreshed from bundled source',
+          hadRerank ? '  installed from PyPI (kept [rerank] extra)' : '  installed from PyPI',
         );
       } else if (rag.alreadyInstalled) {
         log.info('  already current');

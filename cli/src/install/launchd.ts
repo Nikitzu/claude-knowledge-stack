@@ -4,6 +4,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { runCommand } from '../util/exec.js';
 import { getTemplatesDir } from '../util/paths.js';
+import { ENGINE_STATE_DIR } from './vault-rag.js';
 
 export const PLIST_NAME = 'com.metalmind.vault-indexer.plist';
 export const DEFAULT_LAUNCH_AGENTS_DIR = join(homedir(), 'Library', 'LaunchAgents');
@@ -58,6 +59,7 @@ export async function installLaunchdWatcher(
   const rendered = renderPlist(template, {
     VAULT_PATH: opts.vaultPath,
     WATCHER_BIN: opts.watcherBin,
+    STATE_DIR: ENGINE_STATE_DIR,
     PATH_VALUE: process.env.PATH ?? '/usr/local/bin:/usr/bin:/bin',
   });
 

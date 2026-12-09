@@ -6,6 +6,7 @@ After=default.target
 Type=simple
 ExecStart={{WATCHER_BIN}}
 Environment=VAULT_PATH={{VAULT_PATH}}
+Environment=VAULT_STATE_DIR={{STATE_DIR}}
 Environment=PATH={{PATH_VALUE}}
 Restart=always
 RestartSec=10
