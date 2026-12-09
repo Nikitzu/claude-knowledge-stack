@@ -7,6 +7,7 @@ import { writeStampedVersion } from '../install/auto-stamp.js';
 import { stampClaudeDesktop } from '../install/claude-desktop.js';
 import { installCodex } from '../install/codex.js';
 import { installCursor } from '../install/cursor.js';
+import { defaultMigrationDeps, migrateEngine } from '../install/engine-migration.js';
 import { hostsToPersist, promptHosts } from '../install/host-prompt.js';
 import { cleanupOutputStyle } from '../install/output-style-cleanup.js';
 import { applyMemoryRouting, applyMetalmindSessionStartHook } from '../install/settings.js';
@@ -195,7 +196,28 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
     log.info(`  hosts updated → ${persisted.join(', ')}`);
   }
 
+  let migrationFailed = false;
   if (!opts.skipWatcher) {
+    const migration = await migrateEngine(
+      defaultMigrationDeps(
+        config.vaultPath,
+        config.recall.httpEndpoint ?? process.env.METALMIND_RECALL_HTTP ?? 'http://127.0.0.1:17317',
+      ),
+    );
+    if (migration.status === 'migrated') {
+      log.step('Retrieval engine moved');
+      log.info(`  now ${ENGINE.pkg} ${ENGINE.version} from PyPI; the bundled engine is removed`);
+    } else if (migration.status === 'failed') {
+      migrationFailed = true;
+      log.step('Retrieval engine not moved');
+      log.warn(`  step "${migration.step}" failed: ${migration.error}`);
+      log.warn(
+        '  the previous engine is still installed and serving recall; run stamp again to retry',
+      );
+    }
+  }
+
+  if (!opts.skipWatcher && !migrationFailed) {
     let ragReinstalled = false;
     log.step(`Retrieval engine (${ENGINE.pkg} ${ENGINE.version})`);
     try {
