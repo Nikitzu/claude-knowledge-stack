@@ -54,10 +54,10 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
   }
   const chosenHosts = hostsResult.hosts;
   if (chosenHosts.length === 0) {
-    log.warn('  no hosts selected; nothing to stamp.');
-    return;
+    log.warn('  no host found; refreshing the vault files, the engine and the watcher only');
+  } else {
+    log.success(`  ${chosenHosts.join(', ')}`);
   }
-  log.success(`  ${chosenHosts.join(', ')}`);
 
   log.step('Vault CLAUDE.md + AGENTS.md');
   const vault = await setupVault({ vaultPath: config.vaultPath, flavor: config.flavor });
@@ -176,10 +176,6 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
   const aliases = await installAliases();
   log.info(`  aliases.sh written; ${describeAliasSourcing(aliases)}`);
 
-  // Persist the chosen hosts back to config so subsequent --no-prompt uses
-  // the right set. Skipped if we're stamping the exact same set already
-  // in config (no-op). Schema enforces nonempty; chosenHosts.length > 0
-  // is guaranteed by the early-return above when length === 0.
   const persisted = hostsToPersist(config.hosts, chosenHosts, opts.hosts);
   const hostsChanged =
     persisted.length !== config.hosts.length || persisted.some((h) => !config.hosts.includes(h));
