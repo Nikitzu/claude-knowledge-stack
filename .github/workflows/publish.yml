@@ -25,11 +25,10 @@ env:
 
 jobs:
   publish:
-    # macos-latest matches the maintainer's local dev environment (launchd
-    # plists, zsh rc paths). Linux coverage lives in ci.yml, which runs on
-    # every PR + push-to-main against a full matrix. We deliberately do not
-    # gate tag-driven releases on Linux CI.
-    runs-on: macos-latest
+    # Linux because the package is plain JavaScript and macOS arm64 runners are
+    # often unavailable for minutes, which would stall a release. macOS coverage
+    # stays in ci.yml and clean-install.yml on every PR and push to main.
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
