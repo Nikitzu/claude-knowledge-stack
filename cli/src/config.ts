@@ -52,6 +52,7 @@ export const ConfigSchema = z.object({
   recall: z.object({
     defaultTier: RecallTierSchema,
     httpEndpoint: z.string().nullable().default(null),
+    logQueries: z.boolean().optional(),
   }),
   verbose: z.boolean().default(false),
   mcp: z.object({

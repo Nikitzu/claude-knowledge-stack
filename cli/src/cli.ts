@@ -56,7 +56,6 @@ import {
 } from './commands/judge.js';
 import { releaseCheck } from './commands/release-check.js';
 import { aluminumWipe, burnZinc, renameSymbol, toggleVerbose } from './commands/remaining-burns.js';
-import { retired } from './commands/retired.js';
 import { routineInstallEodCmd, routineRemoveEodCmd } from './commands/routine.js';
 import {
   scribeArchiveCmd,
@@ -96,7 +95,7 @@ program
   .addOption(new Option('--flavor <flavor>').hideHelp())
   .option('--serena', 'Install Serena')
   .option('--no-serena', 'Skip Serena install')
-  .option('--teams', 'Enable agent teams')
+  .option('--teams', 'Enable agent teams (experimental)')
   .option('--no-teams', 'Disable agent teams')
   .option('--memory-routing <mode>', '"vault-only" or "both"')
   .option('--eod-hook', 'Include end-of-day hook in /save (default: prompt)')
@@ -127,6 +126,18 @@ program
     'Register `metalmind mcp` as a stdio MCP server in Codex and Cursor (opt-in; off by default)',
   )
   .action((cmdOpts) => init(cmdOpts));
+type DoctorCliOpts = {
+  deep?: boolean;
+  recallAudit?: boolean;
+  recallAuditDays?: number;
+  recallLog?: 'on' | 'off';
+};
+const recallLogOption = () =>
+  new Option(
+    '--recall-log <state>',
+    'Log recall queries locally for --recall-audit (verbatim, like shell history)',
+  ).choices(['on', 'off']);
+
 program
   .command('doctor')
   .description('Diagnose installation state (classic alias for `pulse`)')
@@ -136,13 +147,8 @@ program
     'Replay the recall log; surface zero-hit and weak queries as /save candidates',
   )
   .option('--recall-audit-days <n>', 'Window for --recall-audit (default 7)', (v) => Number(v))
-  .action((cmdOpts: { deep?: boolean; recallAudit?: boolean; recallAuditDays?: number }) =>
-    doctor('doctor', {
-      deep: cmdOpts.deep,
-      recallAudit: cmdOpts.recallAudit,
-      recallAuditDays: cmdOpts.recallAuditDays,
-    }),
-  );
+  .addOption(recallLogOption())
+  .action((cmdOpts: DoctorCliOpts) => doctor('doctor', cmdOpts));
 program
   .command('pulse')
   .description('Pulse-check the install - prereqs, config, MCP state (Seeker)')
@@ -152,13 +158,8 @@ program
     'Replay the recall log; surface zero-hit and weak queries as /save candidates',
   )
   .option('--recall-audit-days <n>', 'Window for --recall-audit (default 7)', (v) => Number(v))
-  .action((cmdOpts: { deep?: boolean; recallAudit?: boolean; recallAuditDays?: number }) =>
-    doctor('pulse', {
-      deep: cmdOpts.deep,
-      recallAudit: cmdOpts.recallAudit,
-      recallAuditDays: cmdOpts.recallAuditDays,
-    }),
-  );
+  .addOption(recallLogOption())
+  .action((cmdOpts: DoctorCliOpts) => doctor('pulse', cmdOpts));
 program
   .command('uninstall')
   .description('Reversible teardown')
@@ -268,7 +269,7 @@ function attachTapFlags<T extends Command>(cmd: T): T {
     .option('--json', 'Emit structured JSON (tier, query, text, raw)')
     .option(
       '--compact',
-      'Lean per-hit render (drop prev_score, snippet text); full note via scribe show',
+      'Lean per-hit render (drop prev_score, snippet text); full note via note show',
     )
     .option('--files', 'Paths and titles only, zero snippets - cheapest first call')
     .option(
@@ -283,7 +284,7 @@ function attachTapFlags<T extends Command>(cmd: T): T {
     .option('--verbose', 'Include metadata line (overrides config.verbose)')
     .option(
       '--verify-code',
-      'Validate code: frontmatter refs on hits and flag stale ones (needs forge-registered repos; HTTP path only)',
+      'Validate code: frontmatter refs on hits and flag stale ones (needs repos registered in a group; HTTP path only)',
     )
     .option('--list-recent <n>', 'List the N most-recently-modified notes (no query needed)', (v) =>
       Number.parseInt(v, 10),
@@ -343,11 +344,6 @@ const burnCmd = program
   .description('Allomancy - burn a metal, take an action. steel/zinc/tin/brass live here.');
 
 burnCmd
-  .command('bronze [query]')
-  .description('Removed - use codegraph for within-repo graph queries')
-  .action(() => retired('burn bronze'));
-
-burnCmd
   .command('iron <symbol>')
   .description('Burn Iron - find where a symbol is declared, in this repo or a forge')
   .option('--forge <name>', 'Search every repo in the named forge')
@@ -356,11 +352,6 @@ burnCmd
   .action((symbol: string, cmdOpts: { forge?: string; exact?: boolean; json?: boolean }) =>
     burnIron(symbol, cmdOpts),
   );
-
-program
-  .command('graph [query]')
-  .description('Removed - use codegraph for within-repo graph queries')
-  .action(() => retired('graph'));
 
 program
   .command('symbol <symbol>')
@@ -377,14 +368,18 @@ program
   );
 
 function attachForgeSubcommands(parent: Command): void {
-  parent.command('create <name>').description('Create a new forge').action(forgeCreate);
-  parent.command('delete <name>').description('Delete a forge').action(forgeDelete);
-  parent.command('add <name> <repo>').description('Add a repo path to the forge').action(forgeAdd);
+  const noun = parent.name();
+  parent.command('create <name>').description(`Create a new ${noun}`).action(forgeCreate);
+  parent.command('delete <name>').description(`Delete a ${noun}`).action(forgeDelete);
+  parent
+    .command('add <name> <repo>')
+    .description(`Add a repo path to the ${noun}`)
+    .action(forgeAdd);
   parent
     .command('remove <name> <repo>')
-    .description('Remove a repo path from the forge')
+    .description(`Remove a repo path from the ${noun}`)
     .action(forgeRemove);
-  parent.command('list').description('List all forges').action(forgeList);
+  parent.command('list').description(`List all ${noun}s`).action(forgeList);
   parent
     .command('query <name> <query>')
     .description('Query the cross-repo graph for a concept, symbol, or route')
@@ -654,7 +649,7 @@ routineCmd
   });
 
 program
-  .command('release-check')
+  .command('release-check', { hidden: true })
   .description(
     'Preflight before tagging a release. Verifies working tree, branch, global install sync with HEAD, tests, build, doctor, and stamped CLAUDE.md block.',
   )
@@ -681,11 +676,6 @@ burnCmd
     const state = cmdOpts.on ? true : cmdOpts.off ? false : undefined;
     return toggleVerbose(state);
   });
-
-burnCmd
-  .command('pewter')
-  .description('Removed - use codegraph to index the current repo')
-  .action(() => retired('burn pewter'));
 
 burnCmd
   .command('aluminum')
@@ -735,11 +725,6 @@ program
     const state = cmdOpts.on ? true : cmdOpts.off ? false : undefined;
     return toggleVerbose(state);
   });
-
-program
-  .command('reindex')
-  .description('Removed - use codegraph to index the current repo')
-  .action(() => retired('reindex'));
 
 program
   .command('stamp')

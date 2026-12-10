@@ -6,6 +6,31 @@ The single source of truth for a release is the git tag and the published [npm p
 
 ---
 
+## 1.0.0 - 2026-12-10
+
+### Changed
+
+- **The retrieval engine comes from PyPI.** metalmind installs `metamind-vault-rag` 1.0.0 into its own environment at `~/.metalmind/engine` instead of a copy bundled in the npm package. Other tools that use the same engine, like tzmem, keep their own install and version. `stamp`, which runs on its own after the upgrade, moves an existing install over and keeps your index. If any step fails, the old engine keeps serving recall.
+- **Supported platforms are stated.** macOS on Apple Silicon and Linux are supported; WSL2 works. `init` stops on Intel Macs and native Windows. `notify` and `routine` are macOS-only.
+- **Agent teams are marked experimental.**
+- `stamp` still updates the engine and the watcher when it finds no host.
+
+### Fixed
+
+- The recall log setting survives `stamp` and upgrades. Turn it on or off with `doctor --recall-log on|off`.
+- Classic users no longer see "forge" in `group` help and messages.
+
+### Removed
+
+- The `[rerank]` extra and the engine's cross-encoder. Recall ranks with plain hybrid search, and Jev reorders on top when it is on.
+- The retired `graph` and `reindex` commands. `release-check` is hidden from help.
+
+### Docs
+
+- Pages for `doctor`, `stamp`, `uninstall`, `group`, `symbol`, `ingest` and `routine`.
+
+---
+
 ## 0.33.3 - 2026-12-09
 
 ### Fixed

@@ -238,7 +238,7 @@ async function runScale(scale, port, questions, cache) {
 
   const indexStart = performance.now();
   process.stdout.write(`[scale=${scale}] indexing…\n`);
-  await runOnce('metalmind-vault-rag-indexer', env, tmpRoot, 4 * 60 * 60_000);
+  await runOnce('metamind-vault-rag-indexer', env, tmpRoot, 4 * 60 * 60_000);
   const indexElapsedSec = (performance.now() - indexStart) / 1000;
   process.stdout.write(`[scale=${scale}] indexed in ${indexElapsedSec.toFixed(1)}s\n`);
 
@@ -246,7 +246,7 @@ async function runScale(scale, port, questions, cache) {
   process.stdout.write(`[scale=${scale}] index size ${(indexBytes.total / 1e6).toFixed(1)} MB (fts ${(indexBytes.fts / 1e6).toFixed(1)} + vec ${(indexBytes.vec / 1e6).toFixed(1)})\n`);
 
   process.stdout.write(`[scale=${scale}] starting watcher on port ${port}…\n`);
-  const watcher = spawn('metalmind-vault-rag-watcher', [], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const watcher = spawn('metamind-vault-rag-watcher', [], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   const logs = [];
   watcher.stdout.on('data', (d) => logs.push(d.toString()));
   watcher.stderr.on('data', (d) => logs.push(d.toString()));
@@ -277,7 +277,7 @@ async function runScale(scale, port, questions, cache) {
         process.stdout.write(`[scale=${scale}] rerank=engaged\n`);
       } else {
         process.stdout.write(
-          `[scale=${scale}] rerank=DISABLED - install metalmind-vault-rag[rerank] in the watcher venv.\n`,
+          `[scale=${scale}] rerank=DISABLED - install metamind-vault-rag[rerank] in the watcher venv.\n`,
         );
       }
     } catch {

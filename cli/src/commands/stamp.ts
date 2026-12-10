@@ -7,16 +7,13 @@ import { writeStampedVersion } from '../install/auto-stamp.js';
 import { stampClaudeDesktop } from '../install/claude-desktop.js';
 import { installCodex } from '../install/codex.js';
 import { installCursor } from '../install/cursor.js';
+import { defaultMigrationDeps, migrateEngine } from '../install/engine-migration.js';
 import { hostsToPersist, promptHosts } from '../install/host-prompt.js';
 import { cleanupOutputStyle } from '../install/output-style-cleanup.js';
 import { applyMemoryRouting, applyMetalmindSessionStartHook } from '../install/settings.js';
 import { copyClaudeHooks, copyClaudeTemplates, stampClaudeMd } from '../install/templates.js';
 import { setupVault } from '../install/vault.js';
-import {
-  hasRerankExtraInstalled,
-  installVaultRag,
-  resolveWatcherBinPath,
-} from '../install/vault-rag.js';
+import { ENGINE, installVaultRag, resolveWatcherBinPath } from '../install/vault-rag.js';
 import { installWatcher } from '../install/watcher.js';
 import { scribeBackfillType, typeGapSummary } from '../scribe/scribe.js';
 import { awaitIndexStatus, promptRebuildIfStale } from './index-cmd.js';
@@ -57,10 +54,10 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
   }
   const chosenHosts = hostsResult.hosts;
   if (chosenHosts.length === 0) {
-    log.warn('  no hosts selected; nothing to stamp.');
-    return;
+    log.warn('  no host found; refreshing the vault files, the engine and the watcher only');
+  } else {
+    log.success(`  ${chosenHosts.join(', ')}`);
   }
-  log.success(`  ${chosenHosts.join(', ')}`);
 
   log.step('Vault CLAUDE.md + AGENTS.md');
   const vault = await setupVault({ vaultPath: config.vaultPath, flavor: config.flavor });
@@ -179,10 +176,6 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
   const aliases = await installAliases();
   log.info(`  aliases.sh written; ${describeAliasSourcing(aliases)}`);
 
-  // Persist the chosen hosts back to config so subsequent --no-prompt uses
-  // the right set. Skipped if we're stamping the exact same set already
-  // in config (no-op). Schema enforces nonempty; chosenHosts.length > 0
-  // is guaranteed by the early-return above when length === 0.
   const persisted = hostsToPersist(config.hosts, chosenHosts, opts.hosts);
   const hostsChanged =
     persisted.length !== config.hosts.length || persisted.some((h) => !config.hosts.includes(h));
@@ -194,22 +187,35 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
     log.info(`  hosts updated → ${persisted.join(', ')}`);
   }
 
+  let migrationFailed = false;
   if (!opts.skipWatcher) {
+    const migration = await migrateEngine(
+      defaultMigrationDeps(
+        config.vaultPath,
+        config.recall.httpEndpoint ?? process.env.METALMIND_RECALL_HTTP ?? 'http://127.0.0.1:17317',
+      ),
+    );
+    if (migration.status === 'migrated') {
+      log.step('Retrieval engine moved');
+      log.info(`  now ${ENGINE.pkg} ${ENGINE.version} from PyPI; the bundled engine is removed`);
+    } else if (migration.status === 'failed') {
+      migrationFailed = true;
+      log.step('Retrieval engine not moved');
+      log.warn(`  step "${migration.step}" failed: ${migration.error}`);
+      log.warn(
+        '  the previous engine is still installed and serving recall; run stamp again to retry',
+      );
+    }
+  }
+
+  if (!opts.skipWatcher && !migrationFailed) {
     let ragReinstalled = false;
-    log.step('Python package (metalmind-vault-rag)');
+    log.step(`Retrieval engine (${ENGINE.pkg} ${ENGINE.version})`);
     try {
-      // Preserve the [rerank] extra across upgrades. Users who opted into the
-      // heavy tier shouldn't silently lose it when stamp force-reinstalls the
-      // package after a version bump.
-      const hadRerank = await hasRerankExtraInstalled();
-      const rag = await installVaultRag(hadRerank ? { extras: ['rerank'] } : {});
+      const rag = await installVaultRag();
       if (rag.installed) {
         ragReinstalled = true;
-        log.info(
-          hadRerank
-            ? '  refreshed from bundled source (kept [rerank] extra)'
-            : '  refreshed from bundled source',
-        );
+        log.info('  installed from PyPI');
       } else if (rag.alreadyInstalled) {
         log.info('  already current');
       }

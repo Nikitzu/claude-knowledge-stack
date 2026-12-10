@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { log } from '@clack/prompts';
+import { command, groupNoun } from '../flavor.js';
 import {
   crossRepoHighlights,
   formatCrossRepoHighlight,
@@ -24,7 +25,7 @@ function fail(message: string): void {
 export async function forgeCreate(name: string): Promise<void> {
   try {
     await createForge(name);
-    log.success(`forge '${name}' created`);
+    log.success(`${groupNoun()} '${name}' created`);
   } catch (err) {
     fail(err instanceof Error ? err.message : String(err));
   }
@@ -33,7 +34,7 @@ export async function forgeCreate(name: string): Promise<void> {
 export async function forgeAdd(name: string, repoPath: string): Promise<void> {
   try {
     await addRepoToForge(name, repoPath);
-    log.success(`added ${repoPath} to forge '${name}'`);
+    log.success(`added ${repoPath} to ${groupNoun()} '${name}'`);
   } catch (err) {
     fail(err instanceof Error ? err.message : String(err));
   }
@@ -42,7 +43,7 @@ export async function forgeAdd(name: string, repoPath: string): Promise<void> {
 export async function forgeRemove(name: string, repoPath: string): Promise<void> {
   try {
     await removeRepoFromForge(name, repoPath);
-    log.success(`removed ${repoPath} from forge '${name}'`);
+    log.success(`removed ${repoPath} from ${groupNoun()} '${name}'`);
   } catch (err) {
     fail(err instanceof Error ? err.message : String(err));
   }
@@ -51,7 +52,7 @@ export async function forgeRemove(name: string, repoPath: string): Promise<void>
 export async function forgeDelete(name: string): Promise<void> {
   try {
     await deleteForge(name);
-    log.success(`forge '${name}' deleted`);
+    log.success(`${groupNoun()} '${name}' deleted`);
   } catch (err) {
     fail(err instanceof Error ? err.message : String(err));
   }
@@ -113,12 +114,12 @@ export async function forgeSpecList(): Promise<void> {
     try {
       entries = await readdir(dir);
     } catch {
-      log.info('No specs on the shelf yet. Use `metalmind forge capture-spec <repo> <url>`.');
+      log.info(`No specs on the shelf yet. Use \`${command('forge capture-spec')} <repo> <url>\`.`);
       return;
     }
     const specs = entries.filter((f) => /\.(ya?ml|json)$/i.test(f));
     if (specs.length === 0) {
-      log.info('No specs on the shelf yet. Use `metalmind forge capture-spec <repo> <url>`.');
+      log.info(`No specs on the shelf yet. Use \`${command('forge capture-spec')} <repo> <url>\`.`);
       return;
     }
     log.info(`spec shelf: ${dir}`);
@@ -162,13 +163,13 @@ export async function forgeQuery(
   opts: ForgeQueryOptions = {},
 ): Promise<void> {
   if (!query?.trim()) {
-    fail(`Usage: metalmind forge query <forge> "<query>"`);
+    fail(`Usage: ${command('forge query')} <${groupNoun()}> "<query>"`);
     return;
   }
   try {
     const group = await getForge(name);
     if (group.repos.length === 0) {
-      fail(`forge '${name}' has no repos. Add some with \`metalmind forge add\`.`);
+      fail(`${groupNoun()} '${name}' has no repos. Add some with \`${command('forge add')}\`.`);
       return;
     }
 
@@ -207,7 +208,9 @@ export async function forgeList(): Promise<void> {
     const groups = await listForges();
     const names = Object.keys(groups);
     if (names.length === 0) {
-      log.info('No forges defined. Create one with `metalmind forge create <name>`.');
+      log.info(
+        `No ${groupNoun()}s defined. Create one with \`${command('forge create')} <name>\`.`,
+      );
       return;
     }
     for (const name of names) {

@@ -43,6 +43,9 @@ export function command(verb: string, flavor: Flavor = configuredFlavor()): stri
   return `metalmind ${verb}`;
 }
 
+export const groupNoun = (flavor: Flavor = configuredFlavor()): string =>
+  flavor === 'classic' ? 'group' : 'forge';
+
 export const SCADRIAL_COMMANDS = new Set([
   'store',
   'tap',

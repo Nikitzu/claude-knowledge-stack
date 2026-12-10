@@ -1,7 +1,5 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CommandResult } from '../util/exec.js';
 
 const runCommand = vi.hoisted(() =>
@@ -12,140 +10,101 @@ vi.mock('../util/exec.js', () => ({
   runCommand,
 }));
 
+const rm = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('node:fs/promises', async (orig) => ({
+  ...(await orig<typeof import('node:fs/promises')>()),
+  rm,
+}));
+
 function mockResult(partial: Partial<CommandResult>): CommandResult {
   return { stdout: '', stderr: '', ok: true, exitCode: 0, ...partial };
 }
 
-describe('installVaultRag (isVaultRagInstalled via uv tool list)', () => {
+const { ENGINE, ENGINE_PYTHON_RANGE, ENGINE_VENV, engineEnv, installVaultRag, uninstallVaultRag } =
+  await import('./vault-rag.js');
+const pinned = `${ENGINE.pkg}==${ENGINE.version}`;
+
+describe('installVaultRag', () => {
   beforeEach(() => {
     runCommand.mockReset();
   });
 
-  it('skips install when uv tool list already contains the package', async () => {
-    runCommand.mockResolvedValueOnce(
-      mockResult({
-        stdout: 'graphify v0.4.0\nmetalmind-vault-rag v0.1.0\n- server\n- watcher\nserena v0.1.4\n',
-      }),
-    );
-    const { installVaultRag } = await import('./vault-rag.js');
-    const r = await installVaultRag({ templatesDir: '/tmp/x' });
-    expect(r.alreadyInstalled).toBe(true);
-    expect(r.installed).toBe(false);
+  it('skips when its own environment already has the pinned version', async () => {
+    runCommand.mockResolvedValueOnce(mockResult({ stdout: `${ENGINE.version}\n` }));
+    const r = await installVaultRag();
+    expect(r).toEqual({ installed: false, alreadyInstalled: true });
     expect(runCommand).toHaveBeenCalledTimes(1);
-    expect(runCommand).toHaveBeenCalledWith('uv', ['tool', 'list'], expect.any(Object));
+    expect(runCommand.mock.calls[0]?.[0]).toBe(join(ENGINE_VENV, 'bin', 'python'));
   });
 
-  it('installs when the package is absent from uv tool list', async () => {
+  it('installs into its own environment, never the shared uv tool', async () => {
     runCommand
-      .mockResolvedValueOnce(mockResult({ stdout: 'graphify v0.4.0\nserena v0.1.4\n' }))
-      .mockResolvedValueOnce(mockResult({ stdout: 'Installed', ok: true }));
-    const { installVaultRag } = await import('./vault-rag.js');
-    const r = await installVaultRag({ templatesDir: '/tmp/pkg' });
-    expect(r.alreadyInstalled).toBe(false);
+      .mockResolvedValueOnce(mockResult({ ok: false }))
+      .mockResolvedValueOnce(mockResult({}))
+      .mockResolvedValueOnce(mockResult({}));
+    const r = await installVaultRag();
     expect(r.installed).toBe(true);
-    expect(runCommand).toHaveBeenCalledTimes(2);
-    const secondCall = runCommand.mock.calls[1];
-    expect(secondCall?.[0]).toBe('uv');
-    expect(secondCall?.[1]).toEqual(
-      expect.arrayContaining([
-        'tool',
-        'install',
-        '--python',
-        '>=3.11,<3.15',
-        '--from',
-        '/tmp/pkg/vault-rag-pkg',
-        'metalmind-vault-rag',
-      ]),
-    );
+    expect(runCommand.mock.calls[1]?.[1]).toEqual([
+      'venv',
+      '--clear',
+      '--python',
+      ENGINE_PYTHON_RANGE,
+      ENGINE_VENV,
+    ]);
+    expect(runCommand.mock.calls[2]?.[1]).toEqual([
+      'pip',
+      'install',
+      '--python',
+      join(ENGINE_VENV, 'bin', 'python'),
+      pinned,
+    ]);
+    expect(runCommand.mock.calls.some((c) => c[1]?.[0] === 'tool')).toBe(false);
   });
 
-  it('does not match on substring - requires start-of-line package name', async () => {
+  it('rebuilds the environment when another version is in it', async () => {
     runCommand
-      .mockResolvedValueOnce(
-        mockResult({ stdout: 'other-tool v1 (provides metalmind-vault-rag-helper)\n' }),
-      )
-      .mockResolvedValueOnce(mockResult({ stdout: 'Installed', ok: true }));
-    const { installVaultRag } = await import('./vault-rag.js');
-    const r = await installVaultRag({ templatesDir: '/tmp/pkg' });
-    expect(r.alreadyInstalled).toBe(false);
+      .mockResolvedValueOnce(mockResult({ stdout: '0.10.1\n' }))
+      .mockResolvedValueOnce(mockResult({}))
+      .mockResolvedValueOnce(mockResult({}));
+    const r = await installVaultRag();
     expect(r.installed).toBe(true);
+    expect(runCommand.mock.calls[1]?.[1]?.[0]).toBe('venv');
   });
 
-  it('treats failing uv tool list as not installed and proceeds to install', async () => {
+  it('throws with the package spec when the install fails', async () => {
     runCommand
-      .mockResolvedValueOnce(mockResult({ ok: false, exitCode: 1, stderr: 'uv not found' }))
-      .mockResolvedValueOnce(mockResult({ stdout: 'Installed', ok: true }));
-    const { installVaultRag } = await import('./vault-rag.js');
-    const r = await installVaultRag({ templatesDir: '/tmp/pkg' });
-    expect(r.alreadyInstalled).toBe(false);
-    expect(r.installed).toBe(true);
-  });
-
-  it('forces reinstall when reinstall=true, bypassing the uv tool list check', async () => {
-    runCommand.mockResolvedValueOnce(mockResult({ stdout: 'Installed', ok: true }));
-    const { installVaultRag } = await import('./vault-rag.js');
-    const r = await installVaultRag({ templatesDir: '/tmp/pkg', reinstall: true });
-    expect(r.installed).toBe(true);
-    expect(runCommand).toHaveBeenCalledTimes(1);
-    const call = runCommand.mock.calls[0];
-    expect(call?.[1]).toEqual(expect.arrayContaining(['--reinstall', '--force']));
-  });
-
-  it('throws when uv tool install fails', async () => {
-    runCommand
-      .mockResolvedValueOnce(mockResult({ stdout: '' }))
-      .mockResolvedValueOnce(mockResult({ ok: false, exitCode: 1, stderr: 'boom' }));
-    const { installVaultRag } = await import('./vault-rag.js');
-    await expect(installVaultRag({ templatesDir: '/tmp/pkg' })).rejects.toThrow(/uv tool install/);
+      .mockResolvedValueOnce(mockResult({ ok: false }))
+      .mockResolvedValueOnce(mockResult({}))
+      .mockResolvedValueOnce(mockResult({ ok: false, stderr: 'no matching distribution' }));
+    await expect(installVaultRag()).rejects.toThrow(pinned);
   });
 });
 
-describe('installVaultRag - version-aware reinstall', () => {
-  let tmp: string;
-
-  beforeEach(async () => {
+describe('uninstallVaultRag', () => {
+  beforeEach(() => {
     runCommand.mockReset();
-    tmp = await mkdtemp(join(tmpdir(), 'mm-vr-test-'));
+    rm.mockReset();
   });
 
-  afterEach(async () => {
-    await rm(tmp, { recursive: true, force: true });
-  });
-
-  async function writePyproject(version: string): Promise<void> {
-    const pkgDir = join(tmp, 'vault-rag-pkg');
-    await mkdir(pkgDir, { recursive: true });
-    await writeFile(
-      join(pkgDir, 'pyproject.toml'),
-      `[project]\nname = "metalmind-vault-rag"\nversion = "${version}"\n`,
-      'utf8',
+  it('removes its own environment and the legacy engine, and leaves the shared tool alone', async () => {
+    const list = mockResult({ stdout: `${ENGINE.pkg} v1.0.0\nmetalmind-vault-rag v0.11.1\n` });
+    runCommand.mockImplementation(async (_cmd, args) =>
+      args?.[1] === 'list' ? list : mockResult({}),
     );
-  }
-
-  it('force-reinstalls when installed version differs from bundled', async () => {
-    await writePyproject('0.1.1');
-    runCommand
-      // installedVaultRagVersion() reads uv tool list and finds older version
-      .mockResolvedValueOnce(mockResult({ stdout: 'metalmind-vault-rag v0.1.0\n- watcher\n' }))
-      // install call with --reinstall --force
-      .mockResolvedValueOnce(mockResult({ stdout: 'Installed', ok: true }));
-    const { installVaultRag } = await import('./vault-rag.js');
-    const r = await installVaultRag({ templatesDir: tmp });
-    expect(r.installed).toBe(true);
-    expect(r.alreadyInstalled).toBe(false);
-    const call = runCommand.mock.calls[1];
-    expect(call?.[1]).toEqual(expect.arrayContaining(['--reinstall', '--force']));
+    const r = await uninstallVaultRag();
+    expect(r.uninstalled).toBe(true);
+    expect(rm).toHaveBeenCalledWith(ENGINE_VENV, { recursive: true, force: true });
+    const removed = runCommand.mock.calls
+      .filter((c) => c[1]?.[1] === 'uninstall')
+      .map((c) => c[1][2]);
+    expect(removed).toEqual(['metalmind-vault-rag']);
   });
+});
 
-  it('skips install when installed version matches bundled', async () => {
-    await writePyproject('0.1.0');
-    runCommand.mockResolvedValueOnce(
-      mockResult({ stdout: 'metalmind-vault-rag v0.1.0\n- watcher\n' }),
-    );
-    const { installVaultRag } = await import('./vault-rag.js');
-    const r = await installVaultRag({ templatesDir: tmp });
-    expect(r.alreadyInstalled).toBe(true);
-    expect(r.installed).toBe(false);
-    expect(runCommand).toHaveBeenCalledTimes(1);
+describe('engineEnv', () => {
+  it('points the engine at metalmind state and the vault', () => {
+    const env = engineEnv('/v');
+    expect(env.VAULT_PATH).toBe('/v');
+    expect(env.VAULT_STATE_DIR).toMatch(/\.metalmind$/);
   });
 });

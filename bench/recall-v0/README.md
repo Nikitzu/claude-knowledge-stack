@@ -51,7 +51,7 @@ node bench/recall-v0/run.mjs --scales 12,100,500,1000
 The runner:
 
 - assembles a tmp vault at `mktemp -d` with 12 gold + first N−12 distractors;
-- spawns `metalmind-vault-rag-indexer` then `metalmind-vault-rag-watcher` with:
+- spawns `metamind-vault-rag-indexer` then `metamind-vault-rag-watcher` with:
   - `VAULT_PATH=<tmp>`
   - `VAULT_COLLECTION=metalmind_bench_recall_v0_<N>`
   - `VAULT_HTTP_PORT=17400` (override with `--port`)
@@ -66,19 +66,20 @@ Your real vault (at `~/Knowledge`) and real collection (`vault` on port
 
 ### Prerequisites
 
-- `metalmind-vault-rag-indexer` + `metalmind-vault-rag-watcher` installed
-  from this repo's `packages/vault-rag/` (the watcher must honor
-  `VAULT_HTTP_PORT` - versions ≥ 0.2.0). Reinstall from local source:
+- `metamind-vault-rag-indexer` + `metamind-vault-rag-watcher` installed
+  from a checkout of [metamind-vault-rag](https://github.com/Nikitzu/metamind-vault-rag),
+  by default the sibling directory `../metamind-vault-rag` (set
+  `METALMIND_ENGINE_REPO` to point elsewhere). Reinstall from that source:
 
   ```sh
-  uv tool install --force --reinstall ./packages/vault-rag
+  uv tool install --force --reinstall --from ../metamind-vault-rag metamind-vault-rag
   ```
 
   Or, for benching against the source tree without affecting your global
-  install, add `packages/vault-rag/.venv/bin` to PATH:
+  install, add the checkout's `.venv/bin` to PATH:
 
   ```sh
-  PATH="$PWD/packages/vault-rag/.venv/bin:$PATH" \
+  PATH="$PWD/../metamind-vault-rag/.venv/bin:$PATH" \
     node bench/recall-v0/run.mjs --scales 12,100,500,1000 --rerank
   ```
 
@@ -95,8 +96,8 @@ Talks to whatever watcher is already running on `METALMIND_RECALL_HTTP`
 
 ```sh
 export BENCH_VAULT="$(pwd)/bench/recall-v0/fake-vault"
-VAULT_PATH="$BENCH_VAULT" metalmind-vault-rag-indexer
-VAULT_PATH="$BENCH_VAULT" metalmind-vault-rag-watcher &
+VAULT_PATH="$BENCH_VAULT" metamind-vault-rag-indexer
+VAULT_PATH="$BENCH_VAULT" metamind-vault-rag-watcher &
 node bench/recall-v0/run.mjs
 ```
 

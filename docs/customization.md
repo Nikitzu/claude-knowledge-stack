@@ -58,7 +58,7 @@ Default: `BAAI/bge-small-en-v1.5` via fastembed (~30 MB ONNX wheel, 384-dim, Eng
 1. Pick a fastembed-compatible model (anything in [`fastembed.TextEmbedding.list_supported_models()`](https://github.com/qdrant/fastembed))
 2. Set `VAULT_EMBED_MODEL=<repo/model>` in your shell and in the launchd/systemd unit env
 3. Set `VAULT_EMBED_DIM=<n>` to the new model's dimension (default 384 matches bge-small)
-4. `metalmind-vault-rag-indexer --wipe` - full re-embed (old vectors are incompatible)
+4. `vault-index --wipe` - full re-embed (old vectors are incompatible)
 
 Candidates: `BAAI/bge-base-en-v1.5` (768-dim, better recall, ~110 MB), `BAAI/bge-large-en-v1.5` (1024-dim, ~350 MB), `intfloat/multilingual-e5-large` (1024-dim, multilingual).
 

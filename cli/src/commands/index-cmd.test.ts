@@ -161,10 +161,13 @@ describe('index rebuild', () => {
     await indexRebuildCmd();
 
     expect(runCommand).toHaveBeenCalledWith(
-      'metalmind-vault-rag-indexer',
+      expect.stringMatching(/engine\/bin\/metamind-vault-rag-indexer$/),
       [],
       expect.objectContaining({
-        env: expect.objectContaining({ VAULT_PATH: '/home/me/Knowledge' }),
+        env: expect.objectContaining({
+          VAULT_PATH: '/home/me/Knowledge',
+          VAULT_STATE_DIR: expect.stringMatching(/\.metalmind$/),
+        }),
       }),
     );
   });
@@ -177,7 +180,7 @@ describe('index rebuild', () => {
     await indexRebuildCmd();
 
     expect(runCommand).toHaveBeenCalledWith(
-      'metalmind-vault-rag-indexer',
+      expect.stringMatching(/engine\/bin\/metamind-vault-rag-indexer$/),
       [],
       expect.objectContaining({ inheritStdio: true }),
     );
@@ -191,7 +194,7 @@ describe('index rebuild', () => {
     await indexRebuildCmd();
 
     expect(runCommand).toHaveBeenCalledWith(
-      'metalmind-vault-rag-indexer',
+      expect.stringMatching(/engine\/bin\/metamind-vault-rag-indexer$/),
       [],
       expect.objectContaining({ timeoutMs: 0 }),
     );

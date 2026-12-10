@@ -1,6 +1,7 @@
 import { confirm, isCancel, log } from '@clack/prompts';
 import { recallAuthHeaders } from '../backends/recall-token.js';
 import { readConfig } from '../config.js';
+import { engineEnv, VAULT_RAG_INDEXER_BIN } from '../install/vault-rag.js';
 import { runCommand } from '../util/exec.js';
 
 const DEFAULT_HTTP_ENDPOINT = 'http://127.0.0.1:17317';
@@ -109,10 +110,10 @@ export async function indexRebuildCmd(): Promise<void> {
   }
 
   log.info(`Rebuilding the index for ${config.vaultPath}. This runs for minutes on a large vault.`);
-  const res = await runCommand('metalmind-vault-rag-indexer', [], {
+  const res = await runCommand(VAULT_RAG_INDEXER_BIN, [], {
     inheritStdio: true,
     timeoutMs: 0,
-    env: { ...process.env, VAULT_PATH: config.vaultPath },
+    env: { ...process.env, ...engineEnv(config.vaultPath) },
   });
 
   if (!res.ok) {

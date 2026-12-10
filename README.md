@@ -78,7 +78,7 @@ Temporal supersedes keeps the semantic layer honest (old truths re-rank below th
 
 - **Sight across repos, not just one.** `metalmind group` builds one graph over every repo in a group, reading your source directly - no indexing step and no external tool. HTTP-route-match edges connect caller → handler *across services* in three tiers: OpenAPI specs on the metalmind shelf (never inside your repos), Java RestTemplate/WebClient/Feign callers, and URL literals as an opt-in fallback. Symbol-name edges connect the same type or function where it surfaces in two different repos. Every inferred edge carries `INFERRED_NAME` / `INFERRED_ROUTE` / `INFERRED_URL_LITERAL` provenance so Claude can trust-grade what it reads.
 
-- **Find where a symbol is declared.** `metalmind symbol <symbol>` searches the current repo, or every repo in a forge with `--forge`, and names the file and line for each declaration. It runs on metalmind's own extractor - no index to build, no external tool. Substring by default, `--exact` for the precise name, `--json` for machines.
+- **Find where a symbol is declared.** `metalmind symbol <symbol>` searches the current repo, or every repo in a group with `--group`, and names the file and line for each declaration. It runs on metalmind's own extractor - no index to build, no external tool. Substring by default, `--exact` for the precise name, `--json` for machines.
 
 - **For callers and call paths, use codegraph.** [codegraph](https://github.com/colbymchenry/codegraph) is a local, MIT-licensed code-graph tool with its own MCP server, and it does the parser-backed half - callers, callees, blast radius, affected tests - better than metalmind ever did. metalmind deliberately does not wrap it: install it alongside. Retired in v0.15.0: `graph` and `reindex`.
 
@@ -208,7 +208,7 @@ npm install -g metalmind
 metalmind init
 ```
 
-Published at [npmjs.com/package/metalmind](https://www.npmjs.com/package/metalmind) · current release `v0.33.1`.
+Published at [npmjs.com/package/metalmind](https://www.npmjs.com/package/metalmind) · current release `v1.0.0`.
 
 **From source (for hacking on metalmind itself):**
 
@@ -232,7 +232,7 @@ metalmind init --host codex --with-mcp   # Codex + opt-in MCP server (also reach
 metalmind init --host claude-desktop     # Claude Desktop extension (opt-in, MCP tools)
 ```
 
-The wizard walks five steps: prereq check (Python + uv + git + at least one supported host), vault scaffold, Python engines via `uv tool install` (sqlite-vec + fastembed bundled), watcher service (launchd on macOS, systemd on Linux), then per-host stamping. See [Install](https://tools.mzyx.dev/metalmind/docs/install) for what each step does.
+The wizard walks five steps: prereq check (Python + uv + git + at least one supported host), vault scaffold, the retrieval engine from PyPI into its own environment at `~/.metalmind/engine` (sqlite-vec + fastembed bundled), watcher service (launchd on macOS, systemd on Linux), then per-host stamping. See [Install](https://tools.mzyx.dev/metalmind/docs/install) for what each step does.
 
 **Just want to try the memory thesis?** `metalmind init --core` installs the memory surface only - recall, `note`, the stamped `CLAUDE.md` block, the rules, and `uninstall`. It skips Serena, the 15 subagents, and the team commands, and it stops asking about the workflow layer. `--core` narrows the defaults, it does not override you - pass `--teams` or `--serena` alongside it and you get those. Re-run `metalmind init` without `--core` whenever you want the rest; nothing is lost by starting small.
 
@@ -242,7 +242,7 @@ The wizard walks five steps: prereq check (Python + uv + git + at least one supp
 
 **Hosts without a shell.** Claude Desktop chat and the ChatGPT desktop app can't run `recall`, so they reach the vault through `metalmind mcp`, a stdio MCP server with recall, note reading and listing, every `note` write, and `daily` daily items. `metalmind stamp --host claude-desktop` opens `metalmind.mcpb`, a Claude Desktop extension, for a one-click install, and offers it again after an upgrade. The ChatGPT desktop app reads Codex's `~/.codex/config.toml`, so `--with-mcp` on the Codex host reaches it as well; that also gives Codex CLI the tool schemas, which is why it stays opt-in. Both need the metalmind watcher running on the same machine. claude.ai and ChatGPT on the web or mobile are not supported: they only take remote MCP servers.
 
-- macOS or Linux (WSL2 works; native Windows not supported)
+- macOS on Apple Silicon, or Linux (WSL2 works). Intel Macs and native Windows are not supported; see [Prerequisites](docs/prerequisites.md#platforms)
 - At least one supported host: [Claude Code CLI](https://claude.ai/code) v2.1+, Codex CLI, or Cursor
 - Python 3.11+, [uv](https://docs.astral.sh/uv/), git, Node 20+
 
@@ -268,7 +268,6 @@ Run `metalmind doctor` any time to check environment + install state.
 | `metalmind sync` | Commit and push the vault, refusing change sets that look like note loss |
 | `metalmind notify banner\|dialog\|sticky` | macOS desktop notifications |
 | `metalmind routine install eod` | Launchd EOD agent - carries unchecked items to next workday and archives today's note, Mon-Fri |
-| `metalmind release-check` | Preflight - working tree, branch, version sync, tests, build, stamped-block present |
 | `metalmind stamp` | Re-imprint metalmind managed files (upgrade in place) |
 | `metalmind verbose` | Toggle verbose recall metadata on/off |
 | `metalmind uninstall` | Reversible teardown |
@@ -294,7 +293,7 @@ Your notes, embeddings, and code graphs never leave your machine. The only netwo
 metalmind uninstall
 ```
 
-Unloads the watcher service, strips the metalmind managed blocks from `~/.claude/CLAUDE.md`, `<vault>/CLAUDE.md` and `<vault>/AGENTS.md` (user content outside the sentinel markers is preserved), removes the SessionStart hook + its entry in `~/.claude/settings.json` (other hooks stay), strips MCP entries, clears `CLAUDE_CODE_DISABLE_AUTO_MEMORY` from settings, sweeps the retired output-style feature (its two hooks, style files, and skill bundles), and removes shell aliases. Interactive prompts ask whether to also `uv tool uninstall` Serena and `metalmind-vault-rag`, and whether to remove the embedding index (keep it if you don't want to re-embed the vault). On a machine that ran the pre-v0.16.0 Qdrant + Ollama stack it also stops those containers, removes `<vault>/.metalmind-stack/`, and offers to drop their volumes.
+Unloads the watcher service, strips the metalmind managed blocks from `~/.claude/CLAUDE.md`, `<vault>/CLAUDE.md` and `<vault>/AGENTS.md` (user content outside the sentinel markers is preserved), removes the SessionStart hook + its entry in `~/.claude/settings.json` (other hooks stay), strips MCP entries, clears `CLAUDE_CODE_DISABLE_AUTO_MEMORY` from settings, sweeps the retired output-style feature (its two hooks, style files, and skill bundles), and removes shell aliases. Interactive prompts ask whether to also `uv tool uninstall` Serena and remove the retrieval engine in `~/.metalmind/engine`. The embedding index in `~/.metalmind` stays, so a reinstall does not re-embed the vault. On a machine that ran the pre-v0.16.0 Qdrant + Ollama stack it also stops those containers, removes `<vault>/.metalmind-stack/`, and offers to drop their volumes.
 
 **Never touches your notes.**
 

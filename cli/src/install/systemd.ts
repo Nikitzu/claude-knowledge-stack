@@ -4,6 +4,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { runCommand } from '../util/exec.js';
 import { getTemplatesDir } from '../util/paths.js';
+import { ENGINE_STATE_DIR } from './vault-rag.js';
 
 export const SERVICE_NAME = 'metalmind-vault-indexer.service';
 export const DEFAULT_SYSTEMD_USER_DIR = join(homedir(), '.config', 'systemd', 'user');
@@ -11,6 +12,7 @@ export const DEFAULT_SYSTEMD_USER_DIR = join(homedir(), '.config', 'systemd', 'u
 export interface InstallSystemdOptions {
   vaultPath: string;
   watcherBin: string;
+  recallLogPath?: string;
   templatesDir?: string;
   systemdUserDir?: string;
   skipEnable?: boolean;
@@ -58,7 +60,9 @@ export async function installSystemdWatcher(
   const rendered = renderService(template, {
     VAULT_PATH: opts.vaultPath,
     WATCHER_BIN: opts.watcherBin,
+    STATE_DIR: ENGINE_STATE_DIR,
     PATH_VALUE: process.env.PATH ?? '/usr/local/bin:/usr/bin:/bin',
+    RECALL_LOG_PATH: opts.recallLogPath ?? '',
   });
 
   const prior = existsSync(servicePath) ? await readFile(servicePath, 'utf8') : null;

@@ -1,13 +1,16 @@
 import { mkdir } from 'node:fs/promises';
 import { platform } from 'node:os';
 import { join } from 'node:path';
+import { readConfig } from '../config.js';
 import { installLaunchdWatcher, uninstallLaunchdWatcher } from './launchd.js';
 import { installSystemdWatcher, uninstallSystemdWatcher } from './systemd.js';
+import { RECALL_LOG_PATH } from './vault-rag.js';
 
 export type WatcherPlatform = 'darwin' | 'linux';
 
 export interface InstallWatcherOptions {
   vaultPath: string;
+  recallLogPath?: string;
   watcherBin: string;
   platformOverride?: WatcherPlatform;
   launchAgentsDir?: string;
@@ -48,6 +51,8 @@ function detectPlatform(override?: WatcherPlatform): WatcherPlatform {
 export async function installWatcher(opts: InstallWatcherOptions): Promise<InstallWatcherResult> {
   const target = detectPlatform(opts.platformOverride);
   await mkdir(join(opts.vaultPath, '.metalmind-stack'), { recursive: true });
+  const recallLogPath =
+    opts.recallLogPath ?? ((await readConfig())?.recall.logQueries ? RECALL_LOG_PATH : '');
 
   if (target === 'darwin') {
     const r = await installLaunchdWatcher({
@@ -55,6 +60,7 @@ export async function installWatcher(opts: InstallWatcherOptions): Promise<Insta
       watcherBin: opts.watcherBin,
       templatesDir: opts.templatesDir,
       launchAgentsDir: opts.launchAgentsDir,
+      recallLogPath,
       skipLoad: opts.skipStart,
       forceRestart: opts.forceRestart,
     });
@@ -71,6 +77,7 @@ export async function installWatcher(opts: InstallWatcherOptions): Promise<Insta
     watcherBin: opts.watcherBin,
     templatesDir: opts.templatesDir,
     systemdUserDir: opts.systemdUserDir,
+    recallLogPath,
     skipEnable: opts.skipStart,
     forceRestart: opts.forceRestart,
   });

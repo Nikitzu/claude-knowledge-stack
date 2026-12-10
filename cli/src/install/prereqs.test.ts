@@ -74,7 +74,39 @@ describe('prereqs', () => {
     runCommand.mockResolvedValue(mockResult({ stdout: 'ok', ok: true }));
     const { detectPrereqs } = await import('./prereqs.js');
     const results = await detectPrereqs();
-    expect(results).toHaveLength(4);
-    expect(results.map((r) => r.name)).toEqual(['Claude Code', 'Python 3.11+', 'uv', 'git']);
+    expect(results).toHaveLength(5);
+    expect(results.map((r) => r.name)).toEqual([
+      'Platform',
+      'Claude Code',
+      'Python 3.11+',
+      'uv',
+      'git',
+    ]);
+  });
+
+  it('checkPlatform refuses an Intel Mac', async () => {
+    runCommand.mockResolvedValueOnce(mockResult({ stdout: '0\n' }));
+    const { checkPlatform } = await import('./prereqs.js');
+    const r = await checkPlatform('darwin', 'x64');
+    expect(r.ok).toBe(false);
+    expect(r.detail).toContain('Intel Macs are not supported');
+  });
+
+  it('checkPlatform accepts x64 Node running under Rosetta on Apple Silicon', async () => {
+    runCommand.mockResolvedValueOnce(mockResult({ stdout: '1\n' }));
+    const { checkPlatform } = await import('./prereqs.js');
+    expect((await checkPlatform('darwin', 'x64')).ok).toBe(true);
+  });
+
+  it('checkPlatform accepts Apple Silicon and Linux without probing', async () => {
+    const { checkPlatform } = await import('./prereqs.js');
+    expect((await checkPlatform('darwin', 'arm64')).ok).toBe(true);
+    expect((await checkPlatform('linux', 'x64')).ok).toBe(true);
+    expect(runCommand).not.toHaveBeenCalled();
+  });
+
+  it('checkPlatform refuses native Windows', async () => {
+    const { checkPlatform } = await import('./prereqs.js');
+    expect((await checkPlatform('win32', 'x64')).ok).toBe(false);
   });
 });

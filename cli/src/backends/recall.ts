@@ -1,4 +1,5 @@
 import { type CodeRefResult, type ForgeGroups, verifyCodeRefs } from '../coderefs/coderefs.js';
+import { engineEnv, VAULT_RAG_SERVER_BIN } from '../install/vault-rag.js';
 import { extractText, type McpToolResult, StdioMcpClient } from './mcp-client.js';
 import { recallAuthHeaders } from './recall-token.js';
 
@@ -54,11 +55,7 @@ function vaultRagSpawn(vaultPath: string): {
   args: string[];
   env: Record<string, string>;
 } {
-  return {
-    command: 'metalmind-vault-rag-server',
-    args: [],
-    env: { VAULT_PATH: vaultPath },
-  };
+  return { command: VAULT_RAG_SERVER_BIN, args: [], env: engineEnv(vaultPath) };
 }
 
 async function httpPost(endpoint: string, path: string, body: unknown): Promise<unknown> {

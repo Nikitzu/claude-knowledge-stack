@@ -31,7 +31,7 @@ import {
 } from './templates.js';
 import { installUv, UV_INSTALL_COMMAND } from './uv.js';
 import { promptVaultPath, setupVault } from './vault.js';
-import { installVaultRag, resolveWatcherBinPath } from './vault-rag.js';
+import { ENGINE, installVaultRag, resolveWatcherBinPath } from './vault-rag.js';
 import { installWatcher } from './watcher.js';
 
 export interface RunWizardOptions {
@@ -352,8 +352,10 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
 
   log.step('Installing vault-rag (MCP server + watcher + indexer + doctor)');
   const vaultRag = await installVaultRag();
-  if (vaultRag.alreadyInstalled) log.info('  metalmind-vault-rag already on PATH - skipped');
-  if (vaultRag.installed) log.success('  uv tool install metalmind-vault-rag complete');
+  if (vaultRag.alreadyInstalled)
+    log.info(`  ${ENGINE.pkg} ${ENGINE.version} already installed - skipped`);
+  if (vaultRag.installed)
+    log.success(`  installed ${ENGINE.pkg} ${ENGINE.version} into ~/.metalmind/engine`);
 
   if (opts.skipWatcher) {
     log.warn('Skipping watcher install (opts.skipWatcher)');

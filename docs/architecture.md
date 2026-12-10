@@ -64,7 +64,7 @@ Stamped files (per host, only the hosts you chose at `init`):
 
 ### 3. The watcher process + recall HTTP fast-path
 
-A single Python process (`metalmind-vault-rag-watcher`) under launchd (macOS) or systemd --user (Linux):
+A single Python process (`metamind-vault-rag-watcher`) under launchd (macOS) or systemd --user (Linux):
 
 - Watches the vault for file changes via `watchfiles`
 - Indexes into sqlite-vec (vectors) + SQLite FTS5 (keyword) - both files at `~/.metalmind/`
@@ -79,7 +79,7 @@ A single Python process (`metalmind-vault-rag-watcher`) under launchd (macOS) or
 
 The Node CLI is the only public entry point. It's the package on npm, the binary on PATH, the thing every module ships through. `cli/src/commands/` is verb implementations; `cli/src/install/` is per-concern installers; `cli/src/scribe/` and `cli/src/forge/` are domain logic.
 
-The Node ↔ Python boundary is **loopback HTTP only** - never imports. Protocol changes ship coordinated releases of both packages (`metalmind` on npm + `metalmind-vault-rag` on the bundled `uv tool` venv).
+The Node ↔ Python boundary is **loopback HTTP only** - never imports. Protocol changes ship coordinated releases of both packages (`metalmind` on npm + `metamind-vault-rag` on the bundled `uv tool` venv).
 
 ## How the modules share state
 
@@ -117,7 +117,7 @@ The Node ↔ Python boundary is **loopback HTTP only** - never imports. Protocol
                                                            ▼        ▼
                                                    ┌─────────────────────────┐
                                                    │  watcher process        │
-                                                   │  metalmind-vault-rag    │
+                                                   │  metamind-vault-rag    │
                                                    │  (Python, uv-installed) │
                                                    │                         │
                                                    │  • watchfiles indexer   │
@@ -149,8 +149,7 @@ The Node ↔ Python boundary is **loopback HTTP only** - never imports. Protocol
 - `rename` (rename) - coordinated symbol rename through Serena.
 - `debug` (debug) - dispatch `/team-debug` skill.
 
-Within a single repo, metalmind defers to [codegraph](https://github.com/colbymchenry/codegraph), which is local, MIT-licensed, and ships its own MCP server. metalmind does not depend on it or subprocess it - the two are installed side by side. The retired `burn bronze` / `burn pewter` commands print the codegraph equivalent and exit non-zero.
-
+Within a single repo, metalmind defers to [codegraph](https://github.com/colbymchenry/codegraph), which is local, MIT-licensed, and ships its own MCP server. metalmind does not depend on it or subprocess it - the two are installed side by side.
 ### Daily workflow
 
 - `daily new --date <date>` - seed a daily note for `today | tomorrow | next-workday | YYYY-MM-DD`. `--from <prev>` carries unchecked items forward.

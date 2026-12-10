@@ -308,9 +308,9 @@ async function main() {
   };
 
   process.stdout.write('indexing…\n');
-  await runOnce('metalmind-vault-rag-indexer', env, tmpRoot, args.indexHours * 60 * 60_000);
+  await runOnce('metamind-vault-rag-indexer', env, tmpRoot, args.indexHours * 60 * 60_000);
 
-  const watcher = spawn('metalmind-vault-rag-watcher', [], {
+  const watcher = spawn('metamind-vault-rag-watcher', [], {
     env,
     stdio: ['ignore', 'ignore', 'ignore'],
   });

@@ -3,6 +3,7 @@ import { unlink } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { type Config, readConfig, writeConfig } from '../config.js';
+import { groupNoun } from '../flavor.js';
 
 export const FORGE_CACHE_DIR = join(homedir(), '.metalmind', 'forge');
 
@@ -63,7 +64,7 @@ export async function addRepoToForge(name: string, repoPath: string): Promise<vo
     const group = groups[name];
     if (!group) throw new Error(`forge group '${name}' not found`);
     if (group.repos.includes(abs)) {
-      throw new Error(`repo already in forge '${name}'`);
+      throw new Error(`repo already in ${groupNoun()} '${name}'`);
     }
     group.repos.push(abs);
   });
@@ -77,7 +78,7 @@ export async function removeRepoFromForge(name: string, repoPath: string): Promi
     if (!group) throw new Error(`forge group '${name}' not found`);
     const index = group.repos.indexOf(abs);
     if (index === -1) {
-      throw new Error(`repo not in forge '${name}'`);
+      throw new Error(`repo not in ${groupNoun()} '${name}'`);
     }
     group.repos.splice(index, 1);
   });

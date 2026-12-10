@@ -1,5 +1,7 @@
 # Agent Teams
 
+> **Experimental.** Agent teams rely on Claude Code's own experimental agent-teams setting, which can change or go away between Claude Code releases. They are off by default and stay out of the 1.0 stability promise.
+
 Four slash commands spawn parallel Claude Code sessions ("teammates") that share a task list and message each other. One session acts as the lead; teammates work independently with their own context windows.
 
 **Requires Claude Code v2.1.32+.** `claude --version` to check.
