@@ -1,0 +1,31 @@
+name: Retry jobs GitHub never started
+
+# Re-runs a run's failed jobs once when every failed job was cancelled before
+# any step ran (no runner was acquired), so a macOS runner shortage is a delay,
+# not a red check. Only first attempts are retried, and never a real failure.
+on:
+  workflow_run:
+    workflows: [CI, Clean install]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-run when no job ever started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/1/jobs" --jq '.jobs')
+          unstarted=$(echo "$jobs" | jq '[.[] | select(.conclusion == "cancelled" and (.steps | length) == 0)] | length')
+          real=$(echo "$jobs" | jq '[.[] | select((.conclusion == "failure" or .conclusion == "timed_out") or (.conclusion == "cancelled" and (.steps | length) > 0))] | length')
+          echo "unstarted=$unstarted real=$real"
+          if [ "$unstarted" -gt 0 ] && [ "$real" -eq 0 ]; then
+            gh run rerun "$RUN_ID" --failed --repo "$REPO"
+          fi

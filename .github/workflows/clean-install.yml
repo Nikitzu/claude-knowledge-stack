@@ -3,7 +3,17 @@ name: Clean install
 on:
   push:
     branches: [main]
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**.md'
+      - 'cli/templates/**'
   pull_request:
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**.md'
+      - 'cli/templates/**'
   workflow_dispatch:
 
 env:
