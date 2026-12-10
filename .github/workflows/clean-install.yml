@@ -26,18 +26,6 @@ jobs:
           cache: pnpm
       - uses: astral-sh/setup-uv@v6
 
-      - name: "TEMPORARY: check out engine 1.0 until it is on PyPI"
-        uses: actions/checkout@v4
-        with:
-          repository: Nikitzu/metamind-vault-rag
-          ref: engine-1.0
-          path: engine-src
-
-      - name: "TEMPORARY: offer the engine-1.0 wheel to uv until it is on PyPI"
-        run: |
-          uv build --wheel --out-dir "$RUNNER_TEMP/engine-wheels" engine-src
-          echo "UV_FIND_LINKS=$RUNNER_TEMP/engine-wheels" >> "$GITHUB_ENV"
-
       - name: Pack metalmind the way npm publishes it
         run: |
           pnpm install --frozen-lockfile
