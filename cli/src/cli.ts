@@ -56,7 +56,6 @@ import {
 } from './commands/judge.js';
 import { releaseCheck } from './commands/release-check.js';
 import { aluminumWipe, burnZinc, renameSymbol, toggleVerbose } from './commands/remaining-burns.js';
-import { retired } from './commands/retired.js';
 import { routineInstallEodCmd, routineRemoveEodCmd } from './commands/routine.js';
 import {
   scribeArchiveCmd,
@@ -343,11 +342,6 @@ const burnCmd = program
   .description('Allomancy - burn a metal, take an action. steel/zinc/tin/brass live here.');
 
 burnCmd
-  .command('bronze [query]')
-  .description('Removed - use codegraph for within-repo graph queries')
-  .action(() => retired('burn bronze'));
-
-burnCmd
   .command('iron <symbol>')
   .description('Burn Iron - find where a symbol is declared, in this repo or a forge')
   .option('--forge <name>', 'Search every repo in the named forge')
@@ -356,11 +350,6 @@ burnCmd
   .action((symbol: string, cmdOpts: { forge?: string; exact?: boolean; json?: boolean }) =>
     burnIron(symbol, cmdOpts),
   );
-
-program
-  .command('graph [query]')
-  .description('Removed - use codegraph for within-repo graph queries')
-  .action(() => retired('graph'));
 
 program
   .command('symbol <symbol>')
@@ -683,11 +672,6 @@ burnCmd
   });
 
 burnCmd
-  .command('pewter')
-  .description('Removed - use codegraph to index the current repo')
-  .action(() => retired('burn pewter'));
-
-burnCmd
   .command('aluminum')
   .description('Burn Aluminum - wipe metalmind install (alias for uninstall)')
   .option('-y, --yes', 'Non-interactive: accept defaults')
@@ -735,11 +719,6 @@ program
     const state = cmdOpts.on ? true : cmdOpts.off ? false : undefined;
     return toggleVerbose(state);
   });
-
-program
-  .command('reindex')
-  .description('Removed - use codegraph to index the current repo')
-  .action(() => retired('reindex'));
 
 program
   .command('stamp')

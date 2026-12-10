@@ -149,8 +149,7 @@ The Node ↔ Python boundary is **loopback HTTP only** - never imports. Protocol
 - `rename` (rename) - coordinated symbol rename through Serena.
 - `debug` (debug) - dispatch `/team-debug` skill.
 
-Within a single repo, metalmind defers to [codegraph](https://github.com/colbymchenry/codegraph), which is local, MIT-licensed, and ships its own MCP server. metalmind does not depend on it or subprocess it - the two are installed side by side. The retired `burn bronze` / `burn pewter` commands print the codegraph equivalent and exit non-zero.
-
+Within a single repo, metalmind defers to [codegraph](https://github.com/colbymchenry/codegraph), which is local, MIT-licensed, and ships its own MCP server. metalmind does not depend on it or subprocess it - the two are installed side by side.
 ### Daily workflow
 
 - `daily new --date <date>` - seed a daily note for `today | tomorrow | next-workday | YYYY-MM-DD`. `--from <prev>` carries unchecked items forward.
