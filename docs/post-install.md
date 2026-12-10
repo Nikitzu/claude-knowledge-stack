@@ -1,3 +1,9 @@
+---
+title: Post-install
+order: 2
+group: Start
+---
+
 # Post-install
 
 ## First things first
@@ -64,7 +70,7 @@ pnpm add -g metalmind@latest     # or: npm install -g metalmind@latest
 
 That is the whole upgrade since 0.29.0. The next metalmind command notices the new version and runs `metalmind stamp --no-prompt` once before doing its own work, logging to `~/.metalmind/logs/auto-stamp.log` and printing one line to stderr. Set `METALMIND_NO_AUTO_STAMP=1` to turn that off and stamp by hand. Upgrading from an older release applies the same way, because no recorded version counts as out of date.
 
-`metalmind stamp` (Soother, alias `metalmind stamp`) re-imprints every metalmind-managed file on your system: rules, agents, commands, the sentinel blocks in the global and vault `CLAUDE.md` and the vault `AGENTS.md`, shell aliases, launchd/systemd unit, the watcher's Python package, and memory-routing settings. User content outside the managed sentinel markers is preserved. Run it yourself to change hosts, or instead of re-running the full `metalmind init` wizard.
+`metalmind stamp` re-imprints every metalmind-managed file on your system: rules, agents, commands, the sentinel blocks in the global and vault `CLAUDE.md` and the vault `AGENTS.md`, shell aliases, launchd/systemd unit, the watcher's Python package, and memory-routing settings. User content outside the managed sentinel markers is preserved. Run it yourself to change hosts, or instead of re-running the full `metalmind init` wizard.
 
 A stamp never rewrites your notes. When notes carry `kind:` without `type:`, it prints how many and the command that adds it: `metalmind note backfill-type`. `metalmind doctor --deep` reports the same, plus whether the stamp matches the installed version.
 
@@ -82,7 +88,7 @@ Project configs live in `~/.serena/projects-data/<name>/` - outside your repos.
 
 ## Recommended plugin pack
 
-See [`plugins.md`](plugins.md).
+See [plugins](https://github.com/Nikitzu/metalmind/blob/main/docs/plugins.md) in the repository.
 
 ## Troubleshooting
 
@@ -90,14 +96,14 @@ See [`plugins.md`](plugins.md).
 Run `metalmind stamp` - this re-applies all managed blocks without touching your custom content.
 
 **Claude Code doesn't recall from the vault**
-Ensure the engine is installed (`ls ~/.metalmind/engine/bin/metamind-vault-rag-server`; `metalmind stamp` installs it). Confirm the watcher is running (`vault-watcher-status`). Ask Claude to run `Bash: metalmind recall "test"` directly to verify the CLI path. Tail `~/.metalmind/logs/watcher.log` for Python-side errors.
+Ensure the engine is installed (`ls ~/.metalmind/engine/bin/metamind-vault-rag-server`; `metalmind stamp` installs it). Confirm the watcher is running (`vault-watcher-status`). Ask Claude to run `Bash: metalmind recall "test"` directly to verify the CLI path. Tail `<vault>/.metalmind-stack/watcher.err` for Python-side errors.
 
 **Watcher not auto-reindexing**
 ```bash
 vault-watcher-status
-tail -f ~/.metalmind/logs/watcher.log
+tail -f ~/Knowledge/.metalmind-stack/watcher.err   # your vault path
 ```
-If the log shows a missing-binary error, run `metalmind stamp` to re-render the unit file (which re-resolves the watcher binary path via `which`).
+If the log shows a missing-binary error, run `metalmind stamp`: it reinstalls the engine in `~/.metalmind/engine` if needed and rewrites the unit file.
 
 **"Connection refused" on port 17317**
 The watcher isn't running or the recall HTTP server failed to bind. `vault-watcher-start` to restart. Tail the log for details.
