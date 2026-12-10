@@ -95,7 +95,7 @@ program
   .addOption(new Option('--flavor <flavor>').hideHelp())
   .option('--serena', 'Install Serena')
   .option('--no-serena', 'Skip Serena install')
-  .option('--teams', 'Enable agent teams')
+  .option('--teams', 'Enable agent teams (experimental)')
   .option('--no-teams', 'Disable agent teams')
   .option('--memory-routing <mode>', '"vault-only" or "both"')
   .option('--eod-hook', 'Include end-of-day hook in /save (default: prompt)')
