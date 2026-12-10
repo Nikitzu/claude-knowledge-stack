@@ -267,7 +267,7 @@ function attachTapFlags<T extends Command>(cmd: T): T {
     .option('--json', 'Emit structured JSON (tier, query, text, raw)')
     .option(
       '--compact',
-      'Lean per-hit render (drop prev_score, snippet text); full note via scribe show',
+      'Lean per-hit render (drop prev_score, snippet text); full note via note show',
     )
     .option('--files', 'Paths and titles only, zero snippets - cheapest first call')
     .option(
@@ -282,7 +282,7 @@ function attachTapFlags<T extends Command>(cmd: T): T {
     .option('--verbose', 'Include metadata line (overrides config.verbose)')
     .option(
       '--verify-code',
-      'Validate code: frontmatter refs on hits and flag stale ones (needs forge-registered repos; HTTP path only)',
+      'Validate code: frontmatter refs on hits and flag stale ones (needs repos registered in a group; HTTP path only)',
     )
     .option('--list-recent <n>', 'List the N most-recently-modified notes (no query needed)', (v) =>
       Number.parseInt(v, 10),
@@ -366,14 +366,18 @@ program
   );
 
 function attachForgeSubcommands(parent: Command): void {
-  parent.command('create <name>').description('Create a new forge').action(forgeCreate);
-  parent.command('delete <name>').description('Delete a forge').action(forgeDelete);
-  parent.command('add <name> <repo>').description('Add a repo path to the forge').action(forgeAdd);
+  const noun = parent.name();
+  parent.command('create <name>').description(`Create a new ${noun}`).action(forgeCreate);
+  parent.command('delete <name>').description(`Delete a ${noun}`).action(forgeDelete);
+  parent
+    .command('add <name> <repo>')
+    .description(`Add a repo path to the ${noun}`)
+    .action(forgeAdd);
   parent
     .command('remove <name> <repo>')
-    .description('Remove a repo path from the forge')
+    .description(`Remove a repo path from the ${noun}`)
     .action(forgeRemove);
-  parent.command('list').description('List all forges').action(forgeList);
+  parent.command('list').description(`List all ${noun}s`).action(forgeList);
   parent
     .command('query <name> <query>')
     .description('Query the cross-repo graph for a concept, symbol, or route')
