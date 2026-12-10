@@ -4,7 +4,15 @@ The installer fails fast if anything is missing. Install these first.
 
 ## Platforms
 
-Tested on macOS 14+ (Apple Silicon; Intel Macs should work) and Ubuntu 22.04+ / Debian 12+ via WSL2 or native. Native Windows is not supported - WSL2 works via the Linux path.
+| Platform | Status |
+|---|---|
+| macOS 14+ on Apple Silicon | Supported, tested in CI |
+| Linux (Ubuntu 22.04+, Debian 12+) | Supported, tested in CI |
+| Windows through WSL2 | Works through the Linux path; not tested in CI |
+| Intel Macs | Not supported: the engine needs onnxruntime, which no longer ships for Intel Macs on current Python versions. `init` stops with this message. |
+| Native Windows | Not supported |
+
+Two commands are macOS-only: `notify` (macOS notifications) and `routine` (the end-of-day routine, scheduled through launchd). Everything else works the same on Linux.
 
 ## A markdown editor (optional but recommended)
 
@@ -12,7 +20,7 @@ Tested on macOS 14+ (Apple Silicon; Intel Macs should work) and Ubuntu 22.04+ / 
 
 ## uv
 
-Fast Python package manager from Astral. The wizard uses it to install `metamind-vault-rag` (and its embedded sqlite-vec + fastembed deps) into an isolated tool venv at `~/.local/share/uv/tools/`.
+Fast Python package manager from Astral. The wizard uses it to install `metamind-vault-rag` (and its embedded sqlite-vec + fastembed deps) into metalmind's own environment at `~/.metalmind/engine`, on Python 3.11 to 3.14; uv downloads a matching Python if none is installed.
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh

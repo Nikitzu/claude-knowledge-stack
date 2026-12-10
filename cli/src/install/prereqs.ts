@@ -107,6 +107,34 @@ export async function checkGit(): Promise<PrereqResult> {
       };
 }
 
+export async function checkPlatform(
+  platform: NodeJS.Platform = process.platform,
+  arch: string = process.arch,
+): Promise<PrereqResult> {
+  const name = 'Platform';
+  if (platform !== 'darwin' && platform !== 'linux') {
+    return {
+      name,
+      ok: false,
+      detail: `${platform} is not supported`,
+      remediation: 'Use macOS on Apple Silicon or Linux (WSL2 works on Windows).',
+    };
+  }
+  if (platform === 'darwin' && arch === 'x64') {
+    const rosetta = await runCommand('sysctl', ['-n', 'sysctl.proc_translated']);
+    if (rosetta.stdout.trim() !== '1') {
+      return {
+        name,
+        ok: false,
+        detail: 'Intel Macs are not supported',
+        remediation:
+          'The retrieval engine needs onnxruntime, which no longer ships for Intel Macs on current Python versions.',
+      };
+    }
+  }
+  return { name, ok: true, detail: `${platform} ${arch}` };
+}
+
 export async function detectPrereqs(): Promise<PrereqResult[]> {
-  return Promise.all([checkClaudeCode(), checkPython(), checkUv(), checkGit()]);
+  return Promise.all([checkPlatform(), checkClaudeCode(), checkPython(), checkUv(), checkGit()]);
 }

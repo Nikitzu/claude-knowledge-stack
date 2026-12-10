@@ -242,7 +242,7 @@ The wizard walks five steps: prereq check (Python + uv + git + at least one supp
 
 **Hosts without a shell.** Claude Desktop chat and the ChatGPT desktop app can't run `recall`, so they reach the vault through `metalmind mcp`, a stdio MCP server with recall, note reading and listing, every `note` write, and `daily` daily items. `metalmind stamp --host claude-desktop` opens `metalmind.mcpb`, a Claude Desktop extension, for a one-click install, and offers it again after an upgrade. The ChatGPT desktop app reads Codex's `~/.codex/config.toml`, so `--with-mcp` on the Codex host reaches it as well; that also gives Codex CLI the tool schemas, which is why it stays opt-in. Both need the metalmind watcher running on the same machine. claude.ai and ChatGPT on the web or mobile are not supported: they only take remote MCP servers.
 
-- macOS or Linux (WSL2 works; native Windows not supported)
+- macOS on Apple Silicon, or Linux (WSL2 works). Intel Macs and native Windows are not supported; see [Prerequisites](docs/prerequisites.md#platforms)
 - At least one supported host: [Claude Code CLI](https://claude.ai/code) v2.1+, Codex CLI, or Cursor
 - Python 3.11+, [uv](https://docs.astral.sh/uv/), git, Node 20+
 
