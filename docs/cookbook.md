@@ -345,3 +345,4 @@ TanStack Intent lets a package ship `SKILL.md` guidance that travels with it thr
 metalmind deliberately does **not** import Intent skills into the vault. Their whole value is that they travel with the package; a vault copy would freeze them at import time and manufacture the exact staleness Intent exists to prevent.
 
 What metalmind does instead is point at them. `metalmind doctor --deep` reports how many Intent skills the dependency graphs of the repos in your groups expose, so you know the guidance is there. To wire it into a repo's agent config, run `intent install` in that repo - that is Intent's job, not metalmind's.
+
