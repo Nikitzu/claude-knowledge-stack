@@ -268,7 +268,6 @@ Run `metalmind doctor` any time to check environment + install state.
 | `metalmind sync` | Commit and push the vault, refusing change sets that look like note loss |
 | `metalmind notify banner\|dialog\|sticky` | macOS desktop notifications |
 | `metalmind routine install eod` | Launchd EOD agent - carries unchecked items to next workday and archives today's note, Mon-Fri |
-| `metalmind release-check` | Preflight - working tree, branch, version sync, tests, build, stamped-block present |
 | `metalmind stamp` | Re-imprint metalmind managed files (upgrade in place) |
 | `metalmind verbose` | Toggle verbose recall metadata on/off |
 | `metalmind uninstall` | Reversible teardown |

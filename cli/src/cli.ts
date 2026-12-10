@@ -643,7 +643,7 @@ routineCmd
   });
 
 program
-  .command('release-check')
+  .command('release-check', { hidden: true })
   .description(
     'Preflight before tagging a release. Verifies working tree, branch, global install sync with HEAD, tests, build, doctor, and stamped CLAUDE.md block.',
   )
