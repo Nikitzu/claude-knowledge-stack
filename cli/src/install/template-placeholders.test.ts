@@ -11,6 +11,7 @@ const KNOWN_PLACEHOLDERS = new Set([
   'WATCHER_BIN', // rendered by launchd.ts, systemd.ts
   'STATE_DIR',
   'PATH_VALUE', // rendered by launchd.ts, systemd.ts
+  'RECALL_LOG_PATH',
   'RECALL_CMD', // rendered by vault.ts, templates.ts (save.md + agents + rules)
   'HOME', // rendered by serena.ts into serena_config.yml
 ]);

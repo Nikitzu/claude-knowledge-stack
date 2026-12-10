@@ -45,6 +45,27 @@ Environment=PATH={{PATH_VALUE}}
     await rm(tmp, { recursive: true, force: true });
   });
 
+  it('carries the recall log setting into the real unit, so stamp keeps it', async () => {
+    runCommand.mockResolvedValue(ok());
+    const { getTemplatesDir } = await import('../util/paths.js');
+    const { installSystemdWatcher } = await import('./systemd.js');
+    const base = {
+      vaultPath: '/v',
+      watcherBin: '/w',
+      templatesDir: getTemplatesDir(),
+      systemdUserDir,
+    };
+
+    const on = await installSystemdWatcher({ ...base, recallLogPath: '/s/recall-log.ndjson' });
+    expect(await readFile(on.servicePath, 'utf8')).toContain(
+      'Environment=VAULT_RECALL_LOG_PATH=/s/recall-log.ndjson',
+    );
+    const off = await installSystemdWatcher(base);
+    expect(await readFile(off.servicePath, 'utf8')).toContain(
+      'Environment=VAULT_RECALL_LOG_PATH=\n',
+    );
+  });
+
   it('renders service file with vaultPath + watcherBin substituted', async () => {
     runCommand
       .mockResolvedValueOnce(ok()) // daemon-reload

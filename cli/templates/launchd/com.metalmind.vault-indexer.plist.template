@@ -14,6 +14,8 @@
         <string>{{VAULT_PATH}}</string>
         <key>VAULT_STATE_DIR</key>
         <string>{{STATE_DIR}}</string>
+        <key>VAULT_RECALL_LOG_PATH</key>
+        <string>{{RECALL_LOG_PATH}}</string>
         <key>PATH</key>
         <string>{{PATH_VALUE}}</string>
     </dict>

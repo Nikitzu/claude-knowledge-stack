@@ -126,6 +126,18 @@ program
     'Register `metalmind mcp` as a stdio MCP server in Codex and Cursor (opt-in; off by default)',
   )
   .action((cmdOpts) => init(cmdOpts));
+type DoctorCliOpts = {
+  deep?: boolean;
+  recallAudit?: boolean;
+  recallAuditDays?: number;
+  recallLog?: 'on' | 'off';
+};
+const recallLogOption = () =>
+  new Option(
+    '--recall-log <state>',
+    'Log recall queries locally for --recall-audit (verbatim, like shell history)',
+  ).choices(['on', 'off']);
+
 program
   .command('doctor')
   .description('Diagnose installation state (classic alias for `pulse`)')
@@ -135,13 +147,8 @@ program
     'Replay the recall log; surface zero-hit and weak queries as /save candidates',
   )
   .option('--recall-audit-days <n>', 'Window for --recall-audit (default 7)', (v) => Number(v))
-  .action((cmdOpts: { deep?: boolean; recallAudit?: boolean; recallAuditDays?: number }) =>
-    doctor('doctor', {
-      deep: cmdOpts.deep,
-      recallAudit: cmdOpts.recallAudit,
-      recallAuditDays: cmdOpts.recallAuditDays,
-    }),
-  );
+  .addOption(recallLogOption())
+  .action((cmdOpts: DoctorCliOpts) => doctor('doctor', cmdOpts));
 program
   .command('pulse')
   .description('Pulse-check the install - prereqs, config, MCP state (Seeker)')
@@ -151,13 +158,8 @@ program
     'Replay the recall log; surface zero-hit and weak queries as /save candidates',
   )
   .option('--recall-audit-days <n>', 'Window for --recall-audit (default 7)', (v) => Number(v))
-  .action((cmdOpts: { deep?: boolean; recallAudit?: boolean; recallAuditDays?: number }) =>
-    doctor('pulse', {
-      deep: cmdOpts.deep,
-      recallAudit: cmdOpts.recallAudit,
-      recallAuditDays: cmdOpts.recallAuditDays,
-    }),
-  );
+  .addOption(recallLogOption())
+  .action((cmdOpts: DoctorCliOpts) => doctor('pulse', cmdOpts));
 program
   .command('uninstall')
   .description('Reversible teardown')

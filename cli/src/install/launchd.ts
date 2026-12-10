@@ -12,6 +12,7 @@ export const DEFAULT_LAUNCH_AGENTS_DIR = join(homedir(), 'Library', 'LaunchAgent
 export interface InstallWatcherOptions {
   vaultPath: string;
   watcherBin: string;
+  recallLogPath?: string;
   templatesDir?: string;
   launchAgentsDir?: string;
   skipLoad?: boolean;
@@ -61,6 +62,7 @@ export async function installLaunchdWatcher(
     WATCHER_BIN: opts.watcherBin,
     STATE_DIR: ENGINE_STATE_DIR,
     PATH_VALUE: process.env.PATH ?? '/usr/local/bin:/usr/bin:/bin',
+    RECALL_LOG_PATH: opts.recallLogPath ?? '',
   });
 
   const prior = existsSync(plistPath) ? await readFile(plistPath, 'utf8') : null;

@@ -9,6 +9,7 @@ export const LEGACY_ENGINE_PACKAGE = 'metalmind-vault-rag';
 
 export const ENGINE_STATE_DIR = join(homedir(), '.metalmind');
 export const ENGINE_VENV = join(ENGINE_STATE_DIR, 'engine');
+export const RECALL_LOG_PATH = join(ENGINE_STATE_DIR, 'recall-log.ndjson');
 export const ENGINE_PYTHON_RANGE = '>=3.11,<3.15';
 const ENGINE_PYTHON = join(ENGINE_VENV, 'bin', 'python');
 

@@ -22,4 +22,13 @@ metalmind doctor --recall-audit
 metalmind doctor --recall-audit --recall-audit-days 30
 ```
 
-Replays the recall log for the last 7 days (or the days you give) and lists the queries that found nothing or only weak hits. Those are the notes worth writing next. The recall log is off by default; when it is missing, the command says how to turn it on.
+Replays the recall log for the last 7 days (or the days you give) and lists the queries that found nothing or only weak hits. Those are the notes worth writing next.
+
+The recall log is off by default, because it keeps your queries word for word, like shell history. It never leaves your machine. Turn it on or off with:
+
+```bash
+metalmind doctor --recall-log on
+metalmind doctor --recall-log off
+```
+
+The setting survives `stamp` and upgrades.

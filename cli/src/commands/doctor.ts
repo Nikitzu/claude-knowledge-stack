@@ -11,7 +11,7 @@ import {
   type ForgeGroups,
   verifyCodeRefs,
 } from '../coderefs/coderefs.js';
-import { CONFIG_PATH, type Config, readConfig } from '../config.js';
+import { CONFIG_PATH, type Config, readConfig, writeConfig } from '../config.js';
 import { command } from '../flavor.js';
 import { AUTO_STAMP_PATHS, readStampedVersion } from '../install/auto-stamp.js';
 import { checkClaudeDesktop } from '../install/claude-desktop.js';
@@ -30,6 +30,8 @@ import { detectPrereqs } from '../install/prereqs.js';
 import { inferInstallShape } from '../install/profile.js';
 import { findGraphifyHooks } from '../install/settings.js';
 import { DEFAULT_CLAUDE_DIR } from '../install/templates.js';
+import { RECALL_LOG_PATH, resolveWatcherBinPath } from '../install/vault-rag.js';
+import { installWatcher } from '../install/watcher.js';
 import { scanForgeIntentSkills } from '../intent/intent.js';
 import { metalmindMcpLaunch } from '../mcp/launch.js';
 import { probeMcpServer } from '../mcp/probe.js';
@@ -47,9 +49,8 @@ export interface DoctorOptions {
   deep?: boolean;
   recallAudit?: boolean;
   recallAuditDays?: number;
+  recallLog?: 'on' | 'off';
 }
-
-const DEFAULT_RECALL_LOG_PATH = join(homedir(), '.metalmind', 'recall-log.ndjson');
 const ZERO_HIT_SCORE_FLOOR = 0.3;
 
 export interface DeepCheck {
@@ -888,7 +889,7 @@ function classifyEntry(e: RecallLogEntry): 'zero-hit' | 'weak-hit' | 'ok' {
 }
 
 async function runRecallAudit(opts: DoctorOptions): Promise<void> {
-  const path = process.env.METALMIND_RECALL_LOG_PATH ?? DEFAULT_RECALL_LOG_PATH;
+  const path = process.env.METALMIND_RECALL_LOG_PATH ?? RECALL_LOG_PATH;
   const days = opts.recallAuditDays ?? 7;
   const sinceMs = Date.now() - days * 86400 * 1000;
 
@@ -898,13 +899,8 @@ async function runRecallAudit(opts: DoctorOptions): Promise<void> {
     log.info(
       [
         'Recall logging is off by default: the log captures queries verbatim, like shell',
-        'history, and never leaves this machine. To enable it:',
-        '  1. Add `METALMIND_RECALL_LOG_PATH=~/.metalmind/recall-log.ndjson` to the watcher env:',
-        '     macOS: EnvironmentVariables in ~/Library/LaunchAgents/com.metalmind.vault-indexer.plist',
-        '     Linux: an Environment= line in ~/.config/systemd/user/metalmind-vault-indexer.service',
-        '  2. Restart the watcher (macOS: `launchctl kickstart -k gui/$UID/com.metalmind.vault-indexer`,',
-        '     Linux: `systemctl --user restart metalmind-vault-indexer`).',
-        '  3. Run a few queries, then re-run this audit.',
+        `history, and never leaves this machine. Turn it on with \`${command('pulse')} --recall-log on\`,`,
+        'run a few queries, then re-run this audit.',
       ].join('\n'),
     );
     return;
@@ -959,7 +955,29 @@ async function runRecallAudit(opts: DoctorOptions): Promise<void> {
   );
 }
 
+async function setRecallLog(on: boolean): Promise<void> {
+  const config = await readConfig();
+  if (!config) {
+    log.error('No metalmind config yet. Run `metalmind init` first.');
+    process.exitCode = 1;
+    return;
+  }
+  config.recall.logQueries = on;
+  await writeConfig(config);
+  await installWatcher({
+    vaultPath: config.vaultPath,
+    watcherBin: await resolveWatcherBinPath(),
+    recallLogPath: on ? RECALL_LOG_PATH : '',
+    forceRestart: true,
+  });
+  log.success(on ? `Recall log on: queries are written to ${RECALL_LOG_PATH}` : 'Recall log off');
+}
+
 export async function doctor(invokedAs = 'doctor', opts: DoctorOptions = {}): Promise<void> {
+  if (opts.recallLog) {
+    await setRecallLog(opts.recallLog === 'on');
+    return;
+  }
   if (opts.recallAudit) {
     intro(`metalmind ${invokedAs} --recall-audit`);
     await runRecallAudit(opts);
