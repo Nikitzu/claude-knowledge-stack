@@ -1,3 +1,9 @@
+---
+title: Prerequisites
+order: 0
+group: Start
+---
+
 # Prerequisites
 
 The installer fails fast if anything is missing. Install these first.
