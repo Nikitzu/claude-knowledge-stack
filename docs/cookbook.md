@@ -1,6 +1,12 @@
+---
+title: Cookbook
+order: 30
+group: Going further
+---
+
 # Cookbook
 
-Opinionated patterns for using metalmind well. Not a reference manual (the README + `metalmind --help` cover that). Not a getting-started (see [`post-install.md`](post-install.md)). This is "I've installed it, now what does excellent usage look like?"
+Opinionated patterns for using metalmind well. Not a reference manual (the README + `metalmind --help` cover that). Not a getting-started (see [Post-install](post-install.md)). This is "I've installed it, now what does excellent usage look like?"
 
 Three sections in this v0:
 
@@ -22,7 +28,7 @@ A note that recall can find quickly is one that's *aligned* on three axes: title
 
 - **`--project <slug>`** - the strongest discoverability signal. Notes with `project: foo` automatically link to `Work/MOCs/foo.md` and surface together. Use a slug, not a label (`metalmind` not `metalmind project`). One project per note.
 - **`--tags a,b,c`** - for cross-cutting *themes*, not categories. `caching`, `auth`, `regression-postmortem` are tags. `metalmind` would be a tag if it weren't already the project - don't double-encode. Three focused tags beat ten generic ones.
-- **`--kind <plan|learning|work|moc|daily|inbox|memory|personal>`** - the folder. See [What lives where](#what-lives-where). scribe also writes the same value as `type:`, because Tolaria groups notes by `type:` and Obsidian ignores it.
+- **`--kind <plan|learning|work|moc|daily|inbox|memory|personal>`** - the folder. See [What lives where](#what-lives-where). `metalmind note` also writes the same value as `type:`, because Tolaria groups notes by `type:` and Obsidian ignores it.
 
 A frontmatter that looks right:
 
@@ -51,7 +57,7 @@ Generic tags are noise. No project = no MOC = orphan in the graph.
 
 ### Repairing frontmatter
 
-A value with `: ` in it, or one that starts with `@`, has to be quoted. Unquoted, the whole frontmatter stops parsing, and recall, `note list` and `backfill-type` all treat the note as having none. Fix it through scribe rather than a raw edit:
+A value with `: ` in it, or one that starts with `@`, has to be quoted. Unquoted, the whole frontmatter stops parsing, and recall, `note list` and `backfill-type` all treat the note as having none. Fix it through `metalmind note` rather than a raw edit:
 
 ```bash
 metalmind note patch learning:carve-out-prs --frontmatter \
@@ -59,7 +65,7 @@ metalmind note patch learning:carve-out-prs --frontmatter \
   --replace 'title: "Carve-out PRs: fork everything"' --dry-run
 ```
 
-`--frontmatter` points `--find/--replace` at the frontmatter instead of the body, and it refuses a result that is not valid YAML, dry run included. Notes written before scribe stamped `type:` get it from `metalmind note backfill-type`, which adds one line per note and skips any note that already has a `type:` or does not parse. Notes older still, with no `kind:` either, get both from their folder with `metalmind note backfill-type --from-folder` (`Archive/Plans/` counts as `Plans/`); notes in folders outside the kind table are listed and left alone.
+`--frontmatter` points `--find/--replace` at the frontmatter instead of the body, and it refuses a result that is not valid YAML, dry run included. Notes written before metalmind stamped `type:` get it from `metalmind note backfill-type`, which adds one line per note and skips any note that already has a `type:` or does not parse. Notes older still, with no `kind:` either, get both from their folder with `metalmind note backfill-type --from-folder` (`Archive/Plans/` counts as `Plans/`); notes in folders outside the kind table are listed and left alone.
 
 ### Title and first line
 
@@ -94,16 +100,16 @@ the same pattern bit us in [[2026-04-30-metalmind-v0-4-0]].
 
 ### MOC linking - every project's index
 
-`Work/MOCs/<project>.md` is the project's table of contents. Scribe auto-appends a backlink to the relevant MOC when you create a note with `--project`. Two failure modes worth catching:
+`Work/MOCs/<project>.md` is the project's table of contents. `metalmind note` auto-appends a backlink to the relevant MOC when you create a note with `--project`. Two failure modes worth catching:
 
 - **Notes without `project:`** never get MOC linked. They become graph orphans. Recall can still find them via embedding similarity, but the surrounding-context graph won't surface them.
-- **Notes with `project:` but no matching MOC file** get a fresh MOC scaffolded the first time. Scribe creates `Work/MOCs/<project>.md` with a stub. Edit it once to give the project an honest "current state" paragraph; that paragraph becomes the most-recalled-from-context note in the project.
+- **Notes with `project:` but no matching MOC file** get a fresh MOC scaffolded the first time. `metalmind note` creates `Work/MOCs/<project>.md` with a stub. Edit it once to give the project an honest "current state" paragraph; that paragraph becomes the most-recalled-from-context note in the project.
 
 ### Anti-patterns to avoid
 
 - **Orphan notes.** A note that nothing links to and that doesn't have a project is invisible to graph traversal. Either link it from a MOC, give it a project, or accept that it's a one-off you may never find again.
 - **Duplicate notes.** The most expensive failure mode: re-deriving what's already in the vault. **Always recall first** (`metalmind recall "<topic>" --deep`) before writing - if there's a 50%+ overlap with an existing note, `note update` it instead of forking a new one.
-- **Inline frontmatter when piping through scribe.** Scribe stamps frontmatter automatically. If your body starts with a `---` block, you'll end up with two - and the second one wins, silently overriding your fields. Body only when piping.
+- **Inline frontmatter when piping through `metalmind note`.** It stamps frontmatter automatically. If your body starts with a `---` block, you'll end up with two - and the second one wins, silently overriding your fields. Body only when piping.
 - **Diary-as-decision.** A daily note (`Daily/YYYY-MM-DD.md`) is a logbook. A learning (`Learnings/<topic>.md`) is a decision. Don't bury reusable insights in a daily - they won't surface in cross-project recall. Promote to a learning when you spot one.
 - **Long notes with multiple topics.** One note = one topic. If a single note answers three questions, recall will return it for all three queries with weak-but-not-best scores. Split.
 
@@ -215,7 +221,7 @@ Folder-by-intent, not by project. Project affiliation is in the `project:` front
 
 **Anchors:** `kind: daily`. Filename is the date.
 
-**Discipline:** scribe writes daily notes only for today (the date guard refuses non-today writes without explicit `--date`). For tomorrow's daily, use `metalmind daily new --date tomorrow`. For action items, `metalmind daily add "<item>" --date <date>` is the canonical surface - not scribe.
+**Discipline:** `metalmind note` writes daily notes only for today (the date guard refuses non-today writes without explicit `--date`). For tomorrow's daily, use `metalmind daily new --date tomorrow`. For action items, `metalmind daily add "<item>" --date <date>` is the canonical surface - not `metalmind note`.
 
 **The promotion rule:** when a daily entry contains a reusable insight, *promote it* - copy it into a `Learnings/<topic>.md` and reference back. Daily notes age out of recall context faster than learnings; they're a lifelogging surface, not a knowledge base.
 
@@ -324,8 +330,8 @@ plumb drives `decide check`, `decide draft` and `decide save`; you rarely call t
 
 ## See also
 
-- [`architecture.md`](architecture.md) - module overview + how the modules share state.
-- Repo root [`README.md`](../README.md) - module list + comparison matrix.
+- [Architecture](https://github.com/Nikitzu/metalmind/blob/main/docs/architecture.md) - module overview + how the modules share state.
+- The [README](https://github.com/Nikitzu/metalmind#readme) - module list + comparison matrix.
 - `metalmind --help` - full CLI reference.
 - `metalmind note --help` / `metalmind daily --help` - vault-write specifics.
 
@@ -338,4 +344,4 @@ TanStack Intent lets a package ship `SKILL.md` guidance that travels with it thr
 
 metalmind deliberately does **not** import Intent skills into the vault. Their whole value is that they travel with the package; a vault copy would freeze them at import time and manufacture the exact staleness Intent exists to prevent.
 
-What metalmind does instead is point at them. `metalmind doctor --deep` reports how many Intent skills the dependency graphs of your forge-registered repos expose, so you know the guidance is there. To wire it into a repo's agent config, run `intent install` in that repo - that is Intent's job, not metalmind's.
+What metalmind does instead is point at them. `metalmind doctor --deep` reports how many Intent skills the dependency graphs of the repos in your groups expose, so you know the guidance is there. To wire it into a repo's agent config, run `intent install` in that repo - that is Intent's job, not metalmind's.

@@ -1,8 +1,14 @@
+---
+title: Customization
+order: 31
+group: Going further
+---
+
 # Customization
 
 The stack is meant to be edited. Nothing is sacred - fork, strip, extend. Two rules:
 
-1. User customizations go **outside** the metalmind sentinel markers in `CLAUDE.md` files. Everything inside `<!-- metalmind:managed:begin -->` … `<!-- metalmind:managed:end -->` gets refreshed on every `metalmind stamp` / `metalmind stamp`.
+1. User customizations go **outside** the metalmind sentinel markers in `CLAUDE.md` files. Everything inside `<!-- metalmind:managed:begin -->` … `<!-- metalmind:managed:end -->` gets refreshed on every `metalmind stamp`.
 2. Rules, agents, and commands under `~/.claude/` are **metalmind-owned** - they get overwritten on re-stamp. If you want to customize, create a sibling file (e.g. `~/.claude/agents/my-custom.md`) or rename.
 
 ## Adding your own rules
@@ -49,14 +55,14 @@ A ready-to-copy MOC scaffold ships at `cli/templates/vault/MOC.md.template`. Cop
 
 ## Changing the vault path
 
-Re-run `metalmind init` and provide the new path. The wizard is idempotent; it will move managed files to the new location and update the config.
+Move the vault folder yourself, then re-run `metalmind init` and give the new path. `init` does not move notes; it points the config, the stamped blocks and the watcher at the new location.
 
 ## Changing the embedding model
 
 Default: `BAAI/bge-small-en-v1.5` via fastembed (~30 MB ONNX wheel, 384-dim, English-tuned, MTEB-strong). Cached at `~/.cache/fastembed/`.
 
 1. Pick a fastembed-compatible model (anything in [`fastembed.TextEmbedding.list_supported_models()`](https://github.com/qdrant/fastembed))
-2. Set `VAULT_EMBED_MODEL=<repo/model>` in your shell and in the launchd/systemd unit env
+2. Set `VAULT_EMBED_MODEL=<repo/model>` in your shell and in the launchd/systemd unit env. `metalmind stamp`, which also runs after every upgrade, rewrites the unit from its template, so add the setting again after each stamp
 3. Set `VAULT_EMBED_DIM=<n>` to the new model's dimension (default 384 matches bge-small)
 4. `vault-index --wipe` - full re-embed (old vectors are incompatible)
 
