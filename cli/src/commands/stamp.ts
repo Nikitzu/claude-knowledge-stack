@@ -10,7 +10,11 @@ import { installCursor } from '../install/cursor.js';
 import { defaultMigrationDeps, migrateEngine } from '../install/engine-migration.js';
 import { hostsToPersist, promptHosts } from '../install/host-prompt.js';
 import { cleanupOutputStyle } from '../install/output-style-cleanup.js';
-import { applyMemoryRouting, applyMetalmindSessionStartHook } from '../install/settings.js';
+import {
+  applyCaptureHooks,
+  applyMemoryRouting,
+  applyMetalmindSessionStartHook,
+} from '../install/settings.js';
 import { copyClaudeHooks, copyClaudeTemplates, stampClaudeMd } from '../install/templates.js';
 import { setupVault } from '../install/vault.js';
 import { ENGINE, installVaultRag, resolveWatcherBinPath } from '../install/vault-rag.js';
@@ -97,6 +101,13 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
     log.info(
       hookReg.changed ? '  settings.json: registered' : '  settings.json: already registered',
     );
+
+    const captureOn = config.capture?.enabled === true;
+    const captureHooks = await applyCaptureHooks(captureOn);
+    if (captureHooks.changed) {
+      log.step('Compaction capture');
+      log.info(captureOn ? '  added the compaction hooks' : '  removed the compaction hooks');
+    }
 
     log.step('Retired output-style cleanup');
     const styleCleanup = await cleanupOutputStyle({

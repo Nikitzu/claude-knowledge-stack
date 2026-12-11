@@ -22,6 +22,7 @@ export interface InitCliOptions {
   noNotifications?: boolean;
   /** commander folds --judge / --no-judge into one boolean; undefined means prompt. */
   judge?: boolean;
+  capture?: boolean;
   git?: boolean;
   noGit?: boolean;
   autoInstallUv?: boolean;
@@ -99,6 +100,7 @@ export async function init(cliOpts: InitCliOptions = {}): Promise<void> {
     const notifications = resolveBool(cliOpts.notifications, cliOpts.noNotifications);
     if (notifications !== undefined) wizardOpts.notifications = notifications;
     if (cliOpts.judge !== undefined) wizardOpts.judge = cliOpts.judge;
+    if (cliOpts.capture !== undefined) wizardOpts.capture = cliOpts.capture;
     const vaultGit = resolveBool(cliOpts.git, cliOpts.noGit);
     if (vaultGit !== undefined) wizardOpts.vaultGit = vaultGit;
     const autoInstallUv = resolveBool(cliOpts.autoInstallUv, cliOpts.noAutoInstallUv);
@@ -127,6 +129,7 @@ export async function init(cliOpts: InitCliOptions = {}): Promise<void> {
       wizardOpts.eodHook ??= true;
       wizardOpts.notifications ??= process.platform === 'darwin';
       wizardOpts.judge ??= false;
+      wizardOpts.capture ??= false;
       wizardOpts.vaultGit ??= true;
       wizardOpts.autoInstallUv ??= true;
     }

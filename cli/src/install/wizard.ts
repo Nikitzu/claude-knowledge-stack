@@ -1,5 +1,6 @@
 import { cancel, confirm, intro, isCancel, log, outro, password, select } from '@clack/prompts';
 import pkg from '../../package.json' with { type: 'json' };
+import { decideCapture } from '../capture/init-choice.js';
 import {
   type Config,
   CURRENT_CONFIG_VERSION,
@@ -22,7 +23,12 @@ import { cleanupOutputStyle } from './output-style-cleanup.js';
 import { detectPrereqs, type PrereqResult } from './prereqs.js';
 import { resolveProfile, resolveTeams } from './profile.js';
 import { installSerena } from './serena.js';
-import { applyAgentTeams, applyMemoryRouting, applyMetalmindSessionStartHook } from './settings.js';
+import {
+  applyAgentTeams,
+  applyCaptureHooks,
+  applyMemoryRouting,
+  applyMetalmindSessionStartHook,
+} from './settings.js';
 import {
   appendGlobalGitignore,
   copyClaudeHooks,
@@ -45,6 +51,7 @@ export interface RunWizardOptions {
   notifications?: boolean;
   /** Jev judgments (TypeSafe): coverage refusal on scribe, judged recall order. Off unless asked. */
   judge?: boolean;
+  capture?: boolean;
   vaultGit?: boolean;
   autoInstallUv?: boolean;
   /** When set, skip the host multi-select and use this exact host set. */
@@ -398,6 +405,20 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
     log.success(`  chosen: ${chosenHosts.join(', ')}`);
   }
   const installClaude = chosenHosts.includes('claude');
+  const capture = await decideCapture({
+    flag: opts.capture,
+    claude: installClaude,
+    prior: priorConfig?.capture?.enabled,
+    ask: async (initial) => {
+      const answer = await confirm({
+        message:
+          'Capture decisions when Claude Code compacts a conversation? (they wait outside the vault until you keep or drop each one)',
+        initialValue: initial,
+      });
+      checkCancelled(answer, 'Capture prompt');
+      return answer;
+    },
+  });
   const installCodexHost = chosenHosts.includes('codex');
   const installCursorHost = chosenHosts.includes('cursor');
 
@@ -420,6 +441,14 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
       }
     } else {
       log.info(enableTeams ? '  agent teams already enabled' : '  agent teams already disabled');
+    }
+
+    const captureHooks = await applyCaptureHooks(capture);
+    if (captureHooks.changed) {
+      log.step('Compaction capture');
+      log.info(
+        capture ? '  added the PreCompact and PostCompact hooks' : '  removed the compaction hooks',
+      );
     }
 
     log.step('Applying memory routing');
@@ -556,6 +585,7 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
     hosts:
       chosenHosts.length > 0 ? (chosenHosts as [MetalmindHost, ...MetalmindHost[]]) : ['claude'],
     install: { profile: core ? 'core' : 'full', teams: enableTeams },
+    ...(capture ? { capture: { enabled: true } } : {}),
   };
   if (priorConfig) {
     const keptRepos = Object.values(config.forge.groups).reduce(

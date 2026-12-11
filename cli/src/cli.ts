@@ -111,6 +111,11 @@ program
   .option('--no-notifications', 'Disable macOS flare/notify commands in /save')
   .option('--judge', 'Enable Jev judgments (TypeSafe key required; default: prompt)')
   .option('--no-judge', 'Leave Jev judgments off')
+  .option(
+    '--capture',
+    'Capture decisions when Claude Code compacts a conversation (default: prompt)',
+  )
+  .option('--no-capture', 'Leave compaction capture off')
   .option('--git', 'Track the vault in git (init + .gitignore + initial commit)')
   .option('--no-git', 'Skip vault git tracking')
   .option('--auto-install-uv', 'Auto-install uv via the official Astral installer if missing')

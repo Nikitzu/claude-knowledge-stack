@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -129,6 +129,35 @@ describe('teardown', () => {
     expect(existsSync(stackDir)).toBe(false);
     expect(existsSync(aliasesPath)).toBe(false);
     expect(existsSync(configPath)).toBe(false);
+  });
+
+  it('removes the compaction hooks', async () => {
+    runCommand.mockResolvedValue(ok());
+    await writeFile(
+      settingsPath,
+      JSON.stringify({
+        hooks: {
+          PreCompact: [{ hooks: [{ type: 'command', command: 'metalmind capture hook pre' }] }],
+          PostCompact: [{ hooks: [{ type: 'command', command: 'metalmind capture hook post' }] }],
+        },
+      }),
+    );
+    const { teardown } = await import('./teardown.js');
+    const result = await teardown({
+      config: baseConfig(vaultPath),
+      launchAgentsDir,
+      claudeJsonPath,
+      aliasesPath,
+      zshrcPath,
+      claudeDir,
+      platformOverride: 'darwin',
+      settingsPath,
+      configPath,
+    });
+    expect(result.captureHooksCleared).toBe(true);
+    const after = JSON.parse(await readFile(settingsPath, 'utf8'));
+    expect(after.hooks?.PreCompact).toBeUndefined();
+    expect(after.hooks?.PostCompact).toBeUndefined();
   });
 
   it('strips the vault AGENTS.md block and deletes the file when nothing else is left', async () => {
