@@ -15,6 +15,11 @@ import { describeAliasSourcing, installAliases } from './aliases.js';
 import { stampClaudeDesktop } from './claude-desktop.js';
 import { installCodex } from './codex.js';
 import { installCursor } from './cursor.js';
+import {
+  DEFAULT_RECALL_ENDPOINT,
+  upgradeEngineInPlace,
+  upgradeReport,
+} from './engine-migration.js';
 import { setupVaultGit } from './git.js';
 import { removeGraphifyResidue } from './graphify-legacy.js';
 import { promptHosts } from './host-prompt.js';
@@ -37,7 +42,7 @@ import {
 } from './templates.js';
 import { installUv, UV_INSTALL_COMMAND } from './uv.js';
 import { promptVaultPath, setupVault } from './vault.js';
-import { ENGINE, installVaultRag, resolveWatcherBinPath } from './vault-rag.js';
+import { describeFailure, ENGINE, installVaultRag, resolveWatcherBinPath } from './vault-rag.js';
 import { installWatcher } from './watcher.js';
 
 export interface RunWizardOptions {
@@ -358,11 +363,24 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
   }
 
   log.step('Installing vault-rag (MCP server + watcher + indexer + doctor)');
-  const vaultRag = await installVaultRag();
-  if (vaultRag.alreadyInstalled)
-    log.info(`  ${ENGINE.pkg} ${ENGINE.version} already installed - skipped`);
-  if (vaultRag.installed)
-    log.success(`  installed ${ENGINE.pkg} ${ENGINE.version} into ~/.metalmind/engine`);
+  if (opts.skipWatcher) {
+    const vaultRag = await installVaultRag();
+    if (vaultRag.alreadyInstalled)
+      log.info(`  ${ENGINE.pkg} ${ENGINE.version} already installed - skipped`);
+    if (vaultRag.installed)
+      log.success(`  installed ${ENGINE.pkg} ${ENGINE.version} into ~/.metalmind/engine`);
+  } else {
+    const upgrade = await upgradeEngineInPlace(
+      vault.vaultPath,
+      priorConfig?.recall.httpEndpoint ??
+        process.env.METALMIND_RECALL_HTTP ??
+        DEFAULT_RECALL_ENDPOINT,
+    );
+    const report = upgradeReport(upgrade);
+    if (report.warn) log.warn(report.text);
+    else log.success(report.text);
+    if (upgrade.status === 'failed') throw new Error(describeFailure(upgrade));
+  }
 
   if (opts.skipWatcher) {
     log.warn('Skipping watcher install (opts.skipWatcher)');
@@ -383,10 +401,6 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
     }
   }
 
-  // Host selection - always prompted so newly-installed hosts (e.g. user
-  // installed Codex after a CC-only stamp) surface for opt-in. Forced via
-  // opts.hosts (--host claude|codex|both); pre-checks v0.7.x default of
-  // ['claude'] when no prior choice is recorded.
   log.step('Choosing hosts');
   const hostsResult = await promptHosts({
     forced: opts.hosts,
