@@ -1,15 +1,22 @@
+---
+title: Roadmap
+order: 41
+group: Going further
+---
+
 # Roadmap
 
 > What's being worked on, what's next, and what isn't planned. Updated at each release.
 >
-> **Last updated:** 2026-12-10 · **Current release:** v1.0.0
+> **Last updated:** 2026-12-11 · **Current release:** v1.1.0
 
 metalmind is maintained by one person. This page exists so that's a known
 quantity rather than a guess: you can see what's coming, what's stalled, and
 what has been ruled out.
 
-## Shipped since the last update (v0.25.2 to v1.0.0)
+## Shipped since the last update (v0.25.2 to v1.1.0)
 
+- **Compaction capture (1.1.0), off by default.** When Claude Code compacts a conversation, the decisions made in it wait outside the vault until you keep or drop each one with `metalmind capture`. See [capture](commands/capture.md).
 - **1.0: the engine comes from PyPI (1.0.0).** metalmind installs `metamind-vault-rag` into its own environment at `~/.metalmind/engine` instead of bundling a copy, and moves existing installs over on upgrade. The cross-encoder `[rerank]` tier is gone, the supported platforms are stated (Apple Silicon and Linux; not Intel Macs or native Windows), agent teams are marked experimental, and every command has a doc page.
 - **Decision notes for review tools (0.32.0).** `metalmind decide check | draft | save | list` keeps locked decisions in `Work/Decisions/`. A review tool such as plumb runs `decide check` on every change and fails a claim when the change breaks a locked decision. An agent may draft a decision; only you save one. 0.32.1 made `decide save` refuse any target outside `Work/Decisions/`.
 - **Hosts with no shell (0.32.0).** `metalmind mcp` serves recall and vault writes over MCP stdio for Claude Desktop and the ChatGPT desktop app, with a one-click Claude Desktop extension. Claude Code, Codex and Cursor keep recall as a Bash call, with no tool schemas in every session.
@@ -21,7 +28,7 @@ what has been ruled out.
 
 ## Track record
 
-103 releases since 2026-04-20. `CHANGELOG.md` carries the reasoning for each
+104 releases since 2026-04-20. `CHANGELOG.md` carries the reasoning for each
 one, not just the diff. Every performance claim traces to a harness in
 `bench/` you can run yourself.
 
