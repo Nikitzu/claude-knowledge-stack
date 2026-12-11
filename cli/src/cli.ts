@@ -31,7 +31,7 @@ function parseHostFlag(value: string | undefined): MetalmindHost[] | undefined {
   }
 }
 
-import { captureHookCmd } from './commands/capture.js';
+import { captureHookCmd, captureSwitchCmd } from './commands/capture.js';
 import { doctor } from './commands/doctor.js';
 import { flareBanner, flareDialog, flareSticky } from './commands/flare.js';
 import {
@@ -531,6 +531,14 @@ attachScribeSubcommands(noteCmd);
 const captureCmd = program
   .command('capture')
   .description('Decisions captured when Claude Code compacts a conversation');
+captureCmd
+  .command('on')
+  .description('Capture decisions when Claude Code compacts a conversation')
+  .action(() => captureSwitchCmd(true));
+captureCmd
+  .command('off')
+  .description('Stop capturing; anything already captured stays waiting')
+  .action(() => captureSwitchCmd(false));
 captureCmd
   .command('hook <event>', { hidden: true })
   .description('Claude Code compaction hook entry point (pre | post)')

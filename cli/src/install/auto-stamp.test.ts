@@ -32,6 +32,10 @@ describe('shouldAutoStamp', () => {
     expect(shouldAutoStamp({ ...base, stamped: '0.29.0' })).toBe(false);
   });
 
+  it('leaves a compaction hook alone, since a hook must never run a stamp', () => {
+    expect(shouldAutoStamp({ ...base, commands: ['hook', 'capture'] })).toBe(false);
+  });
+
   it('does nothing before init', () => {
     expect(shouldAutoStamp({ ...base, installed: false })).toBe(false);
   });

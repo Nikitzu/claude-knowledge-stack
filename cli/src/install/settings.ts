@@ -208,6 +208,46 @@ export async function applyMetalmindSessionStartHook(
   return { settingsPath, changed: true };
 }
 
+export const CAPTURE_HOOK_MARKER = 'metalmind capture hook';
+const CAPTURE_EVENTS = { PreCompact: 'pre', PostCompact: 'post' } as const;
+
+function isCaptureHookGroup(group: ClaudeHookGroup): boolean {
+  return group.hooks.some(
+    (h) => typeof h?.command === 'string' && h.command.includes(CAPTURE_HOOK_MARKER),
+  );
+}
+
+export async function applyCaptureHooks(
+  enabled: boolean,
+  settingsPath: string = DEFAULT_SETTINGS_PATH,
+): Promise<{ changed: boolean }> {
+  if (!enabled && !existsSync(settingsPath)) return { changed: false };
+  const data = await readSettings(settingsPath);
+  const hooks = data.hooks ?? {};
+  let changed = false;
+  for (const [event, arg] of Object.entries(CAPTURE_EVENTS)) {
+    const groups = hooks[event] ?? [];
+    const others = groups.filter((g) => !isCaptureHookGroup(g));
+    const ours = groups.filter(isCaptureHookGroup);
+    const command = `${CAPTURE_HOOK_MARKER} ${arg}`;
+    const correct =
+      ours.length === 1 && ours[0]?.hooks.length === 1 && ours[0]?.hooks[0]?.command === command;
+    if (enabled && !correct) {
+      hooks[event] = [...others, { hooks: [{ type: 'command', command }] }];
+      changed = true;
+    } else if (!enabled && ours.length > 0) {
+      if (others.length === 0) delete hooks[event];
+      else hooks[event] = others;
+      changed = true;
+    }
+  }
+  if (!changed) return { changed };
+  if (Object.keys(hooks).length === 0) delete data.hooks;
+  else data.hooks = hooks;
+  await writeSettings(settingsPath, data);
+  return { changed };
+}
+
 export async function clearOutputStyleSessionStartHook(settingsPath?: string): Promise<boolean> {
   const path = settingsPath ?? DEFAULT_SETTINGS_PATH;
   if (!existsSync(path)) return false;

@@ -18,7 +18,7 @@ export const AUTO_STAMP_PATHS: AutoStampPaths = {
   log: join(CONFIG_DIR, 'logs', 'auto-stamp.log'),
 };
 
-const SELF_STAMPING = new Set(['init', 'stamp', 'brass', 'uninstall', 'mcp']);
+const SELF_STAMPING = new Set(['init', 'stamp', 'brass', 'uninstall', 'mcp', 'hook']);
 const STALE_LOCK_MS = 10 * 60 * 1000;
 
 export type SpawnFn = (
