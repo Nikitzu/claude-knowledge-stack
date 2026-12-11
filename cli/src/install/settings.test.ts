@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   AGENT_TEAMS_ENV_KEY,
   applyAgentTeams,
+  applyCaptureHooks,
   applyMemoryRouting,
   applyMetalmindSessionStartHook,
   type ClaudeSettings,
@@ -55,6 +56,48 @@ describe('settings', () => {
       await applyMemoryRouting({ settingsPath, disableNative: true });
       const second = await applyMemoryRouting({ settingsPath, disableNative: true });
       expect(second.changed).toBe(false);
+    });
+  });
+
+  describe('applyCaptureHooks', () => {
+    const original = {
+      model: 'opus',
+      hooks: {
+        PreCompact: [{ hooks: [{ type: 'command', command: 'other-tool pre' }] }],
+        SessionStart: [{ matcher: '', hooks: [{ type: 'command', command: 'x.sh' }] }],
+      },
+    };
+
+    it('adds one PreCompact and one PostCompact group, keeping other hooks', async () => {
+      await writeFile(settingsPath, `${JSON.stringify(original, null, 2)}\n`);
+      expect(await applyCaptureHooks(true, settingsPath)).toEqual({ changed: true });
+      const data = await readJson(settingsPath);
+      expect(data.hooks?.PreCompact).toEqual([
+        { hooks: [{ type: 'command', command: 'other-tool pre' }] },
+        { hooks: [{ type: 'command', command: 'metalmind capture hook pre' }] },
+      ]);
+      expect(data.hooks?.PostCompact).toEqual([
+        { hooks: [{ type: 'command', command: 'metalmind capture hook post' }] },
+      ]);
+      expect(data.hooks?.SessionStart).toEqual(original.hooks.SessionStart);
+    });
+
+    it('is idempotent', async () => {
+      await applyCaptureHooks(true, settingsPath);
+      expect(await applyCaptureHooks(true, settingsPath)).toEqual({ changed: false });
+    });
+
+    it('on then off leaves the file byte-identical', async () => {
+      const text = `${JSON.stringify(original, null, 2)}\n`;
+      await writeFile(settingsPath, text);
+      await applyCaptureHooks(true, settingsPath);
+      await applyCaptureHooks(false, settingsPath);
+      expect(await readFile(settingsPath, 'utf8')).toBe(text);
+    });
+
+    it('off without a settings file creates nothing', async () => {
+      expect(await applyCaptureHooks(false, settingsPath)).toEqual({ changed: false });
+      await expect(readFile(settingsPath, 'utf8')).rejects.toThrow();
     });
   });
 

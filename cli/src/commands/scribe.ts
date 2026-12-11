@@ -62,7 +62,7 @@ export async function scribeCreateCmd(
     code?: string;
     force?: boolean;
   },
-): Promise<void> {
+): Promise<boolean> {
   try {
     const cfg = await readConfig();
     if (!cfg) throw new Error('metalmind not initialized - run `metalmind init` first');
@@ -95,7 +95,7 @@ export async function scribeCreateCmd(
       for (const line of gate.lines) log.warn(line);
       if (gate.refuse && !opts.force) {
         fail(`not created: ${gate.refuse} already covers this (--force to create anyway)`);
-        return;
+        return false;
       }
       if (gate.refuse && opts.force) log.warn(`--force: creating despite ${gate.refuse}`);
       supersedes = gate.supersedes;
@@ -132,8 +132,10 @@ export async function scribeCreateCmd(
       const others = overlaps.filter((h) => h.file !== res.relPath);
       if (others.length > 0) log.warn(formatOverlapWarning(others));
     }
+    return true;
   } catch (err) {
     fail(err instanceof Error ? err.message : String(err));
+    return false;
   }
 }
 

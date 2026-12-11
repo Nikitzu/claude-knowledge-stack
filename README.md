@@ -268,6 +268,7 @@ Run `metalmind doctor` any time to check environment + install state.
 | `metalmind sync` | Commit and push the vault, refusing change sets that look like note loss |
 | `metalmind notify banner\|dialog\|sticky` | macOS desktop notifications |
 | `metalmind routine install eod` | Launchd EOD agent - carries unchecked items to next workday and archives today's note, Mon-Fri |
+| `metalmind capture on \| list \| keep \| drop` | Off by default. Captures decisions when Claude Code compacts a conversation; they wait outside the vault until you keep or drop each one |
 | `metalmind stamp` | Re-imprint metalmind managed files (upgrade in place) |
 | `metalmind verbose` | Toggle verbose recall metadata on/off |
 | `metalmind uninstall` | Reversible teardown |

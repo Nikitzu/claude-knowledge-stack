@@ -73,6 +73,7 @@ export const ConfigSchema = z.object({
     .default({ eodHook: true, notifications: true }),
   judge: JudgeSchema.default({ enabled: false, model: JUDGE_MODEL, logContent: false }),
   decide: z.object({ commands: z.record(z.string(), z.array(z.string()).nonempty()) }).optional(),
+  capture: z.object({ enabled: z.boolean() }).optional(),
   // Backwards-compat: configs predating v0.8.0 (Codex host integration)
   // had no notion of `hosts` because Claude Code was the only target.
   // .default(['claude']) means an existing config gets ['claude'] on read,

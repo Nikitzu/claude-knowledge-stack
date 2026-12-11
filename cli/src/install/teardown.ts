@@ -9,7 +9,12 @@ import { removeGraphifyResidue } from './graphify-legacy.js';
 import { unregisterMcpServers } from './mcp.js';
 import { type CleanupOutputStyleResult, cleanupOutputStyle } from './output-style-cleanup.js';
 import { uninstallSerena } from './serena.js';
-import { clearAgentTeams, clearMemoryRouting, clearMetalmindSessionStartHook } from './settings.js';
+import {
+  applyCaptureHooks,
+  clearAgentTeams,
+  clearMemoryRouting,
+  clearMetalmindSessionStartHook,
+} from './settings.js';
 import { METALMIND_HOOK_FILENAME } from './templates.js';
 import { uninstallVaultRag } from './vault-rag.js';
 import type { WatcherPlatform } from './watcher.js';
@@ -62,6 +67,7 @@ export interface TeardownResult {
   vaultRagUninstalled: boolean;
   memoryRoutingCleared: boolean;
   agentTeamsCleared: boolean;
+  captureHooksCleared: boolean;
   sessionStartHook: { registrationCleared: boolean; scriptRemoved: boolean };
   claudeMdBlocks: { global: SentinelRemoveAction; vault: SentinelRemoveAction };
   agentsMdBlock: SentinelRemoveAction;
@@ -93,6 +99,7 @@ export async function teardown(opts: TeardownOptions): Promise<TeardownResult> {
     vaultRagUninstalled: false,
     memoryRoutingCleared: false,
     agentTeamsCleared: false,
+    captureHooksCleared: false,
     sessionStartHook: { registrationCleared: false, scriptRemoved: false },
     claudeMdBlocks: { global: 'no-file', vault: 'no-file' },
     agentsMdBlock: 'no-file',
@@ -138,6 +145,7 @@ export async function teardown(opts: TeardownOptions): Promise<TeardownResult> {
   result.memoryRoutingCleared = await clearMemoryRouting(settingsPath);
   result.agentTeamsCleared = await clearAgentTeams(settingsPath);
   result.sessionStartHook.registrationCleared = await clearMetalmindSessionStartHook(settingsPath);
+  result.captureHooksCleared = (await applyCaptureHooks(false, settingsPath)).changed;
   const hookScriptPath = join(claudeDir, 'hooks', METALMIND_HOOK_FILENAME);
   if (existsSync(hookScriptPath)) {
     await rm(hookScriptPath, { force: true });

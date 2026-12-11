@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
   installVaultRag: vi.fn(async () => ({ installed: false, alreadyInstalled: true })),
   resolveWatcherBinPath: vi.fn(async () => '/engine/bin/watcher'),
   installWatcher: vi.fn(async () => ({ unitPath: '/unit', wroteUnit: false })),
+  applyCaptureHooks: vi.fn(async () => ({ changed: false })),
   stampClaudeMd: vi.fn(),
   installCodex: vi.fn(),
   installCursor: vi.fn(),
@@ -54,6 +55,7 @@ vi.mock('../install/templates.js', () => ({
   copyClaudeHooks: vi.fn(),
 }));
 vi.mock('../install/settings.js', () => ({
+  applyCaptureHooks: m.applyCaptureHooks,
   applyMemoryRouting: vi.fn(),
   applyMetalmindSessionStartHook: vi.fn(),
 }));
@@ -100,5 +102,48 @@ describe('stamp with no host found', () => {
       expect(hostStep).not.toHaveBeenCalled();
     }
     expect(m.writeConfig).not.toHaveBeenCalled();
+    expect(m.applyCaptureHooks).not.toHaveBeenCalled();
+  });
+});
+
+describe('stamp keeps the compaction hooks in line with the config', () => {
+  beforeEach(() => {
+    for (const fn of Object.values(m)) fn.mockClear();
+    m.promptHosts.mockResolvedValue({ cancelled: false, hosts: ['claude'] });
+  });
+
+  it.each([
+    [{ enabled: true }, true],
+    [undefined, false],
+  ])('capture %o -> hooks %s', async (capture, expected) => {
+    m.readConfig.mockResolvedValue({
+      vaultPath: '/vault',
+      flavor: 'classic',
+      hosts: ['claude'],
+      recall: { defaultTier: 'fast', httpEndpoint: null },
+      memoryRouting: 'vault-only',
+      skills: { eodHook: false, notifications: false },
+      judge: { enabled: false, model: 'jev-1.13.0', logContent: false },
+      install: { profile: 'core', teams: false },
+      outputStylePriorValue: null,
+      capture,
+    });
+    const templates = await import('../install/templates.js');
+    vi.mocked(templates.copyClaudeTemplates).mockResolvedValue({ copied: [] } as never);
+    vi.mocked(templates.stampClaudeMd).mockResolvedValue({ blockAction: 'unchanged' } as never);
+    vi.mocked(templates.copyClaudeHooks).mockResolvedValue({
+      hookCommand: 'bash x',
+      action: 'unchanged',
+    } as never);
+    const settings = await import('../install/settings.js');
+    vi.mocked(settings.applyMemoryRouting).mockResolvedValue({ changed: false } as never);
+    vi.mocked(settings.applyMetalmindSessionStartHook).mockResolvedValue({
+      changed: false,
+    } as never);
+    const style = await import('../install/output-style-cleanup.js');
+    vi.mocked(style.cleanupOutputStyle).mockResolvedValue({ cleaned: false } as never);
+    const { stamp } = await import('./stamp.js');
+    await stamp({ noPrompt: true });
+    expect(m.applyCaptureHooks).toHaveBeenCalledWith(expected);
   });
 });

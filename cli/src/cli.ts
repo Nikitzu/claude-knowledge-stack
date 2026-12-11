@@ -31,6 +31,13 @@ function parseHostFlag(value: string | undefined): MetalmindHost[] | undefined {
   }
 }
 
+import {
+  captureDropCmd,
+  captureHookCmd,
+  captureKeepCmd,
+  captureListCmd,
+  captureSwitchCmd,
+} from './commands/capture.js';
 import { doctor } from './commands/doctor.js';
 import { flareBanner, flareDialog, flareSticky } from './commands/flare.js';
 import {
@@ -104,6 +111,11 @@ program
   .option('--no-notifications', 'Disable macOS flare/notify commands in /save')
   .option('--judge', 'Enable Jev judgments (TypeSafe key required; default: prompt)')
   .option('--no-judge', 'Leave Jev judgments off')
+  .option(
+    '--capture',
+    'Capture decisions when Claude Code compacts a conversation (default: prompt)',
+  )
+  .option('--no-capture', 'Leave compaction capture off')
   .option('--git', 'Track the vault in git (init + .gitignore + initial commit)')
   .option('--no-git', 'Skip vault git tracking')
   .option('--auto-install-uv', 'Auto-install uv via the official Astral installer if missing')
@@ -436,7 +448,9 @@ function attachScribeSubcommands(parent: Command): void {
     .option('--no-moc', 'Skip appending a link to the project MOC')
     .option('--dry-run', 'Preview only')
     .option('--force', 'Create even when the judge says an existing note covers it')
-    .action((title: string, cmdOpts) => scribeCreateCmd(title, cmdOpts));
+    .action(async (title: string, cmdOpts) => {
+      await scribeCreateCmd(title, cmdOpts);
+    });
   parent
     .command('update <note>')
     .description('Append body to an existing note and bump updated:. Accepts kind:slug shortcut.')
@@ -526,6 +540,36 @@ attachScribeSubcommands(scribeCmd);
 
 const noteCmd = program.command('note').description('Classic alias: vault note CRUD');
 attachScribeSubcommands(noteCmd);
+
+const captureCmd = program
+  .command('capture')
+  .description('Decisions captured when Claude Code compacts a conversation');
+captureCmd
+  .command('on')
+  .description('Capture decisions when Claude Code compacts a conversation')
+  .action(() => captureSwitchCmd(true));
+captureCmd
+  .command('off')
+  .description('Stop capturing; anything already captured stays waiting')
+  .action(() => captureSwitchCmd(false));
+captureCmd
+  .command('list')
+  .description('Show captured decisions waiting for you to keep or drop')
+  .option('--json', 'Print as JSON')
+  .action((cmdOpts: { json?: boolean }) => captureListCmd(cmdOpts));
+captureCmd
+  .command('keep <id>')
+  .description('Save one captured decision as a note (Inbox unless --kind says otherwise)')
+  .option('--kind <kind>', 'Note kind (default inbox)')
+  .action((id: string, cmdOpts: { kind?: string }) => captureKeepCmd(id, cmdOpts));
+captureCmd
+  .command('drop <id>')
+  .description('Discard one captured decision')
+  .action((id: string) => captureDropCmd(id));
+captureCmd
+  .command('hook <event>', { hidden: true })
+  .description('Claude Code compaction hook entry point (pre | post)')
+  .action((event: string) => captureHookCmd(event));
 
 const ingestCmd = program
   .command('ingest')
