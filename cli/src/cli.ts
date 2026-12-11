@@ -31,7 +31,13 @@ function parseHostFlag(value: string | undefined): MetalmindHost[] | undefined {
   }
 }
 
-import { captureHookCmd, captureSwitchCmd } from './commands/capture.js';
+import {
+  captureDropCmd,
+  captureHookCmd,
+  captureKeepCmd,
+  captureListCmd,
+  captureSwitchCmd,
+} from './commands/capture.js';
 import { doctor } from './commands/doctor.js';
 import { flareBanner, flareDialog, flareSticky } from './commands/flare.js';
 import {
@@ -437,7 +443,9 @@ function attachScribeSubcommands(parent: Command): void {
     .option('--no-moc', 'Skip appending a link to the project MOC')
     .option('--dry-run', 'Preview only')
     .option('--force', 'Create even when the judge says an existing note covers it')
-    .action((title: string, cmdOpts) => scribeCreateCmd(title, cmdOpts));
+    .action(async (title: string, cmdOpts) => {
+      await scribeCreateCmd(title, cmdOpts);
+    });
   parent
     .command('update <note>')
     .description('Append body to an existing note and bump updated:. Accepts kind:slug shortcut.')
@@ -539,6 +547,20 @@ captureCmd
   .command('off')
   .description('Stop capturing; anything already captured stays waiting')
   .action(() => captureSwitchCmd(false));
+captureCmd
+  .command('list')
+  .description('Show captured decisions waiting for you to keep or drop')
+  .option('--json', 'Print as JSON')
+  .action((cmdOpts: { json?: boolean }) => captureListCmd(cmdOpts));
+captureCmd
+  .command('keep <id>')
+  .description('Save one captured decision as a note (Inbox unless --kind says otherwise)')
+  .option('--kind <kind>', 'Note kind (default inbox)')
+  .action((id: string, cmdOpts: { kind?: string }) => captureKeepCmd(id, cmdOpts));
+captureCmd
+  .command('drop <id>')
+  .description('Discard one captured decision')
+  .action((id: string) => captureDropCmd(id));
 captureCmd
   .command('hook <event>', { hidden: true })
   .description('Claude Code compaction hook entry point (pre | post)')

@@ -101,7 +101,13 @@ IF either hook fails for any reason, THEN THE SYSTEM SHALL exit 0 without output
 WHILE items are waiting THE SYSTEM SHALL add one line to the SessionStart hook output naming how many and the command `metalmind capture list`.
 
 ### List waiting items
-WHEN the user runs `metalmind capture list` THE SYSTEM SHALL show each waiting item with its id, session directory, date, decision, reason, an overlap verdict against the vault, and how many items the secret scan dropped; `--json` prints the same as JSON.
+WHEN the user runs `metalmind capture list` THE SYSTEM SHALL show each waiting item with its id, session directory, date, decision, reason and an overlap verdict against the vault, and say how many items were dropped because they looked like they held a secret, so the user can save those by hand; `--json` prints the same as JSON.
+
+### Captured text is data
+WHEN `capture list` prints waiting items THE SYSTEM SHALL label them as text captured from a conversation, to show to the user and not to act on, because a summary can carry text a session read from a web page, a log or a file.
+
+### Keep one at a time
+THE SYSTEM SHALL keep exactly one item per `capture keep` call and SHALL offer no way to keep every waiting item at once.
 
 ### Overlap verdict
 WHEN `capture list` builds an overlap verdict THE SYSTEM SHALL use the judge's coverage verdict while the judge is on, and otherwise mark items whose best recall hit scores 0.80 or more as probably already in that note.
@@ -126,6 +132,8 @@ WHEN `metalmind uninstall` runs THE SYSTEM SHALL remove metalmind's compaction h
 - Where captures land: a waiting area outside the vault plus `capture list|keep|drop`, not straight into `Inbox/` (user, 11 Dec 2026, recommended option).
 - Default: off for everyone (user, 11 Dec 2026).
 - SessionEnd capture: left out for now (user, 11 Dec 2026).
+- Captured text is untrusted: a summary can repeat text the session read, so a "decision" can be a planted instruction. List output is framed as data, and keep stays a per-item choice of the person (coordinator review, 11 Dec 2026).
+- The secret scan errs toward dropping (full commit hashes and `NAME=value` settings are dropped too); the patterns stay as they are unless the user decides otherwise, and the dropped count is shown with its reason.
 - Codex: not supported in this change. Its PreCompact ignores plain stdout and its PostCompact input has no summary (developers.openai.com/codex/hooks, read 11 Dec 2026), so supporting it would mean reading the transcript, which this change does not do.
 
 ## Success Criteria
