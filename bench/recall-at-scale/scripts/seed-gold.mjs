@@ -16,7 +16,7 @@
 // recall-v0 questions. The bench is about scale, not query quality.
 
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -102,7 +102,11 @@ async function main() {
     const body = bodyFrom(text);
     if (body.length < 200) continue;
     if (!stories.has(fm.story_id)) {
-      stories.set(fm.story_id, { story_id: fm.story_id, story_title: fm.story_title, comments: [] });
+      stories.set(fm.story_id, {
+        story_id: fm.story_id,
+        story_title: fm.story_title,
+        comments: [],
+      });
     }
     stories.get(fm.story_id).comments.push({ basename: f, body });
   }
@@ -114,7 +118,7 @@ async function main() {
   if (eligible.length < args.k) {
     throw new Error(
       `only ${eligible.length} stories meet story-min=${args.storyMin}; need ${args.k}. ` +
-      `Run fetch-hn.mjs with a larger --n.`,
+        `Run fetch-hn.mjs with a larger --n.`,
     );
   }
 
@@ -136,13 +140,13 @@ async function main() {
   }));
 
   await mkdir(dirname(args.out), { recursive: true });
-  await writeFile(args.out, JSON.stringify(questions, null, 2) + '\n', 'utf8');
+  await writeFile(args.out, `${JSON.stringify(questions, null, 2)}\n`, 'utf8');
   process.stdout.write(
-    JSON.stringify(
+    `${JSON.stringify(
       { out: args.out, eligible: eligible.length, picked: questions.length },
       null,
       2,
-    ) + '\n',
+    )}\n`,
   );
 }
 

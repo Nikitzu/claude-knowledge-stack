@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 // Pull HN comments from the Algolia public mirror into a deterministic on-disk
 // cache that recall-at-scale runs against. Algolia caps `page * hitsPerPage`
 // at ~1000 *per time window*, so we step backwards in fixed time windows
@@ -19,8 +20,8 @@
 // Honest limit: Algolia is best-effort, public, rate-limited. Don't run with
 // --n 50000 on a coffee shop wifi; expect ~5-10 min for 50k locally.
 
-import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -174,11 +175,7 @@ async function main() {
   }
 
   process.stdout.write(
-    JSON.stringify(
-      { cache: args.cache, cachedBefore, written, total, windows },
-      null,
-      2,
-    ) + '\n',
+    `${JSON.stringify({ cache: args.cache, cachedBefore, written, total, windows }, null, 2)}\n`,
   );
 }
 

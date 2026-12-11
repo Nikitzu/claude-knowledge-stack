@@ -4,7 +4,7 @@ import { addCaptures, CAPTURED_DIR } from './store.js';
 
 export const CAPTURE_INSTRUCTION = [
   'At the very end of the summary, add a block listing the decisions made in this session, so metalmind can offer to save them.',
-  'Use exactly this format, one decision per line, at most ' + MAX_ITEMS + ' lines:',
+  `Use exactly this format, one decision per line, at most ${MAX_ITEMS} lines:`,
   '<metalmind-decisions>',
   '- <the decision, in one sentence> | why: <the reason it was made>',
   '</metalmind-decisions>',

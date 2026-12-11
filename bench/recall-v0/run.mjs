@@ -26,9 +26,9 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertBuildUnderTest } from '../lib/build-guard.mjs';
 import { buildScorer as buildBm25Scorer } from './scripts/bm25.mjs';
 import { buildQmdScorer, teardownQmd } from './scripts/qmd.mjs';
-import { assertBuildUnderTest } from '../lib/build-guard.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const QUESTIONS_PATH = join(HERE, 'questions.json');
@@ -44,7 +44,6 @@ const K = Number(process.env.METALMIND_BENCH_K ?? 5);
 const TIMEOUT_MS = Number(process.env.METALMIND_BENCH_TIMEOUT_MS ?? 8000);
 const RERANK = process.argv.includes('--rerank') || process.env.METALMIND_BENCH_RERANK === '1';
 const ANY_BUILD = process.argv.includes('--any-build');
-const EFFECTIVE_TIMEOUT_MS = RERANK ? Math.max(TIMEOUT_MS, 180_000) : TIMEOUT_MS;
 
 // -----------------------------------------------------------------------------
 // CLI args
@@ -84,9 +83,7 @@ async function runTeardowns() {
     try {
       await fn();
     } catch (err) {
-      process.stderr.write(
-        `teardown error: ${err instanceof Error ? err.message : String(err)}\n`,
-      );
+      process.stderr.write(`teardown error: ${err instanceof Error ? err.message : String(err)}\n`);
     }
   }
 }
@@ -251,8 +248,8 @@ async function runScale(scale, port, questions) {
     } else {
       process.stdout.write(
         `[scale=${scale}] rerank=DISABLED - ONNX rerank deps not installed in the watcher venv.\n` +
-        `  Install with \`uv pip install --python <venv>/bin/python "metamind-vault-rag[rerank]"\`\n` +
-        `  or \`uv sync --extra rerank\` in the metamind-vault-rag checkout. The rr column will be left null.\n`,
+          `  Install with \`uv pip install --python <venv>/bin/python "metamind-vault-rag[rerank]"\`\n` +
+          `  or \`uv sync --extra rerank\` in the metamind-vault-rag checkout. The rr column will be left null.\n`,
       );
     }
   }
@@ -276,7 +273,7 @@ async function runScale(scale, port, questions) {
     configDir: qmdConfigDir,
   });
   if (qmdScorer.available) {
-    process.stdout.write('[scale=' + scale + '] qmd: ready\n');
+    process.stdout.write(`[scale=${scale}] qmd: ready\n`);
   } else {
     process.stdout.write(
       `[scale=${scale}] qmd: DISABLED - ${qmdScorer.errorMessage?.split('\n')[0] ?? 'setup failed'}. Column will be n/a.\n`,
@@ -452,7 +449,9 @@ function latencyStats(perQ, key) {
 }
 
 function rateAt(perQ, field, k) {
-  const hits = perQ.filter((r) => r[field] !== null && r[field] !== undefined && r[field] <= k).length;
+  const hits = perQ.filter(
+    (r) => r[field] !== null && r[field] !== undefined && r[field] <= k,
+  ).length;
   return { count: hits, rate: hits / perQ.length };
 }
 
@@ -571,13 +570,17 @@ function renderMultiScaleMd({ meta, perScale }) {
   lines.push(`# recall-v0 scaled bench - ${meta.ts}`);
   lines.push('');
   lines.push(`- k: ${meta.k}`);
-  lines.push(`- rerank column: ${meta.rerank ? 'populated (--rerank passed)' : 'skipped (run with --rerank to populate)'}`);
+  lines.push(
+    `- rerank column: ${meta.rerank ? 'populated (--rerank passed)' : 'skipped (run with --rerank to populate)'}`,
+  );
   lines.push(`- scales: ${perScale.map((s) => s.scale).join(', ')}`);
   lines.push(`- questions: ${perScale[0]?.summary.total ?? 0}`);
   lines.push('');
   lines.push('## hit@5 by mode and scale');
   lines.push('');
-  lines.push('| scale | sem-only | keyword-only (FTS5) | hybrid (RRF) | hybrid + rerank | qmd | BM25 node-impl (sanity) |');
+  lines.push(
+    '| scale | sem-only | keyword-only (FTS5) | hybrid (RRF) | hybrid + rerank | qmd | BM25 node-impl (sanity) |',
+  );
   lines.push('| ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
   for (const s of perScale) {
     const m = s.summary.modes;

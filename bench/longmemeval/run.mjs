@@ -2,7 +2,7 @@
 
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -275,7 +275,12 @@ function renderMd({ meta, byType, overall, abstention, signals, rerankResults })
   lines.push('');
   renderTable(lines, byType, overall, rerankResults ? 'Hybrid (no rerank)' : null);
   if (rerankResults) {
-    renderTable(lines, rerankResults.summaryByType, rerankResults.overall, 'Hybrid + cross-encoder rerank');
+    renderTable(
+      lines,
+      rerankResults.summaryByType,
+      rerankResults.overall,
+      'Hybrid + cross-encoder rerank',
+    );
     lines.push(
       `Rerank score separation: AUC ${rerankResults.abstention.auc.toFixed(3)} ` +
         `(answerable top p50 ${rerankResults.abstention.answerableTopP50.toFixed(4)} vs ` +
@@ -326,7 +331,9 @@ async function main() {
     `${noteFiles.length} sessions (${evidence.size} evidence, ${noteFiles.length - evidence.size} distractors) of ${allNotes.length} total, ${questions.length} questions\n`,
   );
 
-  const fingerprint = createHash('sha1').update([...noteFiles].sort().join('\n')).digest('hex');
+  const fingerprint = createHash('sha1')
+    .update([...noteFiles].sort().join('\n'))
+    .digest('hex');
 
   const tmpRoot = await mkdtemp(join(tmpdir(), 'metalmind-bench-longmemeval-'));
   const vault = join(tmpRoot, 'vault');
@@ -368,7 +375,9 @@ async function main() {
           `sessions, ${fingerprint.slice(0, 12)}). Rerun with the same --scale, or reindex.`,
       );
     }
-    process.stdout.write(`reusing index from ${manifest.timestamp} (${manifest.sessions} sessions)\n`);
+    process.stdout.write(
+      `reusing index from ${manifest.timestamp} (${manifest.sessions} sessions)\n`,
+    );
   } else {
     process.stdout.write('indexing…\n');
     const indexStart = performance.now();
@@ -448,7 +457,10 @@ async function main() {
 
   function byTypeSummary(records) {
     const groups = {};
-    for (const r of records) (groups[r.type] ??= []).push(r);
+    for (const r of records) {
+      groups[r.type] ??= [];
+      groups[r.type].push(r);
+    }
     return Object.fromEntries(
       Object.entries(groups)
         .sort()

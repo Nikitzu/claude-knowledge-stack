@@ -15,7 +15,17 @@
 //   VAULT_HTTP_PORT     METALMIND_BENCH_PORT (default 17500)
 
 import { spawn } from 'node:child_process';
-import { appendFile, copyFile, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import {
+  appendFile,
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -210,7 +220,7 @@ async function assembleVault(vault, scale, cache, expectedFiles) {
   if (copied < fillerNeeded) {
     throw new Error(
       `cache has ${cacheFiles.length} notes; need ${scale} (${fillerNeeded} fillers + ${expectedFiles.length} gold). ` +
-      `Run fetch-hn.mjs with a larger --n.`,
+        `Run fetch-hn.mjs with a larger --n.`,
     );
   }
 }
@@ -243,10 +253,15 @@ async function runScale(scale, port, questions, cache) {
   process.stdout.write(`[scale=${scale}] indexed in ${indexElapsedSec.toFixed(1)}s\n`);
 
   const indexBytes = await measureIndexBytes(collection);
-  process.stdout.write(`[scale=${scale}] index size ${(indexBytes.total / 1e6).toFixed(1)} MB (fts ${(indexBytes.fts / 1e6).toFixed(1)} + vec ${(indexBytes.vec / 1e6).toFixed(1)})\n`);
+  process.stdout.write(
+    `[scale=${scale}] index size ${(indexBytes.total / 1e6).toFixed(1)} MB (fts ${(indexBytes.fts / 1e6).toFixed(1)} + vec ${(indexBytes.vec / 1e6).toFixed(1)})\n`,
+  );
 
   process.stdout.write(`[scale=${scale}] starting watcher on port ${port}…\n`);
-  const watcher = spawn('metamind-vault-rag-watcher', [], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const watcher = spawn('metamind-vault-rag-watcher', [], {
+    env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
   const logs = [];
   watcher.stdout.on('data', (d) => logs.push(d.toString()));
   watcher.stderr.on('data', (d) => logs.push(d.toString()));
@@ -290,7 +305,6 @@ async function runScale(scale, port, questions, cache) {
 
   const perQ = [];
   for (const q of questions) {
-    const t0 = performance.now();
     const { hits, elapsedMs } = await searchOnce(endpoint, q.query);
     perQ.push({
       id: q.id,
@@ -430,7 +444,7 @@ function renderMd({ meta, perScale }) {
       `| ${r.scale} | ${pct(r.summary.hitAt1)} | ${pct(r.summary.hitAt3)} | ${pct(r.summary.hitAt5)} | ${r.summary.mrr.toFixed(2)} | ${r.summary.ndcgAt5.toFixed(2)} | ${r.summary.misses}/${r.summary.n} | ${r.indexElapsedSec.toFixed(1)} | ${(r.indexBytes.total / 1e6).toFixed(1)} | ${r.incrementalReindexMs.toFixed(0)} | ${r.summary.p50ms.toFixed(0)} | ${r.summary.p95ms.toFixed(0)} |`,
     );
   }
-  return lines.join('\n') + '\n';
+  return `${lines.join('\n')}\n`;
 }
 
 async function main() {
@@ -462,7 +476,7 @@ async function main() {
   };
   const outJson = join(RESULTS_DIR, `recall-at-scale-${stamp}.json`);
   const outMd = join(RESULTS_DIR, `recall-at-scale-${stamp}.md`);
-  await writeFile(outJson, JSON.stringify({ meta, perScale }, null, 2) + '\n');
+  await writeFile(outJson, `${JSON.stringify({ meta, perScale }, null, 2)}\n`);
   await writeFile(outMd, renderMd({ meta, perScale }));
   process.stdout.write(`\nwrote ${outMd}\n`);
   process.stdout.write(renderMd({ meta, perScale }));
