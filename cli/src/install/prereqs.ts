@@ -11,14 +11,13 @@ const MIN_PYTHON_MAJOR = 3;
 const MIN_PYTHON_MINOR = 11;
 
 export async function checkClaudeCode(): Promise<PrereqResult> {
-  const { ok, stdout, stderr } = await runCommand('claude', ['--version']);
+  const { ok, stdout } = await runCommand('claude', ['--version']);
   return ok
     ? { name: 'Claude Code', ok: true, detail: stdout || 'detected' }
     : {
         name: 'Claude Code',
-        ok: false,
-        detail: stderr || 'not found on PATH',
-        remediation: 'Install from https://claude.ai/code',
+        ok: true,
+        detail: 'not installed (optional: one of several agent hosts)',
       };
 }
 

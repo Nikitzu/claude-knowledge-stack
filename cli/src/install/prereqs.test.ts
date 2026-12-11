@@ -24,12 +24,13 @@ describe('prereqs', () => {
     expect(r.remediation).toBeUndefined();
   });
 
-  it('checkClaudeCode fails with remediation when CLI missing', async () => {
+  it('checkClaudeCode does not fail init when the CLI is missing, since it is one optional host', async () => {
     runCommand.mockResolvedValueOnce(mockResult({ ok: false, stderr: 'command not found' }));
     const { checkClaudeCode } = await import('./prereqs.js');
     const r = await checkClaudeCode();
-    expect(r.ok).toBe(false);
-    expect(r.remediation).toContain('claude.ai/code');
+    expect(r.ok).toBe(true);
+    expect(r.detail).toMatch(/not installed/);
+    expect(r.detail).toMatch(/optional/);
   });
 
   it('checkPython passes on 3.12 via python3', async () => {

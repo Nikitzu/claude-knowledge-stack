@@ -313,13 +313,13 @@ describe('config', () => {
     await expect(readConfig()).rejects.toThrow(/only understands|upgrade/i);
   });
 
-  it('rejects empty hosts array', async () => {
+  it('keeps an empty hosts array: a machine may have no agent host', async () => {
     vi.doMock('node:os', async (orig) => ({
       ...(await orig<typeof import('node:os')>()),
       homedir: () => tmp,
     }));
     await mkdir(join(tmp, '.metalmind'), { recursive: true });
-    const bad = {
+    const noHosts = {
       version: 3,
       flavor: 'classic',
       vaultPath: '/tmp/vault',
@@ -334,9 +334,9 @@ describe('config', () => {
       skills: { eodHook: true, notifications: true },
       hosts: [],
     };
-    await writeFile(join(tmp, '.metalmind', 'config.json'), JSON.stringify(bad), 'utf8');
+    await writeFile(join(tmp, '.metalmind', 'config.json'), JSON.stringify(noHosts), 'utf8');
     const { readConfig } = await import('./config.js');
-    await expect(readConfig()).rejects.toThrow();
+    expect((await readConfig())?.hosts).toEqual([]);
   });
 
   it('readConfig throws on malformed JSON', async () => {

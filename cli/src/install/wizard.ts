@@ -399,7 +399,7 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
   const chosenHosts = hostsResult.hosts;
   if (chosenHosts.length === 0) {
     log.warn(
-      '  no hosts selected; metalmind will be installed locally but neither Claude Code nor Codex will be wired.',
+      '  no agent host set up; the vault, engine and recall still install. Add one later with `metalmind stamp --host <host>`.',
     );
   } else {
     log.success(`  chosen: ${chosenHosts.join(', ')}`);
@@ -582,8 +582,7 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
       model: priorConfig?.judge.model ?? JUDGE_MODEL,
       logContent: priorConfig?.judge.logContent ?? false,
     },
-    hosts:
-      chosenHosts.length > 0 ? (chosenHosts as [MetalmindHost, ...MetalmindHost[]]) : ['claude'],
+    hosts: chosenHosts,
     install: { profile: core ? 'core' : 'full', teams: enableTeams },
     ...(capture ? { capture: { enabled: true } } : {}),
   };
