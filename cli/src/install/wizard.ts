@@ -390,7 +390,7 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
   log.step('Choosing hosts');
   const hostsResult = await promptHosts({
     forced: opts.hosts,
-    preChecked: ['claude'],
+    preChecked: priorConfig?.hosts,
   });
   if (hostsResult.cancelled) {
     cancel('Cancelled.');

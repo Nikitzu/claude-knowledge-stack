@@ -172,6 +172,22 @@ describe('promptHosts', () => {
     expect(result).toEqual({ hosts: ['claude'], cancelled: false });
   });
 
+  it('headless with nothing pre-checked takes every detected host except opt-in ones', async () => {
+    multiselect.mockReset();
+    const result = await promptHosts({
+      detection: {
+        claude: false,
+        codex: true,
+        cursor: true,
+        antigravity: false,
+        'claude-desktop': true,
+      },
+      isTTY: false,
+    });
+    expect(multiselect).not.toHaveBeenCalled();
+    expect(result).toEqual({ hosts: ['codex', 'cursor'], cancelled: false });
+  });
+
   it('cancellation returns { hosts: [], cancelled: true }', async () => {
     const cancelSym = Symbol('clack:cancel');
     multiselect.mockReset();
