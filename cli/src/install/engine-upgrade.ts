@@ -3,7 +3,8 @@ export type UpgradeResult =
   | { status: 'current' }
   | { status: 'upgraded'; from: string | null; to: string; recallChecked: boolean }
   | { status: 'rolled-back'; step: UpgradeStep; error: string }
-  | { status: 'failed'; step: UpgradeStep; error: string };
+  | { status: 'failed'; step: UpgradeStep; error: string }
+  | { status: 'broken'; step: UpgradeStep; error: string; restoreError: string };
 
 export interface UpgradeDeps {
   target: string;
@@ -29,7 +30,11 @@ export async function upgradeEngine(deps: UpgradeDeps): Promise<UpgradeResult> {
 
   const giveUp = async (step: UpgradeStep, err: unknown): Promise<UpgradeResult> => {
     if (from === null) return { status: 'failed', step, error: message(err) };
-    await deps.restore();
+    try {
+      await deps.restore();
+    } catch (restoreErr) {
+      return { status: 'broken', step, error: message(err), restoreError: message(restoreErr) };
+    }
     if (step === 'swap') await deps.dropNext();
     await deps.restartWatcher().catch(() => {});
     return { status: 'rolled-back', step, error: message(err) };

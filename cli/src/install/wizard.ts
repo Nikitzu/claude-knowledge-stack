@@ -379,7 +379,9 @@ export async function runWizard(opts: RunWizardOptions = {}): Promise<Config> {
     const report = upgradeReport(upgrade);
     if (report.warn) log.warn(report.text);
     else log.success(report.text);
-    if (upgrade.status === 'failed') throw new Error(describeFailure(upgrade));
+    if (upgrade.status === 'failed' || upgrade.status === 'broken') {
+      throw new Error(describeFailure(upgrade));
+    }
   }
 
   if (opts.skipWatcher) {

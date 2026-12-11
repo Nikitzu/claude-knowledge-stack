@@ -77,6 +77,20 @@ describe('upgradeEngine', () => {
     expect(calls).toEqual(['repair', 'build', 'swap', 'restart', 'restore', 'restart']);
   });
 
+  it('says the install is broken, and keeps going, when the old engine cannot be put back', async () => {
+    const { deps, calls } = fake({
+      swap: boom('EXDEV'),
+      restore: boom('engine.prev is missing'),
+    });
+    expect(await upgradeEngine(deps)).toEqual({
+      status: 'broken',
+      step: 'swap',
+      error: 'EXDEV',
+      restoreError: 'engine.prev is missing',
+    });
+    expect(calls).toEqual(['repair', 'build']);
+  });
+
   it('a new engine that never answers recall is swapped back', async () => {
     let n = 0;
     const { deps, calls } = fake({

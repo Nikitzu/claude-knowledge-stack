@@ -102,10 +102,19 @@ export function engineDirDeps(base: string = ENGINE_STATE_DIR): EngineDirDeps {
   };
 }
 
-export function describeFailure(r: { status: string; step: string; error: string }): string {
-  return r.status === 'rolled-back'
-    ? `the engine ${r.step} step failed (${r.error}); the previous engine is still installed and serving`
-    : `the engine ${r.step} step failed (${r.error})`;
+export function describeFailure(r: {
+  status: string;
+  step: string;
+  error: string;
+  restoreError?: string;
+}): string {
+  if (r.status === 'rolled-back') {
+    return `the engine ${r.step} step failed (${r.error}); the previous engine is still installed and serving`;
+  }
+  if (r.status === 'broken') {
+    return `the engine ${r.step} step failed (${r.error}) and the previous engine could not be put back (${r.restoreError}). Recover with: rm -rf ~/.metalmind/engine && metalmind stamp`;
+  }
+  return `the engine ${r.step} step failed (${r.error})`;
 }
 
 export async function installVaultRag(
