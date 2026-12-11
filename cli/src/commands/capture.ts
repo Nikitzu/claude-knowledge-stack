@@ -122,7 +122,7 @@ export async function runCaptureKeep(
   const title =
     item.decision.length > TITLE_CHARS ? item.decision.slice(0, TITLE_CHARS).trim() : item.decision;
   const body = [
-    item.decision,
+    title === item.decision ? '' : item.decision,
     item.reason ? `\n**Why:** ${item.reason}` : '',
     `\nCaptured when a Claude Code conversation in \`${file.cwd}\` was compacted, ${file.captured_at.slice(0, 10)}.`,
   ].join('\n');

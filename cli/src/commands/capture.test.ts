@@ -167,8 +167,19 @@ describe('capture list, keep and drop', () => {
     expect(created).toHaveLength(1);
     expect(created[0]).toMatchObject({ title: 'Ship on Friday', kind: 'inbox' });
     expect(created[0]?.body).toContain('release train');
+    expect(created[0]?.body).not.toContain('Ship on Friday');
     expect(created[0]?.body).toContain('/r');
     expect((await readCaptures(dir))[0]?.items.map((i) => i.decision)).toEqual(['Other']);
+  });
+
+  it('keep puts the whole decision in the body when the title had to be shortened', async () => {
+    const long = `Decision ${'x'.repeat(200)}`;
+    await addCaptures(dir, 's1', '/r', [{ decision: long, reason: '' }], 0);
+    const id = (await readCaptures(dir))[0]?.items[0]?.id ?? '';
+    const { d, created } = review();
+    await runCaptureKeep(id, {}, d);
+    expect(created[0]?.title.length).toBeLessThanOrEqual(120);
+    expect(created[0]?.body).toContain(long);
   });
 
   it('keep honours --kind', async () => {

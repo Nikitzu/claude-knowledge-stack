@@ -286,6 +286,44 @@ describe('templates', () => {
   });
 
   describe('copyClaudeHooks', () => {
+    it('the real SessionStart hook names waiting captured decisions, and only when there are some', async () => {
+      const { execFileSync } = await import('node:child_process');
+      const { mkdir: mk, writeFile: wf, chmod: cm } = await import('node:fs/promises');
+      const { getTemplatesDir } = await import('../util/paths.js');
+      const { copyClaudeHooks } = await import('./templates.js');
+      const home = join(claudeDir, 'home');
+      const bin = join(claudeDir, 'bin');
+      await mk(bin, { recursive: true });
+      await wf(join(bin, 'metalmind'), '#!/bin/sh\n');
+      await cm(join(bin, 'metalmind'), 0o755);
+      const result = await copyClaudeHooks({
+        templatesDir: getTemplatesDir(),
+        hooksDir: join(claudeDir, 'hooks'),
+        flavor: 'classic',
+      });
+      const run = () =>
+        JSON.parse(
+          execFileSync('bash', [result.hookScriptPath], {
+            env: { HOME: home, PATH: `${bin}:/usr/bin:/bin` },
+            encoding: 'utf8',
+          }),
+        ).hookSpecificOutput.additionalContext as string;
+
+      expect(run()).not.toContain('capture list');
+      await mk(join(home, '.metalmind', 'captured'), { recursive: true });
+      await wf(
+        join(home, '.metalmind', 'captured', 's1.json'),
+        JSON.stringify(
+          { session_id: 's1', items: [{ id: 'a1b2c3d4' }, { id: 'e5f6a7b8' }] },
+          null,
+          2,
+        ),
+      );
+      expect(run()).toContain(
+        "2 decisions captured when a conversation was compacted are waiting: run 'metalmind capture list'",
+      );
+    });
+
     it('renders the SessionStart hook with the flavor-appropriate recall command', async () => {
       const hooksDir = join(claudeDir, 'hooks');
       const { copyClaudeHooks } = await import('./templates.js');
