@@ -25,6 +25,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+        host: [claude]
+        include:
+          - os: ubuntu-latest
+            host: none
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -45,6 +49,7 @@ jobs:
         run: npm install -g "$RUNNER_TEMP"/metalmind-*.tgz
 
       - name: Stand in for Claude Code
+        if: matrix.host == 'claude'
         run: |
           mkdir -p "$HOME/.local/bin" "$HOME/.claude"
           printf '#!/bin/sh\necho "2.1.0 (Claude Code)"\n' > "$HOME/.local/bin/claude"
@@ -61,9 +66,12 @@ jobs:
 
       - name: metalmind init
         run: |
-          metalmind init -y --vault-path "$HOME/Knowledge" --host claude --no-serena --no-git \
+          metalmind init -y --vault-path "$HOME/Knowledge" ${{ matrix.host == 'claude' && '--host claude' || '' }} --no-serena --no-git \
             --no-judge --no-teams --memory-routing vault-only --no-eod-hook --no-notifications \
             --no-auto-install-uv
+
+      - name: Hosts recorded
+        run: node -e "const c=require(process.env.HOME+'/.metalmind/config.json'); console.log(c.hosts); if (JSON.stringify(c.hosts) !== JSON.stringify(process.argv[1]==='none'?[]:['claude'])) process.exit(1)" ${{ matrix.host }}
 
       - name: Watcher is running
         run: |
