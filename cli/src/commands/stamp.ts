@@ -7,7 +7,13 @@ import { writeStampedVersion } from '../install/auto-stamp.js';
 import { stampClaudeDesktop } from '../install/claude-desktop.js';
 import { installCodex } from '../install/codex.js';
 import { installCursor } from '../install/cursor.js';
-import { defaultMigrationDeps, migrateEngine } from '../install/engine-migration.js';
+import {
+  DEFAULT_RECALL_ENDPOINT,
+  defaultMigrationDeps,
+  migrateEngine,
+  upgradeEngineInPlace,
+  upgradeReport,
+} from '../install/engine-migration.js';
 import { hostsToPersist, promptHosts } from '../install/host-prompt.js';
 import { cleanupOutputStyle } from '../install/output-style-cleanup.js';
 import {
@@ -17,7 +23,7 @@ import {
 } from '../install/settings.js';
 import { copyClaudeHooks, copyClaudeTemplates, stampClaudeMd } from '../install/templates.js';
 import { setupVault } from '../install/vault.js';
-import { ENGINE, installVaultRag, resolveWatcherBinPath } from '../install/vault-rag.js';
+import { ENGINE, resolveWatcherBinPath } from '../install/vault-rag.js';
 import { installWatcher } from '../install/watcher.js';
 import { scribeBackfillType, typeGapSummary } from '../scribe/scribe.js';
 import { awaitIndexStatus, promptRebuildIfStale } from './index-cmd.js';
@@ -220,20 +226,14 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
   }
 
   if (!opts.skipWatcher && !migrationFailed) {
-    let ragReinstalled = false;
     log.step(`Retrieval engine (${ENGINE.pkg} ${ENGINE.version})`);
-    try {
-      const rag = await installVaultRag();
-      if (rag.installed) {
-        ragReinstalled = true;
-        log.info('  installed from PyPI');
-      } else if (rag.alreadyInstalled) {
-        log.info('  already current');
-      }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      log.warn(`  skipped: ${message}`);
-    }
+    const upgrade = await upgradeEngineInPlace(
+      config.vaultPath,
+      config.recall.httpEndpoint ?? process.env.METALMIND_RECALL_HTTP ?? DEFAULT_RECALL_ENDPOINT,
+    );
+    const report = upgradeReport(upgrade);
+    if (report.warn) log.warn(report.text);
+    else log.info(report.text);
 
     log.step('Watcher unit file');
     try {
@@ -241,12 +241,11 @@ export async function stamp(opts: StampOptions = {}): Promise<void> {
       const watcher = await installWatcher({
         vaultPath: config.vaultPath,
         watcherBin,
-        forceRestart: ragReinstalled,
       });
       log.info(
         watcher.wroteUnit
           ? `  refreshed ${watcher.unitPath} (service restarted)`
-          : `  ${watcher.unitPath} already current${ragReinstalled ? ' (service restarted for new vault-rag)' : ''}`,
+          : `  ${watcher.unitPath} already current`,
       );
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

@@ -78,13 +78,13 @@ export async function promptHosts(opts: PromptHostsOptions = {}): Promise<Prompt
   // Headless (CI, agent, piped stdin): clack's multiselect dies with
   // uv_tty_init EINVAL - fall back to the previously-chosen set instead.
   const isTTY = opts.isTTY ?? process.stdin.isTTY === true;
-  if (opts.noPrompt || !isTTY) {
-    return { hosts: intersect(opts.preChecked, detected), cancelled: false };
-  }
-
   const initial = opts.preChecked
     ? intersect(opts.preChecked, detected)
     : detected.filter((h) => !OPT_IN_HOSTS.includes(h));
+  if (opts.noPrompt || !isTTY) {
+    return { hosts: initial, cancelled: false };
+  }
+
   const result = await multiselect({
     message: 'Stamp metalmind into which hosts?',
     options: detected.map((h) => ({ value: h, label: HOST_LABELS[h] })),

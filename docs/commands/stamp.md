@@ -22,4 +22,6 @@ You rarely need to run it yourself. After an upgrade, the next metalmind command
 | `--with-mcp` | Also register `metalmind mcp` in Codex (off by default) |
 | `--skip-watcher` | Leave the engine and the watcher service as they are |
 
-When a step fails, `stamp` reports it and carries on with the rest. If the retrieval engine cannot be updated, the previous one keeps serving recall and `stamp` tells you to run it again.
+When a step fails, `stamp` reports it and carries on with the rest.
+
+A new retrieval engine is built beside the working one and only swapped in once it is ready. After the swap, `stamp` restarts the watcher and waits up to two minutes for the new engine to answer a recall; if it does not, the previous engine is put back and keeps serving, and `stamp` names the step that failed. When no watcher was answering before the upgrade, there is nothing to compare against, so that recall check is skipped and a broken engine shows up only at the next recall. In the rare case that the previous engine cannot be put back either, `stamp` says so and gives the command that recovers: `rm -rf ~/.metalmind/engine && metalmind stamp`.

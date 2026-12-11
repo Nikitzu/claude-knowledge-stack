@@ -8,7 +8,7 @@ const m = vi.hoisted(() => ({
   setupVault: vi.fn(async () => ({ claudeMdAction: 'unchanged', agentsMdAction: 'unchanged' })),
   installAliases: vi.fn(async () => ({})),
   migrateEngine: vi.fn(async () => ({ status: 'none' })),
-  installVaultRag: vi.fn(async () => ({ installed: false, alreadyInstalled: true })),
+  upgradeEngineInPlace: vi.fn(async () => ({ status: 'current' })),
   resolveWatcherBinPath: vi.fn(async () => '/engine/bin/watcher'),
   installWatcher: vi.fn(async () => ({ unitPath: '/unit', wroteUnit: false })),
   applyCaptureHooks: vi.fn(async () => ({ changed: false })),
@@ -42,10 +42,12 @@ vi.mock('../install/aliases.js', () => ({
 vi.mock('../install/engine-migration.js', () => ({
   migrateEngine: m.migrateEngine,
   defaultMigrationDeps: vi.fn(),
+  DEFAULT_RECALL_ENDPOINT: 'http://127.0.0.1:17317',
+  upgradeEngineInPlace: m.upgradeEngineInPlace,
+  upgradeReport: () => ({ warn: false, text: '  already current' }),
 }));
 vi.mock('../install/vault-rag.js', () => ({
   ENGINE: { pkg: 'metamind-vault-rag', version: '1.0.0' },
-  installVaultRag: m.installVaultRag,
   resolveWatcherBinPath: m.resolveWatcherBinPath,
 }));
 vi.mock('../install/watcher.js', () => ({ installWatcher: m.installWatcher }));
@@ -88,7 +90,7 @@ describe('stamp with no host found', () => {
 
     expect(m.setupVault).toHaveBeenCalled();
     expect(m.installAliases).toHaveBeenCalled();
-    expect(m.installVaultRag).toHaveBeenCalled();
+    expect(m.upgradeEngineInPlace).toHaveBeenCalledWith('/vault', 'http://127.0.0.1:17317');
     expect(m.installWatcher).toHaveBeenCalledWith(
       expect.objectContaining({ vaultPath: '/vault', watcherBin: '/engine/bin/watcher' }),
     );

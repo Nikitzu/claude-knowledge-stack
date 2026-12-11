@@ -78,7 +78,7 @@ export const ConfigSchema = z.object({
   // had no notion of `hosts` because Claude Code was the only target.
   // .default(['claude']) means an existing config gets ['claude'] on read,
   // preserving v0.7.x behavior; only re-stamping after init/stamp can add 'codex'.
-  hosts: z.array(HostSchema).nonempty().default(['claude']),
+  hosts: z.array(HostSchema).default(['claude']),
   install: InstallShapeSchema,
 });
 

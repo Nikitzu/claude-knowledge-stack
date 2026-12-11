@@ -6,6 +6,23 @@ The single source of truth for a release is the git tag and the published [npm p
 
 ---
 
+## 1.2.0 - 2026-12-11
+
+### Changed
+
+- **Claude Code is no longer required.** `init` works on a machine with only Codex, only Cursor, or no agent host at all: the vault, the engine, the watcher and recall always install, and host steps run only for the hosts you chose.
+- **A non-interactive `init` sets up every host it detects,** not only Claude Code, so a machine that also has Codex or Cursor gets those integrations too. Re-running `init` keeps the hosts you chose before.
+
+### Fixed
+
+- **An engine upgrade can no longer leave recall without an engine.** The new engine is built beside the working one and swapped in only when ready. `stamp` then waits for it to answer recall, and puts the previous engine back if any step fails, naming the step.
+
+### Changed (development)
+
+- CI runs lint, and the clean-install check covers a machine with no agent host.
+
+---
+
 ## 1.1.0 - 2026-12-11
 
 ### Added
