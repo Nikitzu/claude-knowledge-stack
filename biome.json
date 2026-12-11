@@ -13,7 +13,10 @@
       "!coverage",
       "!cli/templates",
       "!docs",
-      "!**/*.cast"
+      "!**/*.cast",
+      "!bench/**/results",
+      "!graphify-out",
+      "!**/.claude"
     ]
   },
   "formatter": {

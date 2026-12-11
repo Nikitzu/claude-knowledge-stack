@@ -43,27 +43,13 @@
       "44983550.md",
       "44983636.md"
     ],
-    "tags": [
-      "story:44972151",
-      "hn",
-      "comments:39"
-    ]
+    "tags": ["story:44972151", "hn", "comments:39"]
   },
   {
     "id": "H02",
     "query": "what did people say about the c3 programming language",
-    "expected": [
-      "43580151.md",
-      "43580251.md",
-      "43580282.md",
-      "43580312.md",
-      "43580317.md"
-    ],
-    "tags": [
-      "story:43569724",
-      "hn",
-      "comments:5"
-    ]
+    "expected": ["43580151.md", "43580251.md", "43580282.md", "43580312.md", "43580317.md"],
+    "tags": ["story:43569724", "hn", "comments:5"]
   },
   {
     "id": "H03",
@@ -135,11 +121,7 @@
       "47625830.md",
       "47625849.md"
     ],
-    "tags": [
-      "story:47616242",
-      "hn",
-      "comments:65"
-    ]
+    "tags": ["story:47616242", "hn", "comments:65"]
   },
   {
     "id": "H04",
@@ -152,27 +134,13 @@
       "45615524.md",
       "45615861.md"
     ],
-    "tags": [
-      "story:45610620",
-      "hn",
-      "comments:6"
-    ]
+    "tags": ["story:45610620", "hn", "comments:6"]
   },
   {
     "id": "H05",
     "query": "discussion of australian government approves aapowerlink project to export solar to singapore",
-    "expected": [
-      "41327192.md",
-      "41327457.md",
-      "41327681.md",
-      "41328009.md",
-      "41328064.md"
-    ],
-    "tags": [
-      "story:41307166",
-      "hn",
-      "comments:5"
-    ]
+    "expected": ["41327192.md", "41327457.md", "41327681.md", "41328009.md", "41328064.md"],
+    "tags": ["story:41307166", "hn", "comments:5"]
   },
   {
     "id": "H06",
@@ -202,11 +170,7 @@
       "44267767.md",
       "44267791.md"
     ],
-    "tags": [
-      "story:44259398",
-      "hn",
-      "comments:23"
-    ]
+    "tags": ["story:44259398", "hn", "comments:23"]
   },
   {
     "id": "H07",
@@ -247,11 +211,7 @@
       "42146179.md",
       "42146205.md"
     ],
-    "tags": [
-      "story:42063617",
-      "hn",
-      "comments:34"
-    ]
+    "tags": ["story:42063617", "hn", "comments:34"]
   },
   {
     "id": "H08",
@@ -356,11 +316,7 @@
       "45137618.md",
       "45137642.md"
     ],
-    "tags": [
-      "story:45136103",
-      "hn",
-      "comments:98"
-    ]
+    "tags": ["story:45136103", "hn", "comments:98"]
   },
   {
     "id": "H09",
@@ -387,11 +343,7 @@
       "47805047.md",
       "47805123.md"
     ],
-    "tags": [
-      "story:47798176",
-      "hn",
-      "comments:20"
-    ]
+    "tags": ["story:47798176", "hn", "comments:20"]
   },
   {
     "id": "H10",
@@ -409,11 +361,7 @@
       "43868162.md",
       "43868236.md"
     ],
-    "tags": [
-      "story:43851999",
-      "hn",
-      "comments:11"
-    ]
+    "tags": ["story:43851999", "hn", "comments:11"]
   },
   {
     "id": "H11",
@@ -438,11 +386,7 @@
       "41878656.md",
       "41878724.md"
     ],
-    "tags": [
-      "story:41875792",
-      "hn",
-      "comments:18"
-    ]
+    "tags": ["story:41875792", "hn", "comments:18"]
   },
   {
     "id": "H12",
@@ -476,11 +420,7 @@
       "47973734.md",
       "47973912.md"
     ],
-    "tags": [
-      "story:47963204",
-      "hn",
-      "comments:27"
-    ]
+    "tags": ["story:47963204", "hn", "comments:27"]
   },
   {
     "id": "H13",
@@ -498,11 +438,7 @@
       "46391233.md",
       "46391282.md"
     ],
-    "tags": [
-      "story:46358211",
-      "hn",
-      "comments:11"
-    ]
+    "tags": ["story:46358211", "hn", "comments:11"]
   },
   {
     "id": "H14",
@@ -522,11 +458,7 @@
       "42273250.md",
       "42273303.md"
     ],
-    "tags": [
-      "story:42272063",
-      "hn",
-      "comments:13"
-    ]
+    "tags": ["story:42272063", "hn", "comments:13"]
   },
   {
     "id": "H15",
@@ -541,11 +473,7 @@
       "41465250.md",
       "41465355.md"
     ],
-    "tags": [
-      "story:41462574",
-      "hn",
-      "comments:8"
-    ]
+    "tags": ["story:41462574", "hn", "comments:8"]
   },
   {
     "id": "H16",
@@ -586,11 +514,7 @@
       "44004305.md",
       "44004464.md"
     ],
-    "tags": [
-      "story:44002333",
-      "hn",
-      "comments:34"
-    ]
+    "tags": ["story:44002333", "hn", "comments:34"]
   },
   {
     "id": "H17",
@@ -606,11 +530,7 @@
       "45771107.md",
       "45771226.md"
     ],
-    "tags": [
-      "story:45768889",
-      "hn",
-      "comments:9"
-    ]
+    "tags": ["story:45768889", "hn", "comments:9"]
   },
   {
     "id": "H18",
@@ -633,27 +553,13 @@
       "44983582.md",
       "44983618.md"
     ],
-    "tags": [
-      "story:44982681",
-      "hn",
-      "comments:16"
-    ]
+    "tags": ["story:44982681", "hn", "comments:16"]
   },
   {
     "id": "H19",
     "query": "comments on picotron is a fantasy workstation",
-    "expected": [
-      "39789225.md",
-      "39789240.md",
-      "39789378.md",
-      "39789480.md",
-      "39789729.md"
-    ],
-    "tags": [
-      "story:39786984",
-      "hn",
-      "comments:5"
-    ]
+    "expected": ["39789225.md", "39789240.md", "39789378.md", "39789480.md", "39789729.md"],
+    "tags": ["story:39786984", "hn", "comments:5"]
   },
   {
     "id": "H20",
@@ -690,10 +596,6 @@
       "43727339.md",
       "43727374.md"
     ],
-    "tags": [
-      "story:43726640",
-      "hn",
-      "comments:30"
-    ]
+    "tags": ["story:43726640", "hn", "comments:30"]
   }
 ]

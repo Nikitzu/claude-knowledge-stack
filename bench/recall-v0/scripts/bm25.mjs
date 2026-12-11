@@ -10,18 +10,62 @@
 // per-scale by run.mjs. Reading ≤1k small markdown files per run is cheap;
 // we rebuild the index per call rather than caching.
 
-import { readFile, readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const K1 = 1.5;
 const B = 0.75;
 
 const STOP = new Set([
-  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'but', 'by', 'for', 'from',
-  'has', 'have', 'how', 'i', 'if', 'in', 'is', 'it', 'its', 'of', 'on',
-  'or', 'that', 'the', 'this', 'to', 'was', 'we', 'were', 'what', 'when',
-  'where', 'which', 'who', 'why', 'will', 'with', 'you', 'your', 'our',
-  'do', 'does', 'did', 'can', 'could', 'should', 'would', 'about',
+  'a',
+  'an',
+  'and',
+  'are',
+  'as',
+  'at',
+  'be',
+  'but',
+  'by',
+  'for',
+  'from',
+  'has',
+  'have',
+  'how',
+  'i',
+  'if',
+  'in',
+  'is',
+  'it',
+  'its',
+  'of',
+  'on',
+  'or',
+  'that',
+  'the',
+  'this',
+  'to',
+  'was',
+  'we',
+  'were',
+  'what',
+  'when',
+  'where',
+  'which',
+  'who',
+  'why',
+  'will',
+  'with',
+  'you',
+  'your',
+  'our',
+  'do',
+  'does',
+  'did',
+  'can',
+  'could',
+  'should',
+  'would',
+  'about',
 ]);
 
 function stripFrontmatter(text) {

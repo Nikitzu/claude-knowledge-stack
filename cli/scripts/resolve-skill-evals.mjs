@@ -7,9 +7,9 @@
  * Usage: node resolve-skill-evals.mjs [--flavor scadrial|classic]
  * Prints the resolved output directory path to stdout.
  */
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
 const TEMPLATES_DIR = resolve(import.meta.dirname, '..', 'templates');
 const EVALS_DIR = resolve(import.meta.dirname, '..', 'skills-evals');

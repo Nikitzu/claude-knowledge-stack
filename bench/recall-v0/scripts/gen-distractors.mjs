@@ -125,14 +125,6 @@ const VENDOR = [
   'Ferrite Motors',
 ];
 
-const REGION = [
-  'europe-west4',
-  'europe-west1',
-  'us-central1',
-  'asia-northeast1',
-  'me-central1',
-];
-
 const QUARTER = ['Q1', 'Q2', 'Q3', 'Q4'];
 const YEAR = ['2025', '2026'];
 
@@ -410,12 +402,12 @@ async function main() {
     await writeFile(path, body, 'utf8');
   }
 
-  process.stdout.write(
-    `wrote ${args.n} distractor notes to ${args.outDir} (seed=${args.seed})\n`,
-  );
+  process.stdout.write(`wrote ${args.n} distractor notes to ${args.outDir} (seed=${args.seed})\n`);
 }
 
 main().catch((err) => {
-  process.stderr.write(`gen-distractors failed: ${err instanceof Error ? err.stack : String(err)}\n`);
+  process.stderr.write(
+    `gen-distractors failed: ${err instanceof Error ? err.stack : String(err)}\n`,
+  );
   process.exit(1);
 });
