@@ -6,6 +6,18 @@ The single source of truth for a release is the git tag and the published [npm p
 
 ---
 
+## 1.1.0 - 2026-12-11
+
+### Added
+
+- **Compaction capture, off by default.** `metalmind capture on` adds two Claude Code hooks. Before a compaction, metalmind asks the summary to end with the decisions made in the session and their reasons; after it, metalmind stores them in `~/.metalmind/captured/`, outside the vault and readable only by you. The next session says how many are waiting. `capture list` shows each with an overlap verdict against the vault; `capture keep <id>` saves one as an Inbox note through the normal note path and `capture drop <id>` discards it, one at a time. Captured text is shown as data to judge, not instructions. Anything that looks like a secret is dropped whole, and the list says how many were dropped. `init` asks, defaulting to no. Claude Code only: Codex, Cursor and the other hosts cannot add to a compaction summary.
+
+### Fixed
+
+- A compaction hook never runs the automatic stamp that follows an upgrade.
+
+---
+
 ## 1.0.0 - 2026-12-10
 
 ### Changed
