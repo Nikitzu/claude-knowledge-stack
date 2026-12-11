@@ -1,8 +1,14 @@
+---
+title: Architecture
+order: 40
+group: Going further
+---
+
 # Architecture
 
 metalmind is six modules sharing four pieces of state. This page is the architectural overview - what each module owns, how they wire together, and why the integration is the moat.
 
-For module-level user docs see the repo root [`README.md`](../README.md). For per-feature reference run `metalmind --help`. For "how to use this well" see [`cookbook.md`](cookbook.md).
+For module-level user docs see the [README](https://github.com/Nikitzu/metalmind#readme). For per-feature reference run `metalmind --help`. For "how to use this well" see [`cookbook.md`](cookbook.md).
 
 ## The six modules
 
@@ -77,9 +83,9 @@ A single Python process (`metamind-vault-rag-watcher`) under launchd (macOS) or 
 
 ### 4. The CLI surface (Node + commander)
 
-The Node CLI is the only public entry point. It's the package on npm, the binary on PATH, the thing every module ships through. `cli/src/commands/` is verb implementations; `cli/src/install/` is per-concern installers; `cli/src/scribe/` and `cli/src/forge/` are domain logic.
+The Node CLI is the only public entry point. It's the package on npm, the binary on PATH, the thing every module ships through. `cli/src/commands/` is verb implementations; `cli/src/install/` is per-concern installers; the note and cross-repo group logic sits in its own folders beside them.
 
-The Node ↔ Python boundary is **loopback HTTP only** - never imports. Protocol changes ship coordinated releases of both packages (`metalmind` on npm + `metamind-vault-rag` on the bundled `uv tool` venv).
+The Node ↔ Python boundary is **loopback HTTP only** - never imports. Protocol changes ship coordinated releases of both packages (`metalmind` on npm + `metamind-vault-rag` on PyPI, installed into metalmind's own environment at `~/.metalmind/engine`).
 
 ## How the modules share state
 
@@ -131,7 +137,7 @@ The Node ↔ Python boundary is **loopback HTTP only** - never imports. Protocol
 
 ### Memory
 
-- `recall` (recall) - RRF-fused semantic + BM25 hybrid retrieval, top-rank bonus, weighted lists. With the judge enabled (`metalmind judge enable`, TypeSafe key in `TYPESAFE_API_KEY`, the macOS Keychain or `pass`), the CLI sends the top 10 fused hits to Jev and shows them in judged relevance order with off-topic hits dropped and `judged: N of M kept`; `--no-judge` per call, `METALMIND_JUDGE=0` per shell. Judging lives in the CLI, not the watcher; a failed judgment prints one `unjudged: <reason>` line and falls back to the fused order. Fusion weights are adaptive: queries carrying exact-match tokens (UUIDs, numeric IDs, ticket IDs, hostnames, emails) raise the keyword-leg weight (disable with `METALMIND_RRF_ADAPTIVE=0`). Fused scores are folder-weighted: `Archive/` hits at 0.4x, `Inbox/` at 0.7x, so archived and unsorted notes re-rank below in-flight work without being excluded; notes marked `status: superseded` get the same treatment (0.4x, `METALMIND_SUPERSEDE_PENALTY`) and their hits carry `superseded_by` pointing at the successor. `--verify-code` (opt-in, HTTP path) validates `code: ["repo#symbol"]` frontmatter refs against forge-registered repos via rg/grep and flags hits whose code is gone; `doctor` runs the same validation vault-wide as `code-refs-integrity`. Returns hits as JSONL. `--compact` renders a lean per-hit form; `--semantic-only` / `--keyword-only` isolate one retriever leg for A/B (HTTP path only); `--list-recent N` browses without a query.
+- `recall` (recall) - RRF-fused semantic + BM25 hybrid retrieval, top-rank bonus, weighted lists. With the judge enabled (`metalmind judge enable`, TypeSafe key in `TYPESAFE_API_KEY`, the macOS Keychain or `pass`), the CLI sends the top 10 fused hits to Jev and shows them in judged relevance order with off-topic hits dropped and `judged: N of M kept`; `--no-judge` per call, `METALMIND_JUDGE=0` per shell. Judging lives in the CLI, not the watcher; a failed judgment prints one `unjudged: <reason>` line and falls back to the fused order. Fusion weights are adaptive: queries carrying exact-match tokens (UUIDs, numeric IDs, ticket IDs, hostnames, emails) raise the keyword-leg weight (disable with `METALMIND_RRF_ADAPTIVE=0`). Fused scores are folder-weighted: `Archive/` hits at 0.4x, `Inbox/` at 0.7x, so archived and unsorted notes re-rank below in-flight work without being excluded; notes marked `status: superseded` get the same treatment (0.4x, `METALMIND_SUPERSEDE_PENALTY`) and their hits carry `superseded_by` pointing at the successor. `--verify-code` (opt-in, HTTP path) validates `code: ["repo#symbol"]` frontmatter refs against the repos in your groups via rg/grep and flags hits whose code is gone; `doctor` runs the same validation vault-wide as `code-refs-integrity`. Returns hits as JSONL. `--compact` renders a lean per-hit form; `--semantic-only` / `--keyword-only` isolate one retriever leg for A/B (HTTP path only); `--list-recent N` browses without a query.
 - `save` (save) - proposes path + frontmatter + wikilinks, agent confirms, writes through `note create` (or `note update` if recall surfaced an existing note).
 - `ingest auto-memory` - imports `~/.claude/projects/*/memory/*.md` topic files as `Memory/auto-<project>-<topic>.md` with `source_path` + `imported_hash` provenance; re-runs skip unchanged sources, follow changed ones, and refuse to clobber locally-edited copies.
 - `note <create|update|patch|supersede|delete|archive|list|show|rename>` - vault CRUD. Stamps frontmatter, picks intent folder, auto-links the project MOC, rewrites `[[wikilinks]]` on rename. With the judge enabled, `create` and `update` score the draft against overlapping notes before writing (distinct / overlaps / covered) and refuse a covered draft naming the note to update; `--force` overrides. Daily-targeted writes for non-today dates require `--date` to acknowledge.
@@ -143,9 +149,9 @@ The Node ↔ Python boundary is **loopback HTTP only** - never imports. Protocol
 
 ### Code intelligence
 
-- `group` - manage forge groups (named sets of repo paths) and the OpenAPI spec shelf (`~/.metalmind/specs/`).
+- `group` - manage groups (named sets of repo paths) and the OpenAPI spec shelf (`~/.metalmind/specs/`).
 - The cross-repo graph is built from your source on demand. HTTP-route edges connect caller in repo A to handler in repo B, in three tiers: (1) shelf OpenAPI specs, (2) Java framework callers (RestTemplate / WebClient / Feign), (3) URL string literals (opt-in). Symbol-name edges connect a type or function declared in two different repos. Every inferred edge carries provenance.
-- `symbol` (symbol) - where a symbol is declared, in the current repo or across a forge. Runs on metalmind's own symbol extractor; no index, no external tool.
+- `symbol` (symbol) - where a symbol is declared, in the current repo or across a group. Runs on metalmind's own symbol extractor; no index, no external tool.
 - `rename` (rename) - coordinated symbol rename through Serena.
 - `debug` (debug) - dispatch `/team-debug` skill.
 
@@ -163,7 +169,7 @@ Within a single repo, metalmind defers to [codegraph](https://github.com/colbymc
 ### Health
 
 - `doctor` (doctor) - install verification: prereqs, config, MCP state, sentinel presence, watcher liveness. `--deep` adds live-service probes; `--recall-audit` replays the opt-in NDJSON recall log and surfaces zero-hit / weak-hit queries as `/save` candidates.
-- `doctor --deep` also runs `intent-skills`: for each forge-registered repo it resolves that repo's own `node_modules/.bin/intent` and asks `list --json` how many TanStack Intent skills its dependencies expose. Informational only - it never fails, copies nothing into the vault, and installs nothing (a repo without Intent has no binary, so nothing is spawned).
+- `doctor --deep` also runs `intent-skills`: for each repo in a group it resolves that repo's own `node_modules/.bin/intent` and asks `list --json` how many TanStack Intent skills its dependencies expose. Informational only - it never fails, copies nothing into the vault, and installs nothing (a repo without Intent has no binary, so nothing is spawned).
 
 ## The four-rule honesty bar
 
@@ -190,5 +196,5 @@ If a candidate passes those, it's a module. If not, it's a feature inside an exi
 - [`prerequisites.md`](prerequisites.md) - what to install before `metalmind init`.
 - [`post-install.md`](post-install.md) - verification + troubleshooting.
 - [`customization.md`](customization.md) - embedding model swaps, vault relocation.
-- [`teams.md`](teams.md) - the experimental agent-teams feature.
-- Repo root [`README.md`](../README.md) - the user-facing entry point + comparison matrix.
+- [Agent teams](https://github.com/Nikitzu/metalmind/blob/main/docs/teams.md) - the experimental agent-teams feature.
+- The [README](https://github.com/Nikitzu/metalmind#readme) - the user-facing entry point + comparison matrix.
