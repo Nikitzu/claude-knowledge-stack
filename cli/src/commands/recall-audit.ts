@@ -20,7 +20,18 @@ export interface Miss {
   zeroHit: boolean;
 }
 
+export interface WeekRow {
+  start: string;
+  queries: number;
+  zero: number;
+  weak: number;
+  unjudged: number;
+}
+
 const MAX_MISSES = 25;
+const TOP_NOTES = 10;
+const DAY_MS = 86400 * 1000;
+const WEEK_MS = 7 * DAY_MS;
 
 export function parseRecallLog(
   text: string,
@@ -65,6 +76,45 @@ export function repeatedMisses(entries: RecallLogEntry[]): Miss[] {
   return [...groups.values()].sort((a, b) => b.count - a.count).slice(0, MAX_MISSES);
 }
 
+export function weeklyRows(entries: RecallLogEntry[], nowMs: number, days: number): WeekRow[] {
+  const n = Math.ceil(days / 7);
+  const windowStart = nowMs - days * DAY_MS;
+  const rows: WeekRow[] = Array.from({ length: n }, (_, i) => ({
+    start: new Date(Math.max(nowMs - (n - i) * WEEK_MS, windowStart)).toISOString().slice(0, 10),
+    queries: 0,
+    zero: 0,
+    weak: 0,
+    unjudged: 0,
+  }));
+  for (const e of entries) {
+    const weeksBack = Math.max(0, Math.floor((nowMs - Date.parse(e.ts)) / WEEK_MS));
+    const row = rows[n - 1 - weeksBack];
+    if (!row) continue;
+    row.queries += 1;
+    const verdict = classifyEntry(e);
+    if (verdict === 'zero-hit') row.zero += 1;
+    else if (verdict === 'weak') row.weak += 1;
+    else if (verdict === 'unjudged') row.unjudged += 1;
+  }
+  return rows;
+}
+
+export function topFoundNotes(
+  entries: RecallLogEntry[],
+  limit: number,
+): { file: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const e of entries) {
+    for (const file of new Set(e.top_files)) {
+      if (file) counts.set(file, (counts.get(file) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .map(([file, count]) => ({ file, count }))
+    .sort((a, b) => b.count - a.count || a.file.localeCompare(b.file))
+    .slice(0, limit);
+}
+
 export async function runRecallAudit(opts: { days?: number }): Promise<void> {
   const path = process.env.METALMIND_RECALL_LOG_PATH ?? RECALL_LOG_PATH;
   const days = opts.days ?? 56;
@@ -99,6 +149,19 @@ export async function runRecallAudit(opts: { days?: number }): Promise<void> {
     log.info(
       'Unjudged: logged by an engine without confidence bands, or on an uncalibrated vault.',
     );
+  }
+
+  log.step('By week (oldest first)');
+  for (const r of weeklyRows(entries, Date.now(), days)) {
+    log.info(
+      `${r.start}  queries ${r.queries}  zero ${r.zero}  weak ${r.weak}  unjudged ${r.unjudged}`,
+    );
+  }
+
+  const top = topFoundNotes(entries, TOP_NOTES);
+  if (top.length > 0) {
+    log.step('Notes recall found most');
+    for (const t of top) log.info(`${t.count}× ${t.file}`);
   }
 
   const misses = repeatedMisses(entries);

@@ -1,10 +1,24 @@
-import { describe, expect, it } from 'vitest';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   classifyEntry,
   parseRecallLog,
   type RecallLogEntry,
   repeatedMisses,
+  runRecallAudit,
+  topFoundNotes,
+  weeklyRows,
 } from './recall-audit.js';
+
+const printed = vi.hoisted(() => [] as string[]);
+vi.mock('@clack/prompts', () => {
+  const push = (m: string) => {
+    printed.push(m);
+  };
+  return { log: { step: push, info: push, warn: push, success: push } };
+});
 
 const entry = (over: Partial<RecallLogEntry> = {}): RecallLogEntry => ({
   ts: '2026-12-12T10:00:00Z',
@@ -82,5 +96,86 @@ describe('repeatedMisses', () => {
   it('returns at most 25 groups', () => {
     const many = Array.from({ length: 30 }, (_, i) => entry({ query: `q${i}`, hit_count: 0 }));
     expect(repeatedMisses(many)).toHaveLength(25);
+  });
+});
+
+const DAY = 86400 * 1000;
+const NOW = Date.parse('2026-12-12T12:00:00Z');
+const daysAgo = (d: number) => new Date(NOW - d * DAY).toISOString();
+
+describe('weeklyRows', () => {
+  it('returns one row per 7-day bucket, oldest first, empty weeks as zero', () => {
+    const rows = weeklyRows(
+      [
+        entry({ ts: daysAgo(1), hit_count: 0 }),
+        entry({ ts: daysAgo(2), confidence: 'low' }),
+        entry({ ts: daysAgo(20) }),
+      ],
+      NOW,
+      28,
+    );
+    expect(rows.map((r) => r.queries)).toEqual([0, 1, 0, 2]);
+    expect(rows[3]).toMatchObject({ zero: 1, weak: 1, unjudged: 0 });
+    expect(rows[1]).toMatchObject({ unjudged: 1 });
+  });
+
+  it('labels each row with its start date and clips the oldest at the window', () => {
+    const rows = weeklyRows([], NOW, 10);
+    expect(rows.map((r) => r.start)).toEqual(['2026-12-02', '2026-12-05']);
+  });
+
+  it('puts a line dated after now in the newest week', () => {
+    const rows = weeklyRows([entry({ ts: new Date(NOW + DAY).toISOString() })], NOW, 14);
+    expect(rows[1]?.queries).toBe(1);
+  });
+});
+
+describe('topFoundNotes', () => {
+  it('counts a note once per query, most found first, up to the limit', () => {
+    const top = topFoundNotes(
+      [
+        entry({ top_files: ['a.md', 'a.md', 'b.md'] }),
+        entry({ top_files: ['b.md'] }),
+        entry({ top_files: ['c.md'] }),
+      ],
+      2,
+    );
+    expect(top).toEqual([
+      { file: 'b.md', count: 2 },
+      { file: 'a.md', count: 1 },
+    ]);
+  });
+});
+
+describe('runRecallAudit', () => {
+  let dir: string;
+  afterEach(async () => {
+    delete process.env.METALMIND_RECALL_LOG_PATH;
+    printed.length = 0;
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it('prints weekly rows and the top found notes from the log', async () => {
+    dir = await mkdtemp(join(tmpdir(), 'recall-audit-'));
+    const path = join(dir, 'recall-log.ndjson');
+    const now = Date.now();
+    const lines = [
+      entry({
+        ts: new Date(now - DAY).toISOString(),
+        confidence: 'high',
+        top_files: ['Work/x.md'],
+      }),
+      entry({ ts: new Date(now - 9 * DAY).toISOString(), hit_count: 0, top_files: [] }),
+    ];
+    await writeFile(path, lines.map((l) => JSON.stringify(l)).join('\n'));
+    process.env.METALMIND_RECALL_LOG_PATH = path;
+
+    await runRecallAudit({ days: 14 });
+
+    const weekLines = printed.filter((m) => /^\d{4}-\d{2}-\d{2}/.test(m));
+    expect(weekLines).toHaveLength(2);
+    expect(weekLines[0]).toMatch(/queries 1 .*zero 1/);
+    expect(weekLines[1]).toMatch(/queries 1 .*zero 0/);
+    expect(printed).toContain('1× Work/x.md');
   });
 });
